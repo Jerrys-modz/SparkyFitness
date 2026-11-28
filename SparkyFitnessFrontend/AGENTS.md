@@ -109,7 +109,7 @@ When searching, ignore `node_modules/`, `dist/`, and every locale except `public
 
 ## Quick Routing
 
-- Recipe book: `components/recipes/RecipeDetailsEditor.tsx` (the Recipe section of `MealBuilder`, saved meals only; draft and validation from shared `recipeDraft.ts`) and `RecipeDetailsView.tsx` (shown in the MealManagement view dialog). `MealManagement` adds the tag filter, the Recipe badge (`hasRecipeDetails`) and passes its tags as editor suggestions. Strings under `recipes.*`.
+- Recipe book: `components/recipes/RecipeDetailsEditor.tsx` (the Recipe section of `MealBuilder`, saved meals only; draft and validation from shared `recipeDraft.ts`) and `RecipeDetailsView.tsx` (shown in the MealManagement view dialog, with `RecipeScaler`, the display-only "Cook for N servings" amounts from shared `recipeScale.ts`). `MealManagement` adds the library chips (all, quick, high protein, most used tags; shared `recipeLibrary.ts`), the Recipe badge (`hasRecipeDetails`) and passes its tags as editor suggestions. Strings under `recipes.*`.
 
 - Import Mealie ingredients from the Meals library action in `MealManagement.tsx` or the no-nutrition food-details link. `MealManagement` validates and consumes the provider/recipe query parameters, then opens the ordinary saved-meal editor. Remembered mappings require explicit confirmation for each import. Original ingredient amounts are whole-recipe totals; optional finished cooked grams only define normal meal serving size. AI candidates require explicit review and local food/variant IDs. Saving creates an ordinary meal; source sync has independent pending/error/success state and must preserve a successful local save. Private recipe data and operations stay disabled while acting on behalf.
 

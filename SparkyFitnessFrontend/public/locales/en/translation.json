@@ -3680,6 +3680,9 @@
       },
       "aiCoaches": {
         "description": "AI coaches that watch your food, training and sleep and send a short message when something is worth saying. Set them up in Settings → Wellness → Coaches."
+      },
+      "recipesTab": {
+        "label": "Recipes tab"
       }
     }
   },
@@ -12023,8 +12026,6 @@
     "sourceUrl": "Source link",
     "steps": "Steps",
     "stepNumber": "Step {{number}}",
-    "filterByTag": "Filter by tag",
-    "allTags": "All tags",
     "editor": {
       "title": "Recipe (optional)",
       "description": "Add steps, times and tags to keep this meal as a recipe. Nutrition still comes from the ingredients above.",
@@ -12054,6 +12055,18 @@
       "sourceUrl": "The source link must start with http:// or https://.",
       "timer": "A step timer must be a number of minutes, up to a day.",
       "steps": "One of the recipe steps is too long, or there are too many steps."
+    },
+    "filterAll": "All",
+    "filterQuick": "Quick (20 min or less)",
+    "filterHighProtein": "High protein",
+    "filterLabel": "Filter recipes",
+    "scaler": {
+      "title": "Cook for",
+      "fewer": "Fewer servings",
+      "more": "More servings",
+      "servings_one": "{{servings}} serving",
+      "servings_other": "{{servings}} servings",
+      "note": "Amounts for cooking only. The saved recipe and its nutrition per serving do not change."
     }
   }
 }

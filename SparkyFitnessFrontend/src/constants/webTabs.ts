@@ -101,6 +101,8 @@ export function choiceFeatureLabel(
       return webTabLabel(t, 'labs');
     case 'aiCoaches':
       return t('coaches.settings.title', 'Coaches');
+    case 'recipesTab':
+      return t('settings.features.recipesTab.label', 'Recipes tab');
   }
 }
 

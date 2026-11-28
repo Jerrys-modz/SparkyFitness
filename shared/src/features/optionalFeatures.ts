@@ -81,6 +81,14 @@ export const OPTIONAL_FEATURES = {
     storage: 'choices',
     platforms: ['web', 'mobile'],
   },
+  // The app's Library tab becomes the recipe library (the rest of Library is
+  // one tap away from it). Off by default; the app only for now.
+  recipesTab: {
+    group: 'nutrition',
+    defaultEnabled: false,
+    storage: 'choices',
+    platforms: ['mobile'],
+  },
 } as const satisfies Record<string, FeatureDefinition>;
 
 export type FeatureKey = keyof typeof OPTIONAL_FEATURES;

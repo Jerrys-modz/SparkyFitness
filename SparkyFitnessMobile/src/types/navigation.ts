@@ -123,6 +123,7 @@ export type RootStackParamList = {
   PregnancySetup: { pregnancy?: SharedPregnancy } | undefined;
   FoodsLibrary: undefined;
   MealsLibrary: undefined;
+  LibraryHub: undefined;
   RecipeImport:
     { providerId: string; recipeSlug: string; scope: string } | undefined;
   MealPlans: undefined;

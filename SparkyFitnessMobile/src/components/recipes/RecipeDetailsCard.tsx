@@ -9,10 +9,15 @@ import {
 } from '@workspace/shared';
 import Icon from '../Icon';
 import { NoteMarkdown } from '../NoteMarkdown';
+import RecipeScaler from './RecipeScaler';
+import type { MealFood } from '../../types/meals';
 
 interface RecipeDetailsCardProps {
   meal: Partial<MealRecipeDetails>;
   images?: readonly string[];
+  /** With these, the card offers to scale the amounts to another yield. */
+  foods?: readonly MealFood[];
+  totalServings?: number;
 }
 
 /** Steps grouped by consecutive section, keeping their overall numbering. */
@@ -39,6 +44,8 @@ function groupSteps(steps: readonly RecipeStep[]) {
 export default function RecipeDetailsCard({
   meal,
   images,
+  foods,
+  totalServings,
 }: RecipeDetailsCardProps) {
   const { t } = useTranslation();
   const [textMuted, accentColor] = useCSSVariable([
@@ -109,6 +116,10 @@ export default function RecipeDetailsCard({
             </View>
           ))}
         </View>
+      ) : null}
+
+      {foods && foods.length > 0 ? (
+        <RecipeScaler totalServings={totalServings ?? 1} foods={foods} />
       ) : null}
 
       {steps.length > 0 ? (

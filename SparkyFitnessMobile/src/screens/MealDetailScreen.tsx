@@ -518,7 +518,12 @@ const MealDetailScreen: React.FC<MealDetailScreenProps> = ({
 
         {/* After the ingredients: the nutrition and the food list are what this
             screen is opened to check. */}
-        <RecipeDetailsCard meal={meal} images={usableFoodImages(meal.images)} />
+        <RecipeDetailsCard
+          meal={meal}
+          images={usableFoodImages(meal.images)}
+          foods={effectiveFoods}
+          totalServings={meal.total_servings}
+        />
 
         {meal.notes ? (
           <View className="bg-surface rounded-xl p-4 shadow-sm">

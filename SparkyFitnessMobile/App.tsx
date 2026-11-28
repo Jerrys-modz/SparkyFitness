@@ -48,6 +48,7 @@ import {
   SafeOnboarding,
   SafeFoodsLibrary,
   SafeMealsLibrary,
+  SafeLibraryHub,
   SafeRecipeImport,
   SafeMealPlans,
   SafeLabReportImport,
@@ -688,6 +689,11 @@ function AppContent() {
             name="MealsLibrary"
             component={SafeMealsLibrary}
             options={createStackScreenOptions(t('screens.meals', { defaultValue: 'Meals' }), { headerBackTitle: t('navigation.library', { defaultValue: 'Library' }) })}
+          />
+          <Stack.Screen
+            name="LibraryHub"
+            component={SafeLibraryHub}
+            options={createStackScreenOptions(t('navigation.library', { defaultValue: 'Library' }), { headerBackTitle: t('recipes.tab.title', { defaultValue: 'Recipes' }) })}
           />
           <Stack.Screen
             name="RecipeImport"

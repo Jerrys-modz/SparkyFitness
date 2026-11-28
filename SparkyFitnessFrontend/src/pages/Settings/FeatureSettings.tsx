@@ -234,6 +234,10 @@ function FeatureRow({ feature }: { feature: FeatureKey }): ReactElement {
       return <LabResultsFeatureRow />;
     case 'aiCoaches':
       return <AiCoachesFeatureRow />;
+    case 'recipesTab':
+      // App-only for now (`platforms: ['mobile']`), so the website never
+      // offers it; an empty row keeps this switch total.
+      return <></>;
   }
 }
 

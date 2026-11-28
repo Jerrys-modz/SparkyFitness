@@ -9,6 +9,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { MarkdownView } from '@/components/ui/MarkdownView';
 import type { Meal } from '@/types/meal';
+import { RecipeScaler } from './RecipeScaler';
 
 interface RecipeDetailsViewProps {
   meal: Partial<Meal>;
@@ -101,6 +102,13 @@ export const RecipeDetailsView: React.FC<RecipeDetailsViewProps> = ({
             </Badge>
           ))}
         </div>
+      ) : null}
+
+      {meal.foods && meal.foods.length > 0 ? (
+        <RecipeScaler
+          totalServings={meal.total_servings ?? 1}
+          foods={meal.foods}
+        />
       ) : null}
 
       {steps.length > 0 ? (

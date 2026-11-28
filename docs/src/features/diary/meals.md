@@ -62,6 +62,10 @@ Any saved meal can also be a recipe. In the meal editor (web) or the meal form (
 
 Nutrition still comes from the meal's ingredients, so a recipe can be logged, planned and shared like any other meal. Opening the meal shows the recipe under its ingredients. A meal without any recipe details looks and behaves exactly as before.
 
+The meals library works as a recipe library. Each meal shows its photo, how many servings it makes, its energy and macros per serving and its total time. Filter it with the chips above the list: **Quick (20 min or less)** keeps recipes whose prep plus cook time is 20 minutes or less, **High protein** keeps recipes where protein gives at least 30% of the calories, and your most used tags follow. In the mobile app the library is under **Library → Meals**, or you can turn on the **Recipes tab** in **Settings → Features** to have it in place of the Library tab.
+
+Opening a recipe shows **Cook for** with the number of servings it makes. Use **−** and **+** to see every ingredient amount for a different number of servings, for example to double a recipe or cook a single portion. This only changes the amounts shown while you cook: the saved recipe, its nutrition per serving and what you log stay the same, and **Reset** goes back to the saved yield.
+
 Recipes imported from Mealie arrive with their steps, prep and cook times, tags and categories, and source link filled in.
 
 ### Importing a Mealie recipe

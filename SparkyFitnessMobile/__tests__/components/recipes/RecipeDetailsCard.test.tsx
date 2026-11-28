@@ -40,3 +40,43 @@ describe('RecipeDetailsCard', () => {
     openURL.mockRestore();
   });
 });
+
+describe('RecipeDetailsCard scaler', () => {
+  const foods = [
+    {
+      id: 'mf-1',
+      food_id: 'f-1',
+      food_name: 'Salmon',
+      quantity: 250,
+      unit: 'g',
+    },
+    {
+      id: 'mf-2',
+      food_id: 'f-2',
+      food_name: 'Olive oil',
+      quantity: 15,
+      unit: 'ml',
+    },
+  ] as never[];
+
+  it('scales the amounts to the chosen servings and resets', () => {
+    const screen = render(
+      <RecipeDetailsCard
+        meal={{ tags: ['Dinner'], recipe_steps: [] }}
+        foods={foods}
+        totalServings={2}
+      />
+    );
+    expect(screen.getByText('2 servings')).toBeTruthy();
+    expect(screen.getByText('250 g')).toBeTruthy();
+
+    fireEvent.press(screen.getByLabelText('More servings'));
+    fireEvent.press(screen.getByLabelText('More servings'));
+    expect(screen.getByText('4 servings')).toBeTruthy();
+    expect(screen.getByText('500 g')).toBeTruthy();
+    expect(screen.getByText('30 ml')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Reset'));
+    expect(screen.getByText('250 g')).toBeTruthy();
+  });
+});

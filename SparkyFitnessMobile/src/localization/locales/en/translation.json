@@ -2974,6 +2974,10 @@
     "aiCoaches": {
       "title": "Coaches",
       "description": "AI coaches that watch your food, training and sleep and send a short message when something is worth saying."
+    },
+    "recipesTab": {
+      "title": "Recipes tab",
+      "description": "Show your recipes in place of the Library tab. Foods, exercises and the rest of Library stay one tap away."
     }
   },
   "measurements": {
@@ -11853,6 +11857,34 @@
       "sourceUrl": "The source link must start with http:// or https://.",
       "timer": "A step timer must be a number of minutes, up to a day.",
       "steps": "One of the recipe steps is too long, or there are too many steps."
+    },
+    "tab": {
+      "title": "Recipes",
+      "newRecipe": "New recipe",
+      "openLibrary": "Open Library"
+    },
+    "library": {
+      "minutes": "{{minutes}} min",
+      "servings_one": "{{servings}} serv",
+      "servings_other": "{{servings}} serv",
+      "protein": "P {{grams}}g",
+      "carbs": "C {{grams}}g",
+      "fat": "F {{grams}}g",
+      "filterAll": "All",
+      "filterQuick": "Quick (20 min or less)",
+      "filterHighProtein": "High protein",
+      "importTitle": "Import a recipe",
+      "importBody": "Bring a recipe in from your Mealie server and match its ingredients to your foods.",
+      "noFilterMatch": "No recipes match this filter",
+      "showAll": "Show all"
+    },
+    "scaler": {
+      "title": "Cook for",
+      "fewer": "Fewer servings",
+      "more": "More servings",
+      "servings_one": "{{servings}} serving",
+      "servings_other": "{{servings}} servings",
+      "note": "Amounts for cooking only. The saved recipe and its nutrition per serving do not change."
     }
   }
 }

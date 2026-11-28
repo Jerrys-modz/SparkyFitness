@@ -26,7 +26,6 @@ import {
   MoreHorizontal,
   Star,
   ChefHat,
-  Tag,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -66,7 +65,10 @@ import { useMealInvalidation } from '@/hooks/useInvalidateKeys';
 import { useCustomNutrients } from '@/hooks/Foods/useCustomNutrients';
 import {
   filterAndSortByTerms,
+  filterRecipeLibrary,
   hasRecipeDetails,
+  recipeTagChips,
+  type RecipeLibraryFilter,
   recipeImportPreviewRequestSchema,
 } from '@workspace/shared';
 import { RecipeDetailsView } from '@/components/recipes/RecipeDetailsView';
@@ -94,8 +96,22 @@ const RecipeImportDialog = React.lazy(() => import('./RecipeImportDialog'));
 
 // This component is now a standalone library for managing meal templates.
 // Interactions with the meal plan calendar are handled by the calendar itself.
-/** Tag filter value meaning "no tag filter"; tags are trimmed, so never this. */
-const ALL_TAGS = ' all';
+/** Whole-recipe energy and protein; their ratio is the same per serving,
+ * which is all the high-protein chip needs. */
+function mealTotals(meal: Meal) {
+  let calories = 0;
+  let protein = 0;
+  for (const food of meal.foods ?? []) {
+    const scale = food.quantity / (food.serving_size || 1);
+    calories += (food.calories ?? 0) * scale;
+    protein += (food.protein ?? 0) * scale;
+  }
+  return { calories, protein };
+}
+
+function chipKey(filter: RecipeLibraryFilter): string {
+  return filter.kind === 'tag' ? `tag:${filter.tag}` : filter.kind;
+}
 
 const MealManagement: React.FC = () => {
   const { t } = useTranslation();
@@ -122,7 +138,9 @@ const MealManagement: React.FC = () => {
   const { loggingLevel } = usePreferences();
   const [searchTerm, setSearchTerm] = useState('');
   const [filter, setFilter] = useState<MealFilter>('all');
-  const [tagFilter, setTagFilter] = useState<string>(ALL_TAGS);
+  const [libraryFilter, setLibraryFilter] = useState<RecipeLibraryFilter>({
+    kind: 'all',
+  });
   const [editingMealId, setEditingMealId] = useState<string | undefined>(
     undefined
   );
@@ -171,17 +189,28 @@ const MealManagement: React.FC = () => {
     return [...byKey.values()].sort((a, b) => a.localeCompare(b));
   }, [meals]);
 
+  const tagChips = React.useMemo(() => recipeTagChips(meals ?? []), [meals]);
+  const libraryChips: { filter: RecipeLibraryFilter; label: string }[] = [
+    { filter: { kind: 'all' }, label: t('recipes.filterAll', 'All') },
+    {
+      filter: { kind: 'quick' },
+      label: t('recipes.filterQuick', 'Quick (20 min or less)'),
+    },
+    {
+      filter: { kind: 'highProtein' },
+      label: t('recipes.filterHighProtein', 'High protein'),
+    },
+    ...tagChips.map((tag) => ({
+      filter: { kind: 'tag', tag } as RecipeLibraryFilter,
+      label: tag,
+    })),
+  ];
+
   const filteredMeals = React.useMemo(() => {
     if (!meals) return [];
-    const tagKey =
-      tagFilter === ALL_TAGS ? null : tagFilter.toLocaleLowerCase();
-    const tagged = tagKey
-      ? meals.filter((meal) =>
-          (meal.tags ?? []).some((tag) => tag.toLocaleLowerCase() === tagKey)
-        )
-      : meals;
-    return filterAndSortByTerms(tagged, (meal) => meal.name, searchTerm);
-  }, [meals, searchTerm, tagFilter]);
+    const chosen = filterRecipeLibrary(meals, libraryFilter, mealTotals);
+    return filterAndSortByTerms(chosen, (meal) => meal.name, searchTerm);
+  }, [meals, searchTerm, libraryFilter]);
 
   const selectedIdsFromTable = React.useMemo(() => {
     const selected = new Set<string>();
@@ -766,34 +795,33 @@ const MealManagement: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            {allTags.length > 0 || tagFilter !== ALL_TAGS ? (
-              <div className="flex items-center gap-2">
-                <Tag className="h-4 w-4 text-gray-500" />
-                <Select
-                  value={tagFilter}
-                  onValueChange={(value) => {
-                    setTagFilter(value);
-                    clearSelection();
-                    setRowSelection({});
-                  }}
-                >
-                  <SelectTrigger
-                    className="w-40"
-                    aria-label={t('recipes.filterByTag', 'Filter by tag')}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={ALL_TAGS}>
-                      {t('recipes.allTags', 'All tags')}
-                    </SelectItem>
-                    {allTags.map((tag) => (
-                      <SelectItem key={tag} value={tag}>
-                        {tag}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            {meals && meals.length > 0 ? (
+              <div
+                className="flex w-full flex-wrap gap-2"
+                role="group"
+                aria-label={t('recipes.filterLabel', 'Filter recipes')}
+              >
+                {libraryChips.map((chip) => {
+                  const key = chipKey(chip.filter);
+                  const selected = key === chipKey(libraryFilter);
+                  return (
+                    <Button
+                      key={key}
+                      type="button"
+                      size="sm"
+                      variant={selected ? 'default' : 'outline'}
+                      className="rounded-full"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setLibraryFilter(chip.filter);
+                        clearSelection();
+                        setRowSelection({});
+                      }}
+                    >
+                      {chip.label}
+                    </Button>
+                  );
+                })}
               </div>
             ) : null}
           </div>

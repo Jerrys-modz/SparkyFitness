@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { RecipeDetailsView } from '@/components/recipes/RecipeDetailsView';
 
@@ -40,5 +40,30 @@ describe('RecipeDetailsView', () => {
     const link = screen.getByRole('link', { name: /original recipe/i });
     expect(link).toHaveAttribute('href', 'https://example.com/pasta');
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
+  });
+});
+
+describe('RecipeDetailsView scaler', () => {
+  it('scales ingredient amounts to the chosen servings', () => {
+    render(
+      <RecipeDetailsView
+        meal={{
+          name: 'Salmon',
+          tags: ['Dinner'],
+          total_servings: 2,
+          foods: [
+            { id: 'a', food_name: 'Salmon', quantity: 250, unit: 'g' },
+            { id: 'b', food_name: 'Olive oil', quantity: 15, unit: 'ml' },
+          ],
+        }}
+      />
+    );
+    expect(screen.getByText('250 g')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'More servings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More servings' }));
+    expect(screen.getByText('500 g')).toBeInTheDocument();
+    expect(screen.getByText('30 ml')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByText('250 g')).toBeInTheDocument();
   });
 });
