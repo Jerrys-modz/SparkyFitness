@@ -206,8 +206,8 @@ describe('FeatureSettingsScreen', () => {
       'feature-row-medications',
       'feature-row-labResults',
       'feature-row-bloodPressure',
-      'feature-row-appetite',
       'feature-row-immunizations',
+      'feature-row-appetite',
       'feature-row-aiCoaches',
     ]);
   });
@@ -265,7 +265,7 @@ describe('FeatureSettingsScreen', () => {
     // One under each switch that reads the choices: medications, lab results,
     // blood pressure, hunger and cravings, coaches.
     const retries = screen.getAllByText('Retry');
-    expect(retries).toHaveLength(5);
+    expect(retries).toHaveLength(6);
     fireEvent.press(retries[1]);
     expect(mockReloadChoices).toHaveBeenCalledTimes(1);
   });

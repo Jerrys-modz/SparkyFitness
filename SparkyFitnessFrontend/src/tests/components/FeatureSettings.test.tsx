@@ -128,7 +128,7 @@ describe('FeatureSettings', () => {
       screen.getAllByText(
         'Only this website. The mobile app has its own switch.'
       )
-    ).toHaveLength(5);
+    ).toHaveLength(6);
     expect(
       screen.getByRole('switch', { name: 'Blood pressure' })
     ).toBeChecked();
@@ -210,7 +210,7 @@ describe('FeatureSettings', () => {
     expect(screen.getByRole('switch', { name: 'Medications' })).toBeDisabled();
     expect(
       screen.getAllByText('Update your SparkyFitness server to change this.')
-    ).toHaveLength(5);
+    ).toHaveLength(6);
     expect(
       screen.queryByRole('button', { name: 'Retry' })
     ).not.toBeInTheDocument();
@@ -222,7 +222,7 @@ describe('FeatureSettings', () => {
     expect(screen.getByRole('switch', { name: 'Lab results' })).toBeDisabled();
     expect(screen.getByRole('switch', { name: 'Medications' })).toBeDisabled();
     const retries = screen.getAllByRole('button', { name: 'Retry' });
-    expect(retries).toHaveLength(5);
+    expect(retries).toHaveLength(6);
     fireEvent.click(retries[0]!);
     expect(mockReloadChoices).toHaveBeenCalledTimes(1);
   });
