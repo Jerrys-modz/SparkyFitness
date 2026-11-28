@@ -29,13 +29,14 @@ function keys(count: number, value: boolean | null = true) {
 }
 
 describe('optional features registry', () => {
-  it('lists cycle, stored in cycle_settings, appetite, medications, lab results, blood pressure and AI coaches, chosen per app', () => {
+  it('lists cycle, stored in cycle_settings, appetite, medications, lab results, blood pressure, immunizations and AI coaches, chosen per app', () => {
     expect(FEATURE_KEYS).toEqual([
       'cycle',
       'appetite',
       'medications',
       'labResults',
       'bloodPressure',
+      'immunizations',
       'aiCoaches',
     ]);
     expect(featureStorage('cycle')).toBe('cycleSettings');

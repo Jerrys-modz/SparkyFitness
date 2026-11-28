@@ -84,6 +84,12 @@ export const OPTIONAL_FEATURES = {
     defaultEnabled: true,
     storage: 'choices',
   },
+  immunizations: {
+    group: 'health',
+    defaultEnabled: true,
+    storage: 'choices',
+    platforms: ['web', 'mobile'],
+  },
   aiCoaches: {
     group: 'wellbeing',
     defaultEnabled: false,

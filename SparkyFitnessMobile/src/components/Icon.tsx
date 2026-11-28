@@ -185,6 +185,7 @@ const ICON_MAP = {
     sf: 'gauge.with.dots.needle.bottom.50percent',
     ion: 'speedometer-outline',
   },
+  immunizations: { sf: 'syringe', ion: 'medkit-outline' },
   logs: { sf: 'doc.plaintext', ion: 'document-text-outline' },
   about: { sf: 'info.circle', ion: 'information-circle-outline' },
   'whats-new': { sf: 'gift', ion: 'gift-outline' },

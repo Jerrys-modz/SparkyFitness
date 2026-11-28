@@ -14,6 +14,7 @@ import { MEAL_REMINDER_KIND } from '../utils/mealReminders';
 import { MACRO_ALERT_KIND, type MacroAlert } from '../utils/macroAlerts';
 import { WEIGH_IN_REMINDER_KIND } from '../utils/weighInReminder';
 import { CHALLENGE_WEEK_LEADER_KIND } from '../utils/challenges';
+import { IMMUNIZATION_REMINDER_KIND } from '../utils/immunizationReminders';
 import i18n from '../localization/i18n';
 import { fireSuccessHaptic } from './haptics';
 import {
@@ -37,6 +38,7 @@ export const FUELING_REMINDER_KIND = 'fueling';
 export const MOOD_CHECKIN_CHANNEL_ID = 'mood-checkin';
 export const ORAL_CARE_CHANNEL_ID = 'oral-care';
 export const WEIGH_IN_CHANNEL_ID = 'weigh-in';
+export const IMMUNIZATION_CHANNEL_ID = 'immunizations';
 const MINDFULNESS_CHANNEL_ID = 'mindfulness';
 export const MEDICATION_REMINDER_CHANNEL_ID = 'medication-reminders';
 export const MEAL_REMINDER_CHANNEL_ID = 'meal-reminders';
@@ -295,6 +297,17 @@ export async function ensureWeighInChannel(): Promise<void> {
   });
 }
 
+export async function ensureImmunizationChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(IMMUNIZATION_CHANNEL_ID, {
+    name: notificationCopy(
+      'notifications.channels.immunizations',
+      'Vaccine reminders'
+    ),
+    importance: AndroidImportance.DEFAULT,
+  });
+}
+
 export async function ensureCoachesChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(COACHES_CHANNEL_ID, {
@@ -412,6 +425,7 @@ export async function initNotifications(): Promise<void> {
           kind === MOOD_CHECKIN_KIND ||
           kind === ORAL_CARE_REMINDER_KIND ||
           kind === WEIGH_IN_REMINDER_KIND ||
+          kind === IMMUNIZATION_REMINDER_KIND ||
           kind === CHALLENGE_WEEK_LEADER_KIND;
         // iOS also runs this while the app is frontmost-but-inactive (screen
         // locking, app switcher), where the chime never plays — so there the

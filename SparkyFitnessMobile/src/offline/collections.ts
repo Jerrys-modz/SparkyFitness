@@ -55,6 +55,8 @@ export const CACHE_COLLECTIONS = {
   routes: 'routes',
   /** Running shoes, keyed by the status asked for (`all` for none). */
   shoes: 'shoes',
+  /** The person's immunization records (one document). */
+  immunizations: 'immunizations',
   /** Markers the offline pack writes about itself. */
   pack: 'pack',
 } as const;

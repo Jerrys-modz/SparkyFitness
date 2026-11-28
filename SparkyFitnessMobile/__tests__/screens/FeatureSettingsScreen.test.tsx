@@ -207,6 +207,7 @@ describe('FeatureSettingsScreen', () => {
       'feature-row-labResults',
       'feature-row-bloodPressure',
       'feature-row-appetite',
+      'feature-row-immunizations',
       'feature-row-aiCoaches',
     ]);
   });

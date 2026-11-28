@@ -66,6 +66,7 @@ Monitor your weight, sleep, mood, and daily habits.
 | **Custom Metrics** | `log_custom_metric`           | "My blood pressure was 120/80 today."           |
 | **Oral Care**      | `get_oral_care_summary`       | "Did I brush twice a day this week?"            |
 | **Blood Pressure** | `log_blood_pressure`, `get_blood_pressure_summary` | "Log 122 over 79 with a pulse of 64." |
+| **Immunizations**  | `list_immunizations`          | "Which vaccines am I due for?"                  |
 
 ### 📋 Goals, Habits & Reports
 
