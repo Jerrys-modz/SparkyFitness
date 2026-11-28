@@ -416,3 +416,4 @@ export * from './coaches/index.ts';
 export * from './utils/loggingStreak.ts';
 
 export * from './utils/chatTools.ts';
+export * from './utils/indoorRunWalkSplit.ts';
