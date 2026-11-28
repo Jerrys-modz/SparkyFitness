@@ -51,6 +51,19 @@ Meal Management:
 Adding a meal:
 ![image](https://github.com/user-attachments/assets/827cc881-5472-461f-94e4-3f86023b58c1)
 
+### Keeping a meal as a recipe
+
+Any saved meal can also be a recipe. In the meal editor (web) or the meal form (mobile), the optional **Recipe** section adds:
+
+- **Prep time** and **Cook time** in minutes. The total is shown on the meal.
+- **Tags**, such as `dinner` or `vegetarian`. On the web meals library you can filter by tag, and a meal with recipe details shows a **Recipe** badge.
+- A **Source link** to the page the recipe came from (it must start with `http://` or `https://`).
+- **Steps** in order. Each step can have a section heading (for example **Sauce**) and a timer in minutes. Steps can be moved up and down or removed.
+
+Nutrition still comes from the meal's ingredients, so a recipe can be logged, planned and shared like any other meal. Opening the meal shows the recipe under its ingredients. A meal without any recipe details looks and behaves exactly as before.
+
+Recipes imported from Mealie arrive with their steps, prep and cook times, tags and categories, and source link filled in.
+
 ### Importing a Mealie recipe
 
 Choose **Import Mealie ingredients** in your meals library to turn a recipe into a normal editable meal. Review the ingredient-to-food matches and the amounts used for the whole dish. See [Mealie ingredient meals](/features/settings/external-providers#mealie-ingredient-meals) for setup, optional AI suggestions and nutrition sync.

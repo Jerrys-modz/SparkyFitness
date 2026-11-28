@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-11-24_
+_Last updated: 2026-11-28_
 
 `@workspace/shared` is a source-first TypeScript workspace library package for schemas, constants, and timezone/day helpers consumed by SparkyFitnessServer, SparkyFitnessFrontend, and SparkyFitnessMobile.
 
@@ -19,6 +19,8 @@ _Last updated: 2026-11-24_
 `schemas/api/FoodAssistant.api.zod.ts` and `schemas/database/FoodAssistant.zod.ts` define lasting preferences, versioned tasks, unresolved ingredients and idempotent operation records. All state is owner-only; these additive contracts do not change existing chat clients.
 
 ## Structure
+
+- Recipe book: `schemas/api/Recipe.api.zod.ts` (`mealRecipeFieldsSchema` validates and normalizes the optional recipe fields on a meal; `RECIPE_LIMITS`, `normalizeRecipeTags`, `hasRecipeDetails`, `recipeTotalMinutes`, `MEAL_RECIPE_FIELD_KEYS`), `utils/recipeDraft.ts` (the editor's string draft and `recipeDraftToFields`, which names the bad field by an id each app words) and `utils/recipeDuration.ts` (`parseRecipeDurationMinutes`: ISO 8601, bare minutes or English phrases). `Meals.zod.ts` carries the five columns. Tested in `SparkyFitnessServer/tests/recipeFields.test.ts` and `recipeDraft.test.ts`.
 
 - Mealie ingredient imports: `utils/recipeImport.ts` preserves explicit compatible quantities, bounds unresolved matching batches to twenty rows, adapts normalized Mealie food search for recipe browsing, and merges suggestions without replacing confirmed mappings in web and mobile. The API contract remains in `schemas/api/RecipeImport.api.zod.ts`.
 

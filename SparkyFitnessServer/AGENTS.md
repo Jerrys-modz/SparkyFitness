@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-11-25_
+_Last updated: 2026-11-28_
 
 SparkyFitness Server is the backend API package for the SparkyFitness monorepo. Use this file as the primary guide for work inside `SparkyFitnessServer/`.
 
@@ -316,6 +316,8 @@ When searching, ignore noisy/generated directories unless you explicitly need th
 - Use `pnpm run test:coverage` after broad service, route, repository, middleware, or auth refactors
 
 ## Quick Routing
+
+- Recipe book (steps, times, tags, source on a saved meal): `routes/mealRoutes.ts` (multipart parses `tags` and `recipe_steps` as JSON), `services/mealService.ts` `normalizeRecipeFields` (shared `mealRecipeFieldsSchema`, 400 on a bad field), `models/mealRepository.ts` (every meal select returns the five columns; update uses key presence like `notes`), table checks in `db/migrations/20261128120000_add_recipe_fields_to_meals.sql`. Mealie imports map instructions, times, tags, categories and `orgURL` in `integrations/mealie/mealieRecipeDetails.ts`. Existing `meals` RLS covers them.
 
 - Mealie ingredient meals: `routes/v2/recipeImportRoutes.ts` (all endpoints owner-only), `services/recipeImportService.ts`, `recipeImportMath.ts` and `recipeImportMealSnapshot.ts`, `models/recipeImportRepository.ts`; shared contract `RecipeImport.api.zod.ts`. Source provenance and reusable mappings are Tier 1. Remembered mappings are unconfirmed suggestions; owner/provider-scoped list/delete works for inactive providers without credentials and preserves meals and diary snapshots. Both clients browse through existing normalized Mealie food search, including its empty-query listing; `MealieService.getRecipeDetails` supplies shared validated reads for both imports and food details. Nutrition sync explicitly reads saved ingredient snapshots without the ordinary meal-view live-variant fallback, sums known optional values and exposes coverage, every supported write/skip and the saved meal timestamp. Meal creation reuses `mealRepository.createMeal` inside the provenance transaction. Mealie standard factors normalize source units; reviewed food/unit mappings can remember cross-category quantities. Provider suggestions run at most four ingredient lookups concurrently. `GET /:mealId/sync-preview` compares current saved nutrition with current Mealie servings; explicit sync rechecks its confirmation fingerprint and PATCHes nutrition only, without permanently locking edited meals or requiring reimport.
 

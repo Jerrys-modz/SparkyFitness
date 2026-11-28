@@ -12014,5 +12014,46 @@
         "nothing_to_say": "Nothing to say right now: no rule matches today's data, or the coaches already said it today."
       }
     }
+  },
+  "recipes": {
+    "badge": "Recipe",
+    "prepTime": "Prep time (min)",
+    "cookTime": "Cook time (min)",
+    "tags": "Tags",
+    "sourceUrl": "Source link",
+    "steps": "Steps",
+    "stepNumber": "Step {{number}}",
+    "filterByTag": "Filter by tag",
+    "allTags": "All tags",
+    "editor": {
+      "title": "Recipe (optional)",
+      "description": "Add steps, times and tags to keep this meal as a recipe. Nutrition still comes from the ingredients above.",
+      "tagsPlaceholder": "e.g., dinner, vegetarian, quick",
+      "noSteps": "No steps yet.",
+      "moveUp": "Move step up",
+      "moveDown": "Move step down",
+      "removeStep": "Remove step",
+      "stepPlaceholder": "What to do in this step",
+      "section": "Section",
+      "sectionPlaceholder": "Section (optional), e.g., Sauce",
+      "timer": "Timer (min)",
+      "timerPlaceholder": "Timer in minutes (optional)",
+      "addStep": "Add step"
+    },
+    "view": {
+      "prep": "Prep {{minutes}} min",
+      "cook": "Cook {{minutes}} min",
+      "total": "Total {{minutes}} min",
+      "timer": "{{minutes}} min {{seconds}} s",
+      "timerMinutes": "{{minutes}} min",
+      "openSource": "Open the original recipe"
+    },
+    "errors": {
+      "prepMinutes": "Prep time must be a whole number of minutes, up to a week.",
+      "cookMinutes": "Cook time must be a whole number of minutes, up to a week.",
+      "sourceUrl": "The source link must start with http:// or https://.",
+      "timer": "A step timer must be a number of minutes, up to a day.",
+      "steps": "One of the recipe steps is too long, or there are too many steps."
+    }
   }
 }

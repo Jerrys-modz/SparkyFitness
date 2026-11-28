@@ -55,6 +55,14 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { MarkdownEditor } from '@/components/ui/MarkdownEditor';
 import { MarkdownView } from '@/components/ui/MarkdownView';
+import { RecipeDetailsEditor } from '@/components/recipes/RecipeDetailsEditor';
+import {
+  emptyRecipeDraft,
+  recipeDraftFromMeal,
+  recipeDraftToFields,
+  type RecipeDraft,
+  type RecipeDraftError,
+} from '@workspace/shared';
 import { usableFoodImages } from '@/utils/foodImages';
 import { resolveFoodImageSrc } from '@/utils/foodImages';
 import { FoodImagePicker } from './FoodSearch/FoodImagePicker';
@@ -88,6 +96,8 @@ interface MealBuilderProps {
   // callers must await it rather than floating the promise.
   onSave?: () => void | Promise<void>;
   initialEntryTime?: string | null;
+  /** Tags used on the person's other meals, offered in the recipe editor. */
+  recipeTagSuggestions?: readonly string[];
 }
 
 /**
@@ -144,6 +154,14 @@ const ingredientSignature = (foods: MealFood[]) =>
     }))
   );
 
+const RECIPE_ERROR_DEFAULTS: Record<RecipeDraftError, string> = {
+  prepMinutes: 'Prep time must be a whole number of minutes, up to a week.',
+  cookMinutes: 'Cook time must be a whole number of minutes, up to a week.',
+  sourceUrl: 'The source link must start with http:// or https://.',
+  timer: 'A step timer must be a number of minutes, up to a day.',
+  steps: 'One of the recipe steps is too long, or there are too many steps.',
+};
+
 const MealBuilder: React.FC<MealBuilderProps> = ({
   mealId,
   duplicateFromMealId,
@@ -165,6 +183,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
   initialTotalAmount,
   onSave,
   initialEntryTime,
+  recipeTagSuggestions,
 }) => {
   const { activeUserId } = useActiveUser();
   const {
@@ -202,6 +221,9 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
     initialDescription || ''
   );
   const [mealNotes, setMealNotes] = useState(initialNotes || '');
+  // Steps, times, tags and source: only saved meals carry them, never a
+  // logged diary meal.
+  const [recipeDraft, setRecipeDraft] = useState<RecipeDraft>(emptyRecipeDraft);
   // The parent template's own note, shown read-only while logging it. Kept
   // apart from `mealNotes` on purpose: copying a recipe into every logged
   // occasion duplicates it and lets the two drift.
@@ -360,6 +382,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
             setMealImageItems(toSavedImages(meal.images));
             setMealDescription(meal.description || '');
             setMealNotes(meal.notes || '');
+            setRecipeDraft(recipeDraftFromMeal(meal));
             // A duplicate is always a fresh private meal owned by the current
             // user, even when cloning a Public, Family, or System meal.
             setIsPublic(isDuplicate ? false : meal.is_public || false);
@@ -975,6 +998,18 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
       const { order: mealImageOrder, files: mealImageFiles } =
         splitPickerImages(mealImageItems);
 
+      const recipe = recipeDraftToFields(recipeDraft);
+      if (!recipe.ok) {
+        toast({
+          title: t('mealBuilder.errorTitle', 'Error'),
+          description: t(`recipes.errors.${recipe.error}`, {
+            defaultValue: RECIPE_ERROR_DEFAULTS[recipe.error],
+          }),
+          variant: 'destructive',
+        });
+        return;
+      }
+
       const mealData: MealPayload = {
         name: mealName,
         description: mealDescription,
@@ -986,6 +1021,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
         serving_unit: servingUnit,
         total_servings: persistedTotalServings,
         images: mealImageOrder,
+        ...recipe.fields,
         foods: resolvedFoods.map((mf) => ({
           item_type: mf.item_type || 'food',
           food_id: mf.food_id,
@@ -1957,6 +1993,13 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
         what this screen is for, and a full recipe above them would push them
         off-screen.
       */}
+      {source === 'meal-management' ? (
+        <RecipeDetailsEditor
+          value={recipeDraft}
+          onChange={setRecipeDraft}
+          tagSuggestions={recipeTagSuggestions}
+        />
+      ) : null}
       {templateNotes ? (
         <div className="space-y-2">
           <Label>{t('mealBuilder.templateNotes', 'About this meal')}</Label>

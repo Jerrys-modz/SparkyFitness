@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-11-25_
+_Last updated: 2026-11-28_
 
 SparkyFitness Mobile is a React Native 0.88 + Expo SDK 58 app for syncing Apple Health / Health Connect data with the SparkyFitness backend, tracking nutrition, hydration, fasting, measurements, exercise, saved foods, meal templates, custom exercises, workout presets, iOS / Android widgets, the active workout HUD, and the Sparky AI chat.
 
@@ -200,6 +200,7 @@ npx expo prebuild --clean
 - Food detail/edit flow: `FoodDetailScreen`, `FoodFormScreen`, `FoodForm`, `FoodUnitSelectorSheet`, `useFoodVariants`, `useFoodsLibrary`, `useDeleteFood`, `foodsApi`, and `utils/foodDetails.ts`.
 - `FoodForm` supports equivalent serving sizes grouped by nutrient signature, auto-scale nutrition, compatible unit conversion via `convertServingSizeOnUnitChange`, optional AI cross-category unit conversion, custom nutrients, and caller-provided `headerChildren`.
 - `EditBarcodeScreen` lets users add or remove extra barcodes for a saved food. Keep `FoodDetailScreen`, `EditBarcodeScreen`, `foodsApi`, and the `EditBarcode` route params aligned.
+- Recipe book: `components/recipes/RecipeDetailsFields.tsx` (the Recipe section of `MealAddScreen`; tags typed comma-separated; draft and validation from shared `recipeDraft.ts`) and `RecipeDetailsCard.tsx` (on `MealDetailScreen` under the ingredients, renders nothing for a plain meal). Older servers omit the fields, so they are optional on `Meal`. Strings under `recipes.*`.
 - Meal templates use `MealAddScreen`, `MealDetailScreen`, `FoodSearch` / `FoodEntryAdd` with `pickerMode: 'meal-builder'`, and `services/mealBuilderSelection.ts` for pending ingredient handoff.
 - Picker modes (`meal-builder`, `meal-plan`, `container-link`, `action-tag`) pick an item for another screen instead of logging it. `FoodSearch`, `FoodScan`, `FoodEntryAdd` and `foodForm/CreateFoodMode` all ask `isFoodSelectionMode` (`utils/foodPickerMode.ts`), so a new mode added there cannot log by mistake from a scan or New Food; each mode's hand-off lives in its own `services/*Selection.ts`.
 - Recurring meal plans use `MealPlansScreen`, `MealPlanFormScreen`, `useMealPlans`, `mealPlansApi`, and `utils/mealPlanForm.ts`. Plans can schedule any meal already visible in the user's meal library, including family/public meals, but the plan itself remains private to its owner.

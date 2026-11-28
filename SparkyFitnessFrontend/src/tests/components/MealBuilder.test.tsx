@@ -424,6 +424,80 @@ describe('MealBuilder', () => {
     });
   });
 
+  it('loads recipe fields and saves them back with an added step', async () => {
+    mockGetMealById.mockResolvedValue({
+      id: 'meal1',
+      name: 'Soup',
+      description: '',
+      is_public: false,
+      serving_size: 1,
+      serving_unit: 'serving',
+      prep_minutes: 10,
+      cook_minutes: 20,
+      source_url: 'https://example.com/soup',
+      tags: ['Dinner'],
+      recipe_steps: [{ text: 'Chop', section: null, timer_seconds: null }],
+      foods: sampleFoods,
+    });
+    mockUpdateMeal.mockResolvedValue({ id: 'meal1' });
+
+    renderWithClient(<MealBuilder mealId="meal1" />);
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue('Chop')).toBeInTheDocument();
+    });
+    expect(screen.getByLabelText('Prep time (min)')).toHaveValue('10');
+
+    fireEvent.click(screen.getByText('Add step'));
+    fireEvent.change(screen.getByLabelText('Step 2'), {
+      target: { value: 'Simmer' },
+    });
+    fireEvent.click(screen.getByText('Save Meal'));
+
+    await waitFor(() => {
+      expect(mockUpdateMeal).toHaveBeenCalledWith(
+        'meal1',
+        expect.objectContaining({
+          prep_minutes: 10,
+          cook_minutes: 20,
+          source_url: 'https://example.com/soup',
+          tags: ['Dinner'],
+          recipe_steps: [
+            { text: 'Chop', section: null, timer_seconds: null },
+            { text: 'Simmer', section: null, timer_seconds: null },
+          ],
+        }),
+        []
+      );
+    });
+  });
+
+  it('blocks saving a recipe with an invalid source link', async () => {
+    mockGetMealById.mockResolvedValue({
+      id: 'meal1',
+      name: 'Soup',
+      serving_size: 1,
+      serving_unit: 'serving',
+      foods: sampleFoods,
+    });
+
+    renderWithClient(<MealBuilder mealId="meal1" />);
+    await waitFor(() => {
+      expect(screen.getByDisplayValue('Soup')).toBeInTheDocument();
+    });
+    fireEvent.change(screen.getByLabelText('Source link'), {
+      target: { value: 'example.com/soup' },
+    });
+    fireEvent.click(screen.getByText('Save Meal'));
+
+    await waitFor(() => {
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: 'destructive' })
+      );
+    });
+    expect(mockUpdateMeal).not.toHaveBeenCalled();
+  });
+
   // Regression: review fix #1.
   // Without this validation, the save handler used `parseFloat(x) || 1` which
   // silently coerced 0 / NaN to 1 and sent valid-looking data to the server.

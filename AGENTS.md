@@ -1,6 +1,6 @@
 # AGENTS.md
 
-*Last updated: 2026-11-26*
+*Last updated: 2026-11-28*
 
 This is the repo-root monorepo guide for SparkyFitness. Use it to choose the right package, understand shared repo-level rules, and find the next guide to read.
 
@@ -70,6 +70,10 @@ Cheap ways to learn things:
 - Database security & permissions: `docs/src/developer/database-security-tiers.md` (security tier, permission type, and RLS rules for every table).
 - API request/response contract: `shared/src/schemas/api/<Name>.api.zod.ts`.
 - Definition of done: CI (`.github/workflows/ci-tests.yml`) runs `pnpm run validate` (which includes Knip unused export & dead code checks in frontend and mobile) plus the package's CI test script for each changed package. Run those locally before declaring work complete.
+
+## Recipe Book
+
+A recipe is an ordinary saved meal: `meals` carries optional `prep_minutes`, `cook_minutes`, `source_url`, `tags` (text[]) and `recipe_steps` (jsonb array of `{text, section, timer_seconds}`), added by `20261128120000_add_recipe_fields_to_meals.sql`; ingredients and nutrition stay `meal_foods`, so logging, plans and sharing are unchanged. Never add a separate recipe table. The contract is `shared/src/schemas/api/Recipe.api.zod.ts` (`mealRecipeFieldsSchema`, `RECIPE_LIMITS`, `normalizeRecipeTags`, `hasRecipeDetails`); the editor draft both apps use is `shared/src/utils/recipeDraft.ts`, and recipe times from sources are read by `parseRecipeDurationMinutes`. On create and update an omitted key is left as stored, `null` clears a time or the source, `[]` clears tags or steps. Mealie imports fill them through `SparkyFitnessServer/integrations/mealie/mealieRecipeDetails.ts`. Not built yet: cook mode, scaling, URL import, shopping lists, AI/MCP recipe tools.
 
 ## Recipe Ingredient Imports
 

@@ -10,6 +10,14 @@ import BottomSheetPicker from '../components/BottomSheetPicker';
 import Button from '../components/ui/Button';
 import FormInput from '../components/FormInput';
 import MarkdownNotesField from '../components/MarkdownNotesField';
+import RecipeDetailsFields from '../components/recipes/RecipeDetailsFields';
+import {
+  emptyRecipeDraft,
+  recipeDraftFromMeal,
+  recipeDraftToFields,
+  type RecipeDraft,
+  type RecipeDraftError,
+} from '@workspace/shared';
 import { usableFoodImages } from '../utils/foodImages';
 import StatusView from '../components/StatusView';
 import { FooterSaveBar } from '../components/FormScreenChrome';
@@ -149,6 +157,7 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
   const [mealName, setMealName] = useState('');
   const [description, setDescription] = useState('');
   const [notes, setNotes] = useState('');
+  const [recipeDraft, setRecipeDraft] = useState<RecipeDraft>(emptyRecipeDraft);
   // serving_size = quantity of ONE serving in serving_unit (e.g. 250 for 250 ml,
   // or 1 when unit is 'serving'). total_servings = yield count.
   const [servingSizeText, setServingSizeText] = useState('1');
@@ -184,6 +193,7 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
     setMealName(editMeal.name);
     setDescription(editMeal.description ?? '');
     setNotes(editMeal.notes ?? '');
+    setRecipeDraft(recipeDraftFromMeal(editMeal));
     const loadedServingSize = editMeal.serving_size ?? 1;
     const loadedTotalServings = editMeal.total_servings ?? 1;
     setServingSizeText(String(loadedServingSize));
@@ -458,6 +468,47 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
       return;
     }
 
+    const recipeErrorText = (error: RecipeDraftError): string => {
+      switch (error) {
+        case 'prepMinutes':
+          return t('recipes.errors.prepMinutes', {
+            defaultValue:
+              'Prep time must be a whole number of minutes, up to a week.',
+          });
+        case 'cookMinutes':
+          return t('recipes.errors.cookMinutes', {
+            defaultValue:
+              'Cook time must be a whole number of minutes, up to a week.',
+          });
+        case 'sourceUrl':
+          return t('recipes.errors.sourceUrl', {
+            defaultValue:
+              'The source link must start with http:// or https://.',
+          });
+        case 'timer':
+          return t('recipes.errors.timer', {
+            defaultValue:
+              'A step timer must be a number of minutes, up to a day.',
+          });
+        case 'steps':
+          return t('recipes.errors.steps', {
+            defaultValue:
+              'One of the recipe steps is too long, or there are too many steps.',
+          });
+      }
+    };
+    const recipe = recipeDraftToFields(recipeDraft);
+    if (!recipe.ok) {
+      Toast.show({
+        type: 'error',
+        text1: t('recipes.errors.title', {
+          defaultValue: 'Check the recipe',
+        }),
+        text2: recipeErrorText(recipe.error),
+      });
+      return;
+    }
+
     try {
       const payload = {
         name: trimmedMealName,
@@ -466,6 +517,7 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
         serving_size: parsedServingSize,
         serving_unit: servingUnit,
         total_servings: parsedTotalServings,
+        ...recipe.fields,
         foods: ingredients.map(mealIngredientToPayload),
       };
 
@@ -955,6 +1007,13 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
             this screen is for, and a full recipe above them would push them
             off-screen.
           */}
+          <View className="mt-4">
+            <RecipeDetailsFields
+              value={recipeDraft}
+              onChange={setRecipeDraft}
+            />
+          </View>
+
           <View className="mt-4">
             <MarkdownNotesField
               images={usableFoodImages(editMeal?.images)}

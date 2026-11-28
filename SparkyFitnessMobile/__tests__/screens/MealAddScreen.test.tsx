@@ -321,6 +321,12 @@ describe('MealAddScreen', () => {
       serving_size: 1,
       serving_unit: 'serving',
       total_servings: 2,
+      // No recipe detail entered: every recipe field is sent cleared.
+      prep_minutes: null,
+      cook_minutes: null,
+      source_url: null,
+      tags: [],
+      recipe_steps: [],
       foods: [
         {
           food_id: 'food-1',
@@ -445,6 +451,68 @@ describe('MealAddScreen', () => {
     expect(screen.getByText(/Chicken/)).toBeTruthy();
   });
 
+  it('loads recipe fields and saves them back with an added step', async () => {
+    const meal = buildMeal({
+      prep_minutes: 5,
+      cook_minutes: 25,
+      source_url: 'https://example.com/r',
+      tags: ['Dinner', 'Quick'],
+      recipe_steps: [{ text: 'Chop', section: null, timer_seconds: 120 }],
+    });
+    mockUseMeal.mockReturnValue({
+      meal,
+      isLoading: false,
+      isError: false,
+      refetch: jest.fn(),
+    });
+
+    const screen = renderScreen({
+      ...route,
+      params: { mode: 'edit', mealId: meal.id, initialMeal: meal },
+    });
+
+    expect(screen.getByDisplayValue('Chop')).toBeTruthy();
+    expect(screen.getByDisplayValue('Dinner, Quick')).toBeTruthy();
+    expect(screen.getAllByLabelText('Timer (min)')[0]?.props.value).toBe('2');
+
+    fireEvent.press(screen.getByLabelText('Add step'));
+    fireEvent.changeText(screen.getByLabelText('Step 2'), 'Simmer');
+    pressAction(screen, navigation, 'Save');
+
+    await waitFor(() => {
+      expect(mockUpdateMealAsync).toHaveBeenCalledTimes(1);
+    });
+    expect(mockUpdateMealAsync.mock.calls[0][0]).toMatchObject({
+      prep_minutes: 5,
+      cook_minutes: 25,
+      source_url: 'https://example.com/r',
+      tags: ['Dinner', 'Quick'],
+      recipe_steps: [
+        { text: 'Chop', section: null, timer_seconds: 120 },
+        { text: 'Simmer', section: null, timer_seconds: null },
+      ],
+    });
+  });
+
+  it('does not save a recipe with an invalid source link', () => {
+    const meal = buildMeal();
+    mockUseMeal.mockReturnValue({
+      meal,
+      isLoading: false,
+      isError: false,
+      refetch: jest.fn(),
+    });
+    const screen = renderScreen({
+      ...route,
+      params: { mode: 'edit', mealId: meal.id, initialMeal: meal },
+    });
+
+    fireEvent.changeText(screen.getByLabelText('Source link'), 'example.com');
+    pressAction(screen, navigation, 'Save');
+
+    expect(mockUpdateMealAsync).not.toHaveBeenCalled();
+  });
+
   it('updates an existing meal without changing public visibility', async () => {
     const meal = buildMeal({ is_public: true });
     mockUseMeal.mockReturnValue({
@@ -478,6 +546,12 @@ describe('MealAddScreen', () => {
       serving_size: 1,
       serving_unit: 'serving',
       total_servings: 2,
+      // No recipe detail entered: every recipe field is sent cleared.
+      prep_minutes: null,
+      cook_minutes: null,
+      source_url: null,
+      tags: [],
+      recipe_steps: [],
       foods: [
         {
           food_id: 'food-1',

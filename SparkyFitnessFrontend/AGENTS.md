@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-11-25_
+_Last updated: 2026-11-28_
 
 SparkyFitness Frontend is the React web app for the SparkyFitness monorepo. Use this file as the primary guide for work inside `SparkyFitnessFrontend/`.
 
@@ -108,6 +108,8 @@ When searching, ignore `node_modules/`, `dist/`, and every locale except `public
 - Lint is strict (`--max-warnings 0`); unused imports fail the build.
 
 ## Quick Routing
+
+- Recipe book: `components/recipes/RecipeDetailsEditor.tsx` (the Recipe section of `MealBuilder`, saved meals only; draft and validation from shared `recipeDraft.ts`) and `RecipeDetailsView.tsx` (shown in the MealManagement view dialog). `MealManagement` adds the tag filter, the Recipe badge (`hasRecipeDetails`) and passes its tags as editor suggestions. Strings under `recipes.*`.
 
 - Import Mealie ingredients from the Meals library action in `MealManagement.tsx` or the no-nutrition food-details link. `MealManagement` validates and consumes the provider/recipe query parameters, then opens the ordinary saved-meal editor. Remembered mappings require explicit confirmation for each import. Original ingredient amounts are whole-recipe totals; optional finished cooked grams only define normal meal serving size. AI candidates require explicit review and local food/variant IDs. Saving creates an ordinary meal; source sync has independent pending/error/success state and must preserve a successful local save. Private recipe data and operations stay disabled while acting on behalf.
 

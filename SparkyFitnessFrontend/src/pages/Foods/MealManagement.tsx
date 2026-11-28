@@ -25,6 +25,8 @@ import {
   X,
   MoreHorizontal,
   Star,
+  ChefHat,
+  Tag,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -64,8 +66,10 @@ import { useMealInvalidation } from '@/hooks/useInvalidateKeys';
 import { useCustomNutrients } from '@/hooks/Foods/useCustomNutrients';
 import {
   filterAndSortByTerms,
+  hasRecipeDetails,
   recipeImportPreviewRequestSchema,
 } from '@workspace/shared';
+import { RecipeDetailsView } from '@/components/recipes/RecipeDetailsView';
 
 import { useBulkSelection } from '@/hooks/useBulkSelection';
 import BulkActionToolbar from '@/components/BulkActionToolbar';
@@ -90,6 +94,9 @@ const RecipeImportDialog = React.lazy(() => import('./RecipeImportDialog'));
 
 // This component is now a standalone library for managing meal templates.
 // Interactions with the meal plan calendar are handled by the calendar itself.
+/** Tag filter value meaning "no tag filter"; tags are trimmed, so never this. */
+const ALL_TAGS = ' all';
+
 const MealManagement: React.FC = () => {
   const { t } = useTranslation();
   const { isActingOnBehalf, activeUserId } = useActiveUser();
@@ -115,6 +122,7 @@ const MealManagement: React.FC = () => {
   const { loggingLevel } = usePreferences();
   const [searchTerm, setSearchTerm] = useState('');
   const [filter, setFilter] = useState<MealFilter>('all');
+  const [tagFilter, setTagFilter] = useState<string>(ALL_TAGS);
   const [editingMealId, setEditingMealId] = useState<string | undefined>(
     undefined
   );
@@ -150,11 +158,30 @@ const MealManagement: React.FC = () => {
 
   const { data: meals } = useMeals(filter);
 
-  const filteredMeals = React.useMemo(
-    () =>
-      meals ? filterAndSortByTerms(meals, (meal) => meal.name, searchTerm) : [],
-    [meals, searchTerm]
-  );
+  // Every tag on the listed meals, once each (case-insensitive), for the tag
+  // filter and as suggestions in the recipe editor.
+  const allTags = React.useMemo(() => {
+    const byKey = new Map<string, string>();
+    for (const meal of meals ?? []) {
+      for (const tag of meal.tags ?? []) {
+        const key = tag.toLocaleLowerCase();
+        if (!byKey.has(key)) byKey.set(key, tag);
+      }
+    }
+    return [...byKey.values()].sort((a, b) => a.localeCompare(b));
+  }, [meals]);
+
+  const filteredMeals = React.useMemo(() => {
+    if (!meals) return [];
+    const tagKey =
+      tagFilter === ALL_TAGS ? null : tagFilter.toLocaleLowerCase();
+    const tagged = tagKey
+      ? meals.filter((meal) =>
+          (meal.tags ?? []).some((tag) => tag.toLocaleLowerCase() === tagKey)
+        )
+      : meals;
+    return filterAndSortByTerms(tagged, (meal) => meal.name, searchTerm);
+  }, [meals, searchTerm, tagFilter]);
 
   const selectedIdsFromTable = React.useMemo(() => {
     const selected = new Set<string>();
@@ -433,6 +460,12 @@ const MealManagement: React.FC = () => {
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold">{meal.name}</span>
+                  {hasRecipeDetails(meal) && (
+                    <Badge variant="outline" className="h-4 px-1 text-[10px]">
+                      <ChefHat className="h-2.5 w-2.5 mr-1" />
+                      {t('recipes.badge', 'Recipe')}
+                    </Badge>
+                  )}
                   {meal.is_public && (
                     <Badge variant="secondary" className="h-4 px-1 text-[10px]">
                       <Share2 className="h-2.5 w-2.5 mr-1" />
@@ -733,6 +766,36 @@ const MealManagement: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
+            {allTags.length > 0 || tagFilter !== ALL_TAGS ? (
+              <div className="flex items-center gap-2">
+                <Tag className="h-4 w-4 text-gray-500" />
+                <Select
+                  value={tagFilter}
+                  onValueChange={(value) => {
+                    setTagFilter(value);
+                    clearSelection();
+                    setRowSelection({});
+                  }}
+                >
+                  <SelectTrigger
+                    className="w-40"
+                    aria-label={t('recipes.filterByTag', 'Filter by tag')}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_TAGS}>
+                      {t('recipes.allTags', 'All tags')}
+                    </SelectItem>
+                    {allTags.map((tag) => (
+                      <SelectItem key={tag} value={tag}>
+                        {tag}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
           </div>
 
           {filteredMeals.length === 0 ? (
@@ -846,6 +909,7 @@ const MealManagement: React.FC = () => {
             onIngredientsLoadedChange={setIngredientsLoaded}
             onSave={handleMealSave}
             onCancel={handleMealCancel}
+            recipeTagSuggestions={allTags}
           />
         </DialogContent>
       </Dialog>
@@ -878,6 +942,7 @@ const MealManagement: React.FC = () => {
               duplicateFromMealId={duplicatingMealId}
               onSave={handleDuplicateSave}
               onCancel={handleDuplicateClose}
+              recipeTagSuggestions={allTags}
             />
           )}
         </DialogContent>
@@ -888,7 +953,7 @@ const MealManagement: React.FC = () => {
         open={!!viewingMeal}
         onOpenChange={(isOpen) => !isOpen && setViewingMeal(null)}
       >
-        <DialogContent>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{viewingMeal?.name}</DialogTitle>
             <DialogDescription>
@@ -920,6 +985,13 @@ const MealManagement: React.FC = () => {
               </p>
             )}
           </div>
+
+          {viewingMeal ? (
+            <RecipeDetailsView
+              meal={viewingMeal}
+              images={usableFoodImages(viewingMeal.images)}
+            />
+          ) : null}
 
           {viewingMeal?.id && !isActingOnBehalf && (
             <RecipeImportSourcePanel mealId={viewingMeal.id} />
