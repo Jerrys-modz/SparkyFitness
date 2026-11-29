@@ -761,7 +761,9 @@
       "labResults": "Lab results",
       "labResultsSubtitle": "Blood tests and other markers over time",
       "challenges": "Challenges",
-      "challengesSubtitle": "Group leaderboards with friends and family"
+      "challengesSubtitle": "Group leaderboards with friends and family",
+      "shoppingList": "Shopping list",
+      "shoppingListSubtitle": "What to buy for your recipes"
     },
     "sleep": "Sleep",
     "healthTrendsSettings": "Health Trends",
@@ -11979,6 +11981,27 @@
       "previous": "Previous",
       "next": "Next",
       "finish": "Done cooking"
+    }
+  },
+  "shoppingList": {
+    "title": "Shopping list",
+    "addPlaceholder": "Add an item, e.g. 2 l milk",
+    "addLabel": "Add an item",
+    "add": "Add",
+    "loadError": "The shopping list could not be loaded",
+    "empty": "Nothing to buy. Add items here, or add a recipe from its page.",
+    "inBasket": "In the basket ({{number}})",
+    "clearTicked": "Clear ticked",
+    "clearAll": "Clear list",
+    "clearAllTitle": "Clear the list?",
+    "clearAllMessage": "Every line is removed, ticked or not.",
+    "fromRecipe": "For {{recipe}}",
+    "remove": "Remove {{name}}",
+    "addRecipe": "Add ingredients to shopping list",
+    "addedRecipe": "Added to your shopping list",
+    "errors": {
+      "full": "Your shopping list is full.",
+      "generic": "The shopping list could not be changed."
     }
   }
 }

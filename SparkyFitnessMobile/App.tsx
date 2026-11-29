@@ -52,6 +52,7 @@ import {
   SafeRecipeImport,
   SafeRecipeSourceImport,
   SafeCookMode,
+  SafeShoppingList,
   SafeMealPlans,
   SafeLabReportImport,
   SafeLabResultAdd,
@@ -701,6 +702,14 @@ function AppContent() {
             name="RecipeImport"
             component={SafeRecipeImport}
             options={createStackScreenOptions(t('recipeImport.title', { defaultValue: 'Import Mealie ingredients' }), { headerBackButtonDisplayMode: 'minimal' })}
+          />
+          <Stack.Screen
+            name="ShoppingList"
+            component={SafeShoppingList}
+            options={createStackScreenOptions(
+              t('shoppingList.title', { defaultValue: 'Shopping list' }),
+              { headerBackTitle: t('navigation.library', { defaultValue: 'Library' }) }
+            )}
           />
           <Stack.Screen
             name="CookMode"
