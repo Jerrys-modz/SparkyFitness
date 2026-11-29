@@ -324,7 +324,8 @@
       "oralCare": "Brushing reminders",
       "mindfulness": "Meditation timer",
       "challenges": "Challenges",
-      "coaches": "Coaches"
+      "coaches": "Coaches",
+      "cooking": "Cooking timers"
     },
     "moodCheckin": {
       "title": "How are you feeling?",
@@ -385,6 +386,10 @@
       "bodyWithOwn": "{{leader}} leads with {{total}}. You are #{{rank}} with {{ownTotal}}. The week closes tonight.",
       "bodyYouLead": "You lead with {{total}}. The week closes tonight.",
       "title": "{{name}}: who leads this week"
+    },
+    "cookingTimer": {
+      "title": "Timer done",
+      "body": "A cooking timer in SparkyFitness has finished."
     }
   },
   "activeWorkout": {
@@ -756,7 +761,9 @@
       "labResults": "Lab results",
       "labResultsSubtitle": "Blood tests and other markers over time",
       "challenges": "Challenges",
-      "challengesSubtitle": "Group leaderboards with friends and family"
+      "challengesSubtitle": "Group leaderboards with friends and family",
+      "shoppingList": "Shopping list",
+      "shoppingListSubtitle": "What to buy for your recipes"
     },
     "sleep": "Sleep",
     "healthTrendsSettings": "Health Trends",
@@ -11956,6 +11963,45 @@
       "protein": "P: {{value}} g",
       "carbs": "C: {{value}} g",
       "fat": "F: {{value}} g"
+    },
+    "cook": {
+      "title": "Cook",
+      "start": "Start cooking",
+      "loading": "Loading recipe...",
+      "loadError": "The recipe could not be loaded",
+      "stepsTab": "Steps",
+      "ingredientsTab": "Ingredients",
+      "noSteps": "This recipe has no steps yet.",
+      "stepOf": "Step {{step}} of {{total}}",
+      "startTimer": "Start timer",
+      "stopTimer": "Stop timer",
+      "timerDone": "Time is up",
+      "timerChip": "Step {{step}} timer, {{time}} left",
+      "timerChipShort": "Step {{step}} · {{time}}",
+      "previous": "Previous",
+      "next": "Next",
+      "finish": "Done cooking"
+    }
+  },
+  "shoppingList": {
+    "title": "Shopping list",
+    "addPlaceholder": "Add an item, e.g. 2 l milk",
+    "addLabel": "Add an item",
+    "add": "Add",
+    "loadError": "The shopping list could not be loaded",
+    "empty": "Nothing to buy. Add items here, or add a recipe from its page.",
+    "inBasket": "In the basket ({{number}})",
+    "clearTicked": "Clear ticked",
+    "clearAll": "Clear list",
+    "clearAllTitle": "Clear the list?",
+    "clearAllMessage": "Every line is removed, ticked or not.",
+    "fromRecipe": "For {{recipe}}",
+    "remove": "Remove {{name}}",
+    "addRecipe": "Add ingredients to shopping list",
+    "addedRecipe": "Added to your shopping list",
+    "errors": {
+      "full": "Your shopping list is full.",
+      "generic": "The shopping list could not be changed."
     }
   }
 }
