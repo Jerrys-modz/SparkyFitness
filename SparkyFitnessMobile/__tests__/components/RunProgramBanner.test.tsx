@@ -8,6 +8,7 @@ import {
   useRunProgram,
 } from '../../src/services/runProgramService';
 import { useTrainingLoad } from '../../src/hooks/useTrainingLoad';
+import { useFitnessFatigue } from '../../src/hooks/useFitnessFatigue';
 import { addDays, toLocalDateString } from '../../src/utils/dateUtils';
 
 jest.mock('../../src/services/runProgramService', () => ({
@@ -18,6 +19,13 @@ jest.mock('../../src/services/runProgramService', () => ({
 jest.mock('../../src/hooks/useTrainingLoad', () => ({
   useTrainingLoad: jest.fn(() => ({
     load: undefined,
+    isLoading: false,
+    isError: false,
+  })),
+}));
+jest.mock('../../src/hooks/useFitnessFatigue', () => ({
+  useFitnessFatigue: jest.fn(() => ({
+    data: undefined,
     isLoading: false,
     isError: false,
   })),
@@ -48,6 +56,11 @@ beforeEach(() => {
   mockedProgram.mockReturnValue(program());
   jest.mocked(useTrainingLoad).mockReturnValue({
     load: undefined,
+    isLoading: false,
+    isError: false,
+  });
+  jest.mocked(useFitnessFatigue).mockReturnValue({
+    data: undefined,
     isLoading: false,
     isError: false,
   });
@@ -249,4 +262,124 @@ test('does not repeat the load offer right after the plan was changed', () => {
     <RunProgramBanner date={today} exerciseEntries={[]} onStart={jest.fn()} />
   );
   expect(screen.queryByText(/jumped well above/)).toBeNull();
+});
+
+// The beginner 5K's run steps are all easy effort, which the offer skips.
+const zone2Program = () =>
+  mockedProgram.mockReturnValue(
+    program({ status: programStatus({ programId: 'zone2Base', next: 1 })! })
+  );
+
+const readiness = (
+  value: Partial<
+    NonNullable<ReturnType<typeof useFitnessFatigue>['data']>['readiness']
+  >
+) =>
+  jest.mocked(useFitnessFatigue).mockReturnValue({
+    data: {
+      fitnessFatigue: { points: [], today: null, status: 'noData' },
+      readiness: {
+        score: 41,
+        level: 'low',
+        factors: { sleep: 65, form: 30 },
+        weakest: 'sleep',
+        ...value,
+      },
+    },
+    isLoading: false,
+    isError: false,
+  });
+
+describe('readiness offer', () => {
+  beforeEach(zone2Program);
+
+  test("offers to ease today's run when readiness is low, naming short sleep", async () => {
+    readiness({
+      factors: { sleep: 30, form: 50 },
+      sleep: { hours: 5 + 10 / 60, needHours: 8 },
+    });
+    render(
+      <RunProgramBanner date={today} exerciseEntries={[]} onStart={jest.fn()} />
+    );
+    expect(
+      screen.getByText(
+        "Readiness is low today (41): you slept 5h 10m, under your 8h. Make today's run 20% shorter?"
+      )
+    ).toBeTruthy();
+    expect(screen.getByText('Keep the plan')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(screen.getByText('Ease today'));
+    });
+    expect(adjustProgramRunning).toHaveBeenCalledWith(-20, 1);
+  });
+
+  test('eases by 10% when readiness is moderate with a low HRV', () => {
+    readiness({
+      score: 60,
+      level: 'moderate',
+      factors: { form: 90, hrv: 30 },
+      vitals: { hrv: { current: 41, baseline: 68 } },
+      weakest: 'hrv',
+    });
+    render(
+      <RunProgramBanner date={today} exerciseEntries={[]} onStart={jest.fn()} />
+    );
+    expect(
+      screen.getByText(
+        /your HRV is 41 ms against your usual 68 ms\. .*10% shorter/
+      )
+    ).toBeTruthy();
+  });
+
+  test('lets the person keep the plan', () => {
+    readiness({});
+    render(
+      <RunProgramBanner date={today} exerciseEntries={[]} onStart={jest.fn()} />
+    );
+    fireEvent.press(screen.getByText('Keep the plan'));
+    expect(screen.queryByText('Ease today')).toBeNull();
+  });
+
+  test('does not offer the readiness ease on form alone, or when a load offer shows', () => {
+    readiness({ factors: { form: 10 }, weakest: 'form' });
+    const { rerender } = render(
+      <RunProgramBanner date={today} exerciseEntries={[]} onStart={jest.fn()} />
+    );
+    expect(screen.queryByText(/Readiness is/)).toBeNull();
+
+    readiness({});
+    spike();
+    rerender(
+      <RunProgramBanner date={today} exerciseEntries={[]} onStart={jest.fn()} />
+    );
+    expect(screen.getByText(/jumped well above/)).toBeTruthy();
+    expect(screen.queryByText(/Readiness is/)).toBeNull();
+  });
+
+  test('does not offer the readiness ease for a workout that is all easy running', () => {
+    readiness({});
+    mockedProgram.mockReturnValue(program());
+    render(
+      <RunProgramBanner date={today} exerciseEntries={[]} onStart={jest.fn()} />
+    );
+    expect(screen.queryByText(/Readiness is/)).toBeNull();
+  });
+
+  test('does not offer the readiness ease on a later scheduled day', () => {
+    readiness({});
+    mockedProgram.mockReturnValue(
+      program({
+        status: programStatus({ programId: 'zone2Base', next: 1 })!,
+        schedule: { days: [0, 1, 2, 3, 4, 5, 6], startDay: null, endDay: null },
+      })
+    );
+    render(
+      <RunProgramBanner
+        date={addDays(today, 1)}
+        exerciseEntries={[]}
+        onStart={jest.fn()}
+      />
+    );
+    expect(screen.queryByText(/Readiness is/)).toBeNull();
+  });
 });
