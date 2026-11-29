@@ -196,6 +196,7 @@ const FoodScanScreen: React.FC<FoodScanScreenProps> = ({
   const date = lookupParams?.date;
   const pickerMode = lookupParams?.pickerMode ?? 'log-entry';
   const returnDepth = lookupParams?.returnDepth;
+  const returnRoute = lookupParams?.returnRoute;
   const providerId = lookupParams?.providerId;
   const isSelectionMode = isFoodSelectionMode(pickerMode);
   const selectionPickerMode = isSelectionMode ? pickerMode : undefined;
@@ -373,6 +374,7 @@ const FoodScanScreen: React.FC<FoodScanScreenProps> = ({
           returnDepth,
           mealTypeId,
           mealPlanTarget,
+          returnRoute,
           barcodeLookup: {
             barcode,
             accountId,

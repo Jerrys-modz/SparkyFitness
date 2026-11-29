@@ -3388,6 +3388,16 @@
     "immunizations": {
       "title": "Immunizations",
       "description": "Keep a record of the vaccines you have had, with dose, lot and next-due date."
+    },
+    "off": {
+      "title": "{{name}} is turned off",
+      "description": "Your history is kept. Turn it back on to see it here again.",
+      "turnOn": "Turn on",
+      "openFeatures": "Open Features"
+    },
+    "oralCare": {
+      "title": "Oral care",
+      "description": "Log brushing, flossing and the rest, with a daily goal and a streak. While it is off, brushing reminders stop and come back when you turn it on."
     }
   },
   "measurements": {
