@@ -655,3 +655,5 @@ export const bloodPressureRangeQueryKey = (
 ) => [...bloodPressureRootQueryKey, 'range', startDate, endDate] as const;
 /** The user's immunization records, newest first. */
 export const immunizationsQueryKey = ['immunizations'] as const;
+/** The person's shopping list. */
+export const shoppingListQueryKey = ['shoppingList'] as const;

@@ -6,6 +6,7 @@ import Toast from 'react-native-toast-message';
 import { addLog } from './LogService';
 import {
   BRUSHING_TIMER_KIND,
+  COOKING_TIMER_KIND,
   MEDITATION_TIMER_KIND,
   MOOD_CHECKIN_KIND,
   ORAL_CARE_REMINDER_KIND,
@@ -40,6 +41,7 @@ export const ORAL_CARE_CHANNEL_ID = 'oral-care';
 export const WEIGH_IN_CHANNEL_ID = 'weigh-in';
 export const IMMUNIZATION_CHANNEL_ID = 'immunizations';
 const MINDFULNESS_CHANNEL_ID = 'mindfulness';
+const COOKING_CHANNEL_ID = 'cooking';
 export const MEDICATION_REMINDER_CHANNEL_ID = 'medication-reminders';
 export const MEAL_REMINDER_CHANNEL_ID = 'meal-reminders';
 export const MACRO_ALERT_CHANNEL_ID = 'macro-alerts';
@@ -297,6 +299,15 @@ export async function ensureWeighInChannel(): Promise<void> {
   });
 }
 
+async function ensureCookingChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(COOKING_CHANNEL_ID, {
+    name: notificationCopy('notifications.channels.cooking', 'Cooking timers'),
+    importance: AndroidImportance.HIGH,
+    enableVibrate: true,
+  });
+}
+
 export async function ensureImmunizationChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(IMMUNIZATION_CHANNEL_ID, {
@@ -435,7 +446,9 @@ export async function initNotifications(): Promise<void> {
         // The brushing and meditation timers cue in the app; their pings are
         // for when it is not.
         const brushingPingOwnsCue =
-          (kind === BRUSHING_TIMER_KIND || kind === MEDITATION_TIMER_KIND) &&
+          (kind === BRUSHING_TIMER_KIND ||
+            kind === MEDITATION_TIMER_KIND ||
+            kind === COOKING_TIMER_KIND) &&
           AppState.currentState !== 'active';
         return {
           shouldShowBanner:
@@ -770,6 +783,25 @@ export const scheduleMeditationTimerNotification =
   meditationTimerNotification.schedule;
 export const cancelMeditationTimerNotification =
   meditationTimerNotification.cancel;
+
+const cookingTimerNotification = createTimerDoneNotification({
+  logName: 'scheduleCookingTimerNotification',
+  kind: COOKING_TIMER_KIND,
+  channelId: COOKING_CHANNEL_ID,
+  ensureChannel: ensureCookingChannel,
+  titleKey: 'notifications.cookingTimer.title',
+  titleFallback: 'Timer done',
+  bodyKey: 'notifications.cookingTimer.body',
+  bodyFallback: 'A cooking timer in SparkyFitness has finished.',
+});
+
+/**
+ * Pings when the next cook mode timer runs out while the app is not in
+ * front; cook mode reschedules it whenever its timers change.
+ */
+export const scheduleCookingTimerNotification =
+  cookingTimerNotification.schedule;
+export const cancelCookingTimerNotification = cookingTimerNotification.cancel;
 
 /** Dismiss every already-delivered rest ping from the tray. */
 async function dismissDeliveredRestNotifications(): Promise<void> {
