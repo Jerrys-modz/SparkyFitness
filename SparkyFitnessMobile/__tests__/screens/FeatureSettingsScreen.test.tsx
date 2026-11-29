@@ -220,6 +220,7 @@ describe('FeatureSettingsScreen', () => {
       'feature-row-immunizations',
       'feature-row-oralCare',
       'feature-row-appetite',
+      'feature-row-recipesTab',
       'feature-row-aiCoaches',
     ]);
   });

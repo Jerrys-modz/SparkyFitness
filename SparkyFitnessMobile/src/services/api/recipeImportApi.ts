@@ -8,11 +8,15 @@ import type {
   RecipeImportSource,
   RecipeImportSyncResponse,
   RecipeImportSyncPreview,
+  RecipeSourceRequest,
+  ImportedRecipe,
+  RecipeSourceErrorCode,
 } from '@workspace/shared';
 import {
   recipeImportSavedMappingsResponseSchema,
   recipeImportForgetMappingResponseSchema,
   recipeImportBrowseFromFoodSearch,
+  isRecipeSourceErrorCode,
 } from '@workspace/shared';
 import { apiFetch } from './apiClient';
 import { ApiError, getApiErrorMessage } from './errors';
@@ -119,3 +123,24 @@ export const fetchRecipeFood = (foodId: string) =>
     serviceName: 'Foods API',
     operation: 'fetch selected recipe food',
   });
+
+/** Reads a recipe from a web link, pasted text or a photo; nothing is saved. */
+export const readRecipeSource = (payload: RecipeSourceRequest) =>
+  request<ImportedRecipe>('/source', payload);
+
+/** The server's reason a recipe could not be read, when it gave one. */
+export function recipeSourceErrorCode(
+  error: unknown
+): RecipeSourceErrorCode | null {
+  if (!(error instanceof ApiError) || !error.body) return null;
+  try {
+    const parsed: unknown = JSON.parse(error.body);
+    const code =
+      parsed && typeof parsed === 'object'
+        ? (parsed as { code?: unknown }).code
+        : undefined;
+    return isRecipeSourceErrorCode(code) ? code : null;
+  } catch {
+    return null;
+  }
+}

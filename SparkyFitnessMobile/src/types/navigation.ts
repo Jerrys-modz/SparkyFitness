@@ -6,6 +6,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type {
   AdminUser,
   ExerciseActivityQueryItem,
+  ImportedRecipe,
   TagAction,
   FitnessTestType,
   ExerciseRecentSessionSet,
@@ -132,8 +133,11 @@ export type RootStackParamList = {
   PregnancySetup: { pregnancy?: SharedPregnancy } | undefined;
   FoodsLibrary: undefined;
   MealsLibrary: undefined;
+  LibraryHub: undefined;
   RecipeImport:
     { providerId: string; recipeSlug: string; scope: string } | undefined;
+  /** Read a recipe from a web link, pasted text or a photo. */
+  RecipeSourceImport: undefined;
   MealPlans: undefined;
   WorkoutPlans: undefined;
   WorkoutPlanForm:
@@ -276,6 +280,8 @@ export type RootStackParamList = {
          * rather than the diary root. Threaded through to FoodEntryAdd.
          */
         returnRoute?: keyof RootStackParamList;
+        /** Text the search box starts with (an imported ingredient's name). */
+        initialQuery?: string;
       }
     | undefined;
   FoodEntryAdd: {
@@ -444,6 +450,8 @@ export type RootStackParamList = {
         mode?: 'create';
         selectedIngredient?: MealIngredientDraft;
         ingredientIndex?: number;
+        /** A recipe read from a link, text or photo, to fill the new meal. */
+        importedRecipe?: ImportedRecipe;
       }
     | undefined;
   ExerciseSearch: {

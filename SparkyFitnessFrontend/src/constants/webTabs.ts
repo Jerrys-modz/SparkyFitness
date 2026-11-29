@@ -120,6 +120,8 @@ export function choiceFeatureLabel(
       return t('oralCare.title', 'Oral care');
     case 'aiCoaches':
       return t('coaches.settings.title', 'Coaches');
+    case 'recipesTab':
+      return t('settings.features.recipesTab.label', 'Recipes tab');
   }
 }
 
