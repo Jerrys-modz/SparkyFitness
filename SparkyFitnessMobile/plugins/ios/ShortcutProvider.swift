@@ -8,6 +8,8 @@ import AppIntents
 @available(iOS 16.0, *)
 struct SparkyFitnessShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        // iOS allows at most 10 App Shortcuts. Read coach messages has no Siri
+        // phrase for that reason; it stays available in the Shortcuts app.
         AppShortcut(
             intent: LogWaterIntent(),
             phrases: [
@@ -74,15 +76,6 @@ struct SparkyFitnessShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Check in with coaches",
             systemImageName: "sparkles"
-        )
-        AppShortcut(
-            intent: ReadCoachMessagesIntent(),
-            phrases: [
-                "Read my coach messages in \(.applicationName)",
-                "What do my \(.applicationName) coaches say",
-            ],
-            shortTitle: "Read coach messages",
-            systemImageName: "text.bubble"
         )
         AppShortcut(
             intent: AnswerCoachQuestionIntent(),
