@@ -15,6 +15,7 @@ const mockNavigation = {
   goBack: jest.fn(),
   push: jest.fn(),
   navigate: jest.fn(),
+  replace: jest.fn(),
 } as any;
 
 jest.mock('@react-navigation/native', () => {
@@ -78,6 +79,31 @@ jest.mock('../../src/components/BottomSheetPicker', () => {
         ))}
       </View>
     ),
+  };
+});
+
+// The sheet runs its own queries; here it only records how it was opened and
+// hands back what a test passes to `mockSheet.onAdd`.
+const mockSheet: {
+  present: jest.Mock;
+  onAdd?: (ingredient: MealIngredientDraft) => void;
+  onMoreSources?: (query: string) => void;
+  onClose?: () => void;
+} = { present: jest.fn() };
+jest.mock('../../src/components/recipes/AddIngredientSheet', () => {
+  const React = require('react');
+  return {
+    __esModule: true,
+    default: React.forwardRef((props: any, ref: any) => {
+      mockSheet.onAdd = props.onAdd;
+      mockSheet.onMoreSources = props.onMoreSources;
+      mockSheet.onClose = props.onClose;
+      React.useImperativeHandle(ref, () => ({
+        present: mockSheet.present,
+        dismiss: jest.fn(),
+      }));
+      return null;
+    }),
   };
 });
 
@@ -247,16 +273,13 @@ describe('MealAddScreen', () => {
     expect(screen.queryByText('Salt to taste')).toBeNull();
 
     fireEvent.press(screen.getByLabelText('Find food for 4 salmon fillets'));
-    expect(navigation.push).toHaveBeenCalledWith('FoodSearch', {
-      pickerMode: 'meal-builder',
-      initialQuery: 'salmon fillets',
+    expect(mockSheet.present).toHaveBeenCalledWith({
+      query: 'salmon fillets',
+      line: expect.objectContaining({ text: '4 salmon fillets' }),
     });
 
-    mockConsumePendingMealIngredientSelection.mockReturnValueOnce({
-      ingredient: buildIngredient({ food_name: 'Salmon' }),
-    });
     act(() => {
-      focusCallback?.();
+      mockSheet.onAdd?.(buildIngredient({ food_name: 'Salmon' }));
     });
 
     expect(screen.queryByText('4 salmon fillets')).toBeNull();
@@ -293,9 +316,82 @@ describe('MealAddScreen', () => {
 
     fireEvent.press(screen.getByLabelText('Find food for 1 slice bread'));
     act(() => {
+      mockSheet.onClose?.();
       focusCallback?.();
     });
     expect(screen.getByText('1 slice bread')).toBeTruthy();
+  });
+
+  it('settles a line matched through full food search', () => {
+    const screen = renderScreen({
+      ...route,
+      params: {
+        importedRecipe: {
+          method: 'ai',
+          name: 'Toast',
+          description: null,
+          servings: null,
+          prepMinutes: null,
+          cookMinutes: null,
+          sourceUrl: null,
+          imageUrl: null,
+          tags: [],
+          steps: [],
+          ingredients: [
+            {
+              text: '1 slice bread',
+              quantity: 1,
+              unit: 'slice',
+              name: 'bread',
+            },
+          ],
+        },
+      },
+    });
+
+    fireEvent.press(screen.getByLabelText('Find food for 1 slice bread'));
+    act(() => {
+      mockSheet.onMoreSources?.('bread');
+    });
+    expect(navigation.push).toHaveBeenCalledWith('FoodSearch', {
+      pickerMode: 'meal-builder',
+      initialQuery: 'bread',
+    });
+
+    mockConsumePendingMealIngredientSelection.mockReturnValueOnce({
+      ingredient: buildIngredient({ food_name: 'Bread' }),
+    });
+    act(() => {
+      focusCallback?.();
+    });
+    expect(screen.queryByText('1 slice bread')).toBeNull();
+  });
+
+  it('opens the add-ingredient sheet from Add Food', () => {
+    const screen = renderScreen();
+    fireEvent.press(screen.getByLabelText('Add Food'));
+    expect(mockSheet.present).toHaveBeenCalledWith();
+    act(() => {
+      mockSheet.onAdd?.(buildIngredient({ food_name: 'Oats' }));
+    });
+    expect(screen.getByText(/^Oats/)).toBeTruthy();
+    expect(screen.getByText('Whole meal')).toBeTruthy();
+  });
+
+  it('offers recipe import only on an untouched new meal', () => {
+    const screen = renderScreen();
+    fireEvent.press(
+      screen.getByText('Import a recipe from a link, text or photo')
+    );
+    expect(navigation.replace).toHaveBeenCalledWith('RecipeSourceImport');
+
+    fireEvent.changeText(
+      screen.getByPlaceholderText('e.g. Chicken Rice Bowl'),
+      'Lunch'
+    );
+    expect(
+      screen.queryByText('Import a recipe from a link, text or photo')
+    ).toBeNull();
   });
 
   it('shows an error when the meal name is missing and does not submit', () => {

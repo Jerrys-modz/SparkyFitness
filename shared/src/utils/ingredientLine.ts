@@ -1,4 +1,5 @@
 import type { ImportedRecipeIngredient } from '../schemas/api/RecipeSource.api.zod.ts';
+import { getConversionFactor } from './servingSizeConversions.ts';
 
 /*
  * Reads an ingredient line as recipes write it ("1 ½ cups flour, sifted",
@@ -124,4 +125,25 @@ export function parseIngredientLine(line: string): ImportedRecipeIngredient {
     unit,
     name: name || text,
   };
+}
+
+/**
+ * An imported ingredient line's amount in a food serving's own unit, or null
+ * when it cannot be worked out (no amount, or units of different kinds such
+ * as cups of flour against a serving in grams). A bare count ("3 eggs") is
+ * read as that many servings.
+ */
+export function importedLineAmount(
+  line: Pick<ImportedRecipeIngredient, 'quantity' | 'unit'>,
+  serving: { serving_size: number; serving_unit: string }
+): number | null {
+  if (line.quantity == null || !(line.quantity > 0)) return null;
+  if (!line.unit) {
+    return serving.serving_size > 0
+      ? line.quantity * serving.serving_size
+      : null;
+  }
+  // 1 line unit = factor serving units.
+  const factor = getConversionFactor(serving.serving_unit, line.unit);
+  return factor == null ? null : line.quantity * factor;
 }

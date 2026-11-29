@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseIngredientLine } from '@workspace/shared';
+import { importedLineAmount, parseIngredientLine } from '@workspace/shared';
 
 vi.mock('../utils/outboundUrlPolicy.js', async (importOriginal) => {
   const actual =
@@ -49,6 +49,36 @@ describe('parseIngredientLine', () => {
       unit: null,
       name: 'Salt to taste',
     });
+  });
+});
+
+describe('importedLineAmount', () => {
+  const grams = { serving_size: 100, serving_unit: 'g' };
+  it('keeps an amount already in the serving unit', () => {
+    expect(importedLineAmount({ quantity: 250, unit: 'g' }, grams)).toBe(250);
+  });
+  it('converts between units of the same kind', () => {
+    expect(importedLineAmount({ quantity: 0.5, unit: 'kg' }, grams)).toBe(500);
+    expect(
+      importedLineAmount(
+        { quantity: 2, unit: 'tbsp' },
+        { serving_size: 1, serving_unit: 'tsp' }
+      )
+    ).toBeCloseTo(6, 3);
+  });
+  it('reads a bare count as that many servings', () => {
+    expect(
+      importedLineAmount(
+        { quantity: 3, unit: null },
+        { serving_size: 50, serving_unit: 'g' }
+      )
+    ).toBe(150);
+  });
+  it('gives up on units of different kinds or no amount', () => {
+    expect(importedLineAmount({ quantity: 2, unit: 'cup' }, grams)).toBeNull();
+    expect(
+      importedLineAmount({ quantity: null, unit: null }, grams)
+    ).toBeNull();
   });
 });
 

@@ -37,6 +37,23 @@ export function isQuickRecipe(
   return total !== null && total <= RECIPE_QUICK_MAX_MINUTES;
 }
 
+/**
+ * Each macro's share of the energy the three give (protein and carbs 4 kcal
+ * a gram, fat 9), summing to 1; null when there is none.
+ */
+export function macroEnergyShares(nutrition: {
+  protein: number;
+  carbs: number;
+  fat: number;
+}): { protein: number; carbs: number; fat: number } | null {
+  const protein = Math.max(0, nutrition.protein) * 4;
+  const carbs = Math.max(0, nutrition.carbs) * 4;
+  const fat = Math.max(0, nutrition.fat) * 9;
+  const total = protein + carbs + fat;
+  if (!(total > 0)) return null;
+  return { protein: protein / total, carbs: carbs / total, fat: fat / total };
+}
+
 export function isHighProteinServing(
   nutrition: RecipeServingNutrition
 ): boolean {

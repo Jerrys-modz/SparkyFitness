@@ -6,6 +6,7 @@ import {
   filterRecipeLibrary,
   isHighProteinServing,
   isQuickRecipe,
+  macroEnergyShares,
   recipeTagChips,
   scaleRecipeQuantity,
   stepRecipeServings,
@@ -72,5 +73,19 @@ describe('recipe scaling', () => {
     expect(stepRecipeServings(2.5, -1)).toBe(2);
     expect(stepRecipeServings(1, -1)).toBe(RECIPE_SCALE_MIN_SERVINGS);
     expect(stepRecipeServings(99, 1)).toBe(RECIPE_SCALE_MAX_SERVINGS);
+  });
+});
+
+describe('macroEnergyShares', () => {
+  it('weighs fat at 9 kcal a gram and the others at 4', () => {
+    const shares = macroEnergyShares({ protein: 25, carbs: 25, fat: 20 });
+    expect(shares?.protein).toBeCloseTo(100 / 380, 6);
+    expect(shares?.fat).toBeCloseTo(180 / 380, 6);
+    expect(
+      (shares?.protein ?? 0) + (shares?.carbs ?? 0) + (shares?.fat ?? 0)
+    ).toBeCloseTo(1, 9);
+  });
+  it('is null when there is nothing', () => {
+    expect(macroEnergyShares({ protein: 0, carbs: 0, fat: 0 })).toBeNull();
   });
 });

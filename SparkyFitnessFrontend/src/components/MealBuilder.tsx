@@ -57,6 +57,7 @@ import { MarkdownEditor } from '@/components/ui/MarkdownEditor';
 import { MarkdownView } from '@/components/ui/MarkdownView';
 import { RecipeDetailsEditor } from '@/components/recipes/RecipeDetailsEditor';
 import { ImportedIngredientsPanel } from '@/components/recipes/ImportedIngredientsPanel';
+import { MealMacroBars } from '@/components/recipes/MealMacroBars';
 import {
   emptyRecipeDraft,
   recipeDraftFromMeal,
@@ -1325,6 +1326,18 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
   }, [mealFoods, visibleNutrients]);
 
   const mealTotals = calculateMealNutrition();
+  // Energy and macros for the bars, whatever nutrients the person shows.
+  const coreTotals = mealFoods.reduce(
+    (totals, mf) => {
+      const scale = mf.quantity / (mf.serving_size || 1);
+      totals.calories += (Number(mf.calories) || 0) * scale;
+      totals.protein += (Number(mf.protein) || 0) * scale;
+      totals.carbs += (Number(mf.carbs) || 0) * scale;
+      totals.fat += (Number(mf.fat) || 0) * scale;
+      return totals;
+    },
+    { calories: 0, protein: 0, carbs: 0, fat: 0 }
+  );
 
   let displayScale = 1;
   if (nutritionView === 'logged') {
@@ -1897,6 +1910,14 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
               </TabsTrigger>
             </TabsList>
           </Tabs>
+          {mealFoods.length > 0 ? (
+            <MealMacroBars
+              calories={coreTotals.calories * displayScale}
+              protein={coreTotals.protein * displayScale}
+              carbs={coreTotals.carbs * displayScale}
+              fat={coreTotals.fat * displayScale}
+            />
+          ) : null}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm text-muted-foreground">
             {visibleNutrients.map((key) => {
               const meta = getNutrientMetadata(key);
