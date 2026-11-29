@@ -26,6 +26,7 @@ import {
   MoreHorizontal,
   Star,
   ChefHat,
+  Download,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -69,8 +70,10 @@ import {
   hasRecipeDetails,
   recipeTagChips,
   type RecipeLibraryFilter,
+  type ImportedRecipe,
   recipeImportPreviewRequestSchema,
 } from '@workspace/shared';
+import { RecipeSourceImportDialog } from '@/components/recipes/RecipeSourceImportDialog';
 import { RecipeDetailsView } from '@/components/recipes/RecipeDetailsView';
 
 import { useBulkSelection } from '@/hooks/useBulkSelection';
@@ -147,6 +150,11 @@ const MealManagement: React.FC = () => {
   const [ingredientsDirty, setIngredientsDirty] = useState(false);
   const [ingredientsLoaded, setIngredientsLoaded] = useState(true);
   const [showMealBuilderDialog, setShowMealBuilderDialog] = useState(false);
+  const [showSourceImport, setShowSourceImport] = useState(false);
+  const [importedRecipe, setImportedRecipe] = useState<ImportedRecipe | null>(
+    null
+  );
+  const [importKey, setImportKey] = useState(0);
   const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
   const [duplicatingMealId, setDuplicatingMealId] = useState<string | null>(
     null
@@ -287,12 +295,25 @@ const MealManagement: React.FC = () => {
     setIngredientsDirty(false);
     setIngredientsLoaded(true);
     setEditingMealId(undefined);
+    setImportedRecipe(null);
+    setShowMealBuilderDialog(true);
+  };
+
+  // A recipe read from a link, text or photo opens a new meal pre-filled
+  // with it; its ingredients are matched to foods in the editor.
+  const handleRecipeImported = (recipe: ImportedRecipe) => {
+    setIngredientsDirty(false);
+    setIngredientsLoaded(true);
+    setEditingMealId(undefined);
+    setImportedRecipe(recipe);
+    setImportKey((key) => key + 1);
     setShowMealBuilderDialog(true);
   };
 
   const handleEditMeal = React.useCallback((mealId: string) => {
     setIngredientsDirty(false);
     setIngredientsLoaded(false);
+    setImportedRecipe(null);
     setEditingMealId(mealId);
     setShowMealBuilderDialog(true);
   }, []);
@@ -701,6 +722,15 @@ const MealManagement: React.FC = () => {
             {!isActingOnBehalf && activeUserId && (
               <Button
                 variant="outline"
+                onClick={() => setShowSourceImport(true)}
+              >
+                <Download className="mr-2 h-4 w-4" />
+                {t('recipes.import.button', 'Import a recipe')}
+              </Button>
+            )}
+            {!isActingOnBehalf && activeUserId && (
+              <Button
+                variant="outline"
                 onClick={() => setShowRecipeImport(true)}
               >
                 {t('recipeImport.title', 'Import Mealie ingredients')}
@@ -932,7 +962,9 @@ const MealManagement: React.FC = () => {
             />
           )}
           <MealBuilder
+            key={importedRecipe ? `import-${importKey}` : 'builder'}
             mealId={editingMealId}
+            importedRecipe={importedRecipe ?? undefined}
             onIngredientsDirtyChange={setIngredientsDirty}
             onIngredientsLoadedChange={setIngredientsLoaded}
             onSave={handleMealSave}
@@ -941,6 +973,12 @@ const MealManagement: React.FC = () => {
           />
         </DialogContent>
       </Dialog>
+
+      <RecipeSourceImportDialog
+        open={showSourceImport}
+        onOpenChange={setShowSourceImport}
+        onImported={handleRecipeImported}
+      />
 
       {/* Duplicate Meal Dialog */}
       <Dialog

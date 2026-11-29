@@ -11874,9 +11874,10 @@
       "filterQuick": "Quick (20 min or less)",
       "filterHighProtein": "High protein",
       "importTitle": "Import a recipe",
-      "importBody": "Bring a recipe in from your Mealie server and match its ingredients to your foods.",
       "noFilterMatch": "No recipes match this filter",
-      "showAll": "Show all"
+      "showAll": "Show all",
+      "importBodySources": "Paste a recipe link, text or a photo, or bring one in from your Mealie server, and match its ingredients to your foods.",
+      "importSource": "Link, text or photo"
     },
     "scaler": {
       "title": "Cook for",
@@ -11885,6 +11886,42 @@
       "servings_one": "{{servings}} serving",
       "servings_other": "{{servings}} servings",
       "note": "Amounts for cooking only. The saved recipe and its nutrition per serving do not change."
+    },
+    "import": {
+      "title": "Import a recipe",
+      "description": "Read a recipe from a web page, text or a photo. You then match each ingredient to a food before saving.",
+      "tabUrl": "Web link",
+      "tabText": "Paste text",
+      "tabPhoto": "Photo",
+      "urlLabel": "Recipe web address",
+      "urlHint": "Your server opens the page, so the recipe site sees your server rather than your browser. Pages without recipe data are read by your AI service, if one is set up.",
+      "textLabel": "Recipe text",
+      "textPlaceholder": "Paste the ingredients and steps",
+      "aiHint": "Read by your AI service.",
+      "photoLabel": "Photo of a recipe",
+      "takePhoto": "Take photo",
+      "choosePhoto": "Choose photo",
+      "cameraDenied": "Allow camera access in Settings to take a photo.",
+      "photoTooLarge": "That photo is larger than 10 MB.",
+      "photoFailed": "That photo could not be opened.",
+      "submit": "Read recipe",
+      "matchTitle_one": "Ingredients to match ({{count}})",
+      "matchTitle_other": "Ingredients to match ({{count}})",
+      "matchDescription": "Find the food for each line from the recipe. Nutrition comes from the foods you choose; lines you skip are not counted.",
+      "findFood": "Find food",
+      "findFoodFor": "Find food for {{line}}",
+      "skipLine": "Skip {{line}}",
+      "errors": {
+        "INVALID_URL": "Enter a web address starting with http:// or https://.",
+        "URL_BLOCKED": "That address is on a private network and cannot be read.",
+        "FETCH_FAILED": "The page could not be reached. Check the address and try again.",
+        "NOT_HTML": "That address is not a web page.",
+        "TOO_LARGE": "That page is too large to read.",
+        "NO_RECIPE_FOUND": "No recipe could be found there.",
+        "AI_UNAVAILABLE": "Set up an AI service in Settings to read recipes from text or photos.",
+        "AI_FAILED": "The AI service could not read the recipe. Try again.",
+        "generic": "The recipe could not be read. Try again."
+      }
     }
   }
 }

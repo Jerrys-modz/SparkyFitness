@@ -205,6 +205,99 @@ describe('MealAddScreen', () => {
     mockUpdateMealAsync.mockResolvedValue(undefined);
   });
 
+  it('fills a new meal from an imported recipe and settles matched lines', () => {
+    const screen = renderScreen({
+      ...route,
+      params: {
+        importedRecipe: {
+          method: 'structured',
+          name: 'Lemon Salmon',
+          description: 'Quick dinner',
+          servings: 4,
+          prepMinutes: 15,
+          cookMinutes: 30,
+          sourceUrl: 'https://example.com/salmon',
+          imageUrl: null,
+          tags: ['dinner'],
+          steps: [{ text: 'Bake.', section: null, timer_seconds: null }],
+          ingredients: [
+            {
+              text: '4 salmon fillets',
+              quantity: 4,
+              unit: null,
+              name: 'salmon fillets',
+            },
+            {
+              text: 'Salt to taste',
+              quantity: null,
+              unit: null,
+              name: 'Salt to taste',
+            },
+          ],
+        },
+      },
+    });
+
+    expect(screen.getByDisplayValue('Lemon Salmon')).toBeTruthy();
+    expect(screen.getByDisplayValue('Quick dinner')).toBeTruthy();
+    expect(screen.getByDisplayValue('4')).toBeTruthy();
+    expect(screen.getByText('Ingredients to match (2)')).toBeTruthy();
+
+    fireEvent.press(screen.getByLabelText('Skip Salt to taste'));
+    expect(screen.queryByText('Salt to taste')).toBeNull();
+
+    fireEvent.press(screen.getByLabelText('Find food for 4 salmon fillets'));
+    expect(navigation.push).toHaveBeenCalledWith('FoodSearch', {
+      pickerMode: 'meal-builder',
+      initialQuery: 'salmon fillets',
+    });
+
+    mockConsumePendingMealIngredientSelection.mockReturnValueOnce({
+      ingredient: buildIngredient({ food_name: 'Salmon' }),
+    });
+    act(() => {
+      focusCallback?.();
+    });
+
+    expect(screen.queryByText('4 salmon fillets')).toBeNull();
+    expect(screen.queryByText(/Ingredients to match/)).toBeNull();
+    expect(screen.getByText(/^Salmon/)).toBeTruthy();
+  });
+
+  it('keeps an imported line when food search closes without a food', () => {
+    const screen = renderScreen({
+      ...route,
+      params: {
+        importedRecipe: {
+          method: 'ai',
+          name: 'Toast',
+          description: null,
+          servings: null,
+          prepMinutes: null,
+          cookMinutes: null,
+          sourceUrl: null,
+          imageUrl: null,
+          tags: [],
+          steps: [],
+          ingredients: [
+            {
+              text: '1 slice bread',
+              quantity: 1,
+              unit: 'slice',
+              name: 'bread',
+            },
+          ],
+        },
+      },
+    });
+
+    fireEvent.press(screen.getByLabelText('Find food for 1 slice bread'));
+    act(() => {
+      focusCallback?.();
+    });
+    expect(screen.getByText('1 slice bread')).toBeTruthy();
+  });
+
   it('shows an error when the meal name is missing and does not submit', () => {
     const screen = renderScreen();
 

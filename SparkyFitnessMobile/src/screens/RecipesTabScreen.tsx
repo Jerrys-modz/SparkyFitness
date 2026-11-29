@@ -98,6 +98,9 @@ export default function RecipesTabScreen() {
         onImportMealie={() =>
           runNavigationAction(() => navigation.navigate('RecipeImport'))
         }
+        onImportSource={() =>
+          runNavigationAction(() => navigation.navigate('RecipeSourceImport'))
+        }
         listHeader={titleRow}
         automaticInsets={usesNativeTabs}
         activeWorkoutBarContext="tabs"

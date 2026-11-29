@@ -56,12 +56,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { MarkdownEditor } from '@/components/ui/MarkdownEditor';
 import { MarkdownView } from '@/components/ui/MarkdownView';
 import { RecipeDetailsEditor } from '@/components/recipes/RecipeDetailsEditor';
+import { ImportedIngredientsPanel } from '@/components/recipes/ImportedIngredientsPanel';
 import {
   emptyRecipeDraft,
   recipeDraftFromMeal,
   recipeDraftToFields,
   type RecipeDraft,
   type RecipeDraftError,
+  type ImportedRecipe,
+  type ImportedRecipeIngredient,
 } from '@workspace/shared';
 import { usableFoodImages } from '@/utils/foodImages';
 import { resolveFoodImageSrc } from '@/utils/foodImages';
@@ -98,6 +101,9 @@ interface MealBuilderProps {
   initialEntryTime?: string | null;
   /** Tags used on the person's other meals, offered in the recipe editor. */
   recipeTagSuggestions?: readonly string[];
+  /** A recipe read from a web page, text or a photo: pre-fills a new meal and
+   * lists its ingredient lines to match to foods. */
+  importedRecipe?: ImportedRecipe;
 }
 
 /**
@@ -184,6 +190,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
   onSave,
   initialEntryTime,
   recipeTagSuggestions,
+  importedRecipe,
 }) => {
   const { activeUserId } = useActiveUser();
   const {
@@ -213,17 +220,38 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
         : ['calories', 'protein', 'carbs', 'fat'],
     [quickInfoPreferences]
   );
-  const [mealName, setMealName] = useState(initialMealName || '');
+  const [mealName, setMealName] = useState(
+    initialMealName || importedRecipe?.name || ''
+  );
   // One ordered list of saved images and staged files, so the user can drag a
   // new photo ahead of an existing one before saving.
-  const [mealImageItems, setMealImageItems] = useState<PickerImage[]>([]);
+  const [mealImageItems, setMealImageItems] = useState<PickerImage[]>(() =>
+    importedRecipe?.imageUrl ? toSavedImages([importedRecipe.imageUrl]) : []
+  );
   const [mealDescription, setMealDescription] = useState(
-    initialDescription || ''
+    initialDescription || importedRecipe?.description || ''
   );
   const [mealNotes, setMealNotes] = useState(initialNotes || '');
   // Steps, times, tags and source: only saved meals carry them, never a
   // logged diary meal.
-  const [recipeDraft, setRecipeDraft] = useState<RecipeDraft>(emptyRecipeDraft);
+  const [recipeDraft, setRecipeDraft] = useState<RecipeDraft>(() =>
+    importedRecipe
+      ? recipeDraftFromMeal({
+          prep_minutes: importedRecipe.prepMinutes,
+          cook_minutes: importedRecipe.cookMinutes,
+          source_url: importedRecipe.sourceUrl,
+          tags: importedRecipe.tags,
+          recipe_steps: importedRecipe.steps,
+        })
+      : emptyRecipeDraft()
+  );
+  // The imported recipe's ingredient lines not matched to a food yet, and the
+  // one being matched now (its name searches, its amount fills the selector).
+  const [ingredientsToMatch, setIngredientsToMatch] = useState<
+    ImportedRecipeIngredient[]
+  >(() => importedRecipe?.ingredients ?? []);
+  const [matchingIngredient, setMatchingIngredient] =
+    useState<ImportedRecipeIngredient | null>(null);
   // The parent template's own note, shown read-only while logging it. Kept
   // apart from `mealNotes` on purpose: copying a recipe into every logged
   // occasion duplicates it and lets the two drift.
@@ -261,13 +289,16 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
   // serving_size in the uniform multiplier: quantity / (serving_size × total_servings)).
   // For serving-unit meals, this is what the user types directly.
   const [totalServings, setTotalServings] = useState<string>(
-    initialTotalServings?.toString() || '1'
+    initialTotalServings?.toString() ||
+      (importedRecipe?.servings ? String(importedRecipe.servings) : '1')
   );
   // For non-serving units we ask the user for the BATCH amount (more natural
   // mental model: "I made 2000 ml") and derive total_servings on save as
   // totalAmount / servingSize.
   const [totalAmountText, setTotalAmountText] = useState<string>(
-    initialTotalAmount?.toString() || initialTotalServings?.toString() || '1'
+    initialTotalAmount?.toString() ||
+      initialTotalServings?.toString() ||
+      (importedRecipe?.servings ? String(importedRecipe.servings) : '1')
   );
   // Nutrition view toggle. Meal-management defaults to per-serving (matches
   // mobile MealDetailScreen); diary mode with an inline yield defaults to
@@ -802,6 +833,11 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
     } else {
       // Add new meal food
       setMealFoods((prev) => [...prev, updatedMealFood]);
+      if (matchingIngredient) {
+        const matched = matchingIngredient;
+        setIngredientsToMatch((prev) => prev.filter((i) => i !== matched));
+        setMatchingIngredient(null);
+      }
       toast({
         title: t('mealBuilder.successTitle', 'Success'),
         description: t('mealBuilder.foodAddedToMeal', {
@@ -1899,32 +1935,67 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
               )
             : t('mealBuilder.addFoodToMealTitle', 'Add Food to Meal')}
         </h3>
-        <Button onClick={() => setShowFoodSearchDialog(true)}>
+        <Button
+          onClick={() => {
+            setMatchingIngredient(null);
+            setShowFoodSearchDialog(true);
+          }}
+        >
           <Plus className="h-4 w-4 mr-2" />{' '}
           {t('mealBuilder.addFoodButton', 'Add Food')}
         </Button>
       </div>
+
+      {source === 'meal-management' ? (
+        <ImportedIngredientsPanel
+          ingredients={ingredientsToMatch}
+          onMatch={(ingredient) => {
+            setMatchingIngredient(ingredient);
+            setShowFoodSearchDialog(true);
+          }}
+          onSkip={(ingredient) =>
+            setIngredientsToMatch((prev) =>
+              prev.filter((i) => i !== ingredient)
+            )
+          }
+        />
+      ) : null}
 
       {selectedFoodForUnitSelection && (
         <FoodUnitSelector
           key={`${selectedFoodForUnitSelection.id}-${editingMealFood?.index}-${isFoodUnitSelectorOpen}`}
           food={selectedFoodForUnitSelection}
           open={isFoodUnitSelectorOpen}
-          onOpenChange={setIsFoodUnitSelectorOpen}
+          onOpenChange={(open) => {
+            setIsFoodUnitSelectorOpen(open);
+            if (!open) setMatchingIngredient(null);
+          }}
           onSelect={handleFoodUnitSelected}
-          initialQuantity={editingMealFood?.mealFood.quantity}
+          initialQuantity={
+            editingMealFood?.mealFood.quantity ??
+            matchingIngredient?.quantity ??
+            undefined
+          }
           initialUnit={
             editingMealFood?.mealFood.unit ||
             editingMealFood?.mealFood.serving_unit ||
+            matchingIngredient?.unit ||
             'g'
+          }
+          preserveInitialAmountUnit={
+            !editingMealFood && matchingIngredient?.quantity != null
           }
           initialVariantId={editingMealFood?.mealFood.variant_id}
         />
       )}
 
       <FoodSearchDialog
+        key={matchingIngredient?.text ?? 'add-food'}
         open={showFoodSearchDialog}
-        onOpenChange={setShowFoodSearchDialog}
+        onOpenChange={(open) => {
+          setShowFoodSearchDialog(open);
+        }}
+        initialSearchTerm={matchingIngredient?.name}
         // Linked sub-meals are a meal-template (recipe) concept: once a meal is
         // logged to the diary it is already flattened to leaf foods, so linking
         // another meal from the food-diary editor doesn't fit that model.

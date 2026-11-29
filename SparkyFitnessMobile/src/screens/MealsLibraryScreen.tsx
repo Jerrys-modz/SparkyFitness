@@ -57,6 +57,7 @@ const MealsLibraryScreen: React.FC<MealsLibraryScreenProps> = ({
         onResetOwnershipFilter={() => setOwnershipFilter('all')}
         onOpenMeal={handleMealPress}
         onImportMealie={() => navigation.navigate('RecipeImport')}
+        onImportSource={() => navigation.navigate('RecipeSourceImport')}
       />
     </View>
   );

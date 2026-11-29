@@ -11,6 +11,8 @@ const NATIVE_TABS_ROUTE_EXCLUSIONS = {
     'Root-stack Library opened from the Recipes tab, presented above the tab host.',
   RecipeImport:
     'Root-stack recipe import drill-in presented above the tab host.',
+  RecipeSourceImport:
+    'Root-stack recipe import drill-in presented above the tab host.',
   ExercisesLibrary: 'Root-stack library drill-in presented above the tab host.',
   WorkoutPresetsLibrary:
     'Root-stack library drill-in presented above the tab host.',

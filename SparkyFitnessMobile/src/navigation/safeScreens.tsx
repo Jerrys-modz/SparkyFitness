@@ -17,6 +17,7 @@ import FoodScanScreen from '../screens/FoodScanScreen';
 import FoodPhotoIntroScreen from '../screens/FoodPhotoIntroScreen';
 import FoodsLibraryScreen from '../screens/FoodsLibraryScreen';
 import RecipeImportScreen from '../screens/RecipeImportScreen';
+import RecipeSourceImportScreen from '../screens/RecipeSourceImportScreen';
 import MealsLibraryScreen from '../screens/MealsLibraryScreen';
 import LibraryHubScreen from '../screens/LibraryHubScreen';
 import MealPlansScreen from '../screens/MealPlansScreen';
@@ -166,6 +167,7 @@ export const SafeOnboarding = withErrorBoundary(OnboardingScreen, 'Onboarding');
 // Stack screens — with Go Back
 export const SafeFoodsLibrary = withErrorBoundary(FoodsLibraryScreen, 'FoodsLibrary', { canGoBack: true });
 export const SafeRecipeImport = withErrorBoundary(RecipeImportScreen, 'RecipeImport', { canGoBack: true });
+export const SafeRecipeSourceImport = withErrorBoundary(RecipeSourceImportScreen, 'RecipeSourceImport', { canGoBack: true });
 export const SafeMealsLibrary = withErrorBoundary(MealsLibraryScreen, 'MealsLibrary', { canGoBack: true });
 export const SafeLibraryHub = withErrorBoundary(LibraryHubScreen, 'LibraryHub', { canGoBack: true });
 export const SafeMealPlans = withErrorBoundary(MealPlansScreen, 'MealPlans', { canGoBack: true });

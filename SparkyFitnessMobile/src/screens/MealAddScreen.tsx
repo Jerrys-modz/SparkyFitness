@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import Toast from 'react-native-toast-message';
@@ -17,6 +23,7 @@ import {
   recipeDraftToFields,
   type RecipeDraft,
   type RecipeDraftError,
+  type ImportedRecipeIngredient,
 } from '@workspace/shared';
 import { usableFoodImages } from '../utils/foodImages';
 import StatusView from '../components/StatusView';
@@ -31,6 +38,7 @@ import {
   type PickerImage,
 } from '../utils/pickerImages';
 import { consumePendingMealIngredientSelection } from '../services/mealBuilderSelection';
+import ImportedIngredientsList from '../components/recipes/ImportedIngredientsList';
 import { mealIngredientDraftToFoodInfo } from '../types/foodInfo';
 import type { MealFoodPayload, MealIngredientDraft } from '../types/meals';
 import type { FoodUnitVariant } from '../types/foodUnitVariants';
@@ -154,20 +162,46 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
       '--color-macro-fat',
     ]) as [string, string, string, string, string];
 
-  const [mealName, setMealName] = useState('');
-  const [description, setDescription] = useState('');
+  // A recipe read from a link, text or photo fills a new meal once, at mount.
+  const importedRecipe = isEditMode ? undefined : route.params?.importedRecipe;
+  const importedServings = importedRecipe?.servings
+    ? String(importedRecipe.servings)
+    : '1';
+  const [mealName, setMealName] = useState(() => importedRecipe?.name ?? '');
+  const [description, setDescription] = useState(
+    () => importedRecipe?.description ?? ''
+  );
   const [notes, setNotes] = useState('');
-  const [recipeDraft, setRecipeDraft] = useState<RecipeDraft>(emptyRecipeDraft);
+  const [recipeDraft, setRecipeDraft] = useState<RecipeDraft>(() =>
+    importedRecipe
+      ? recipeDraftFromMeal({
+          prep_minutes: importedRecipe.prepMinutes,
+          cook_minutes: importedRecipe.cookMinutes,
+          source_url: importedRecipe.sourceUrl,
+          tags: importedRecipe.tags,
+          recipe_steps: importedRecipe.steps,
+        })
+      : emptyRecipeDraft()
+  );
+  // The imported lines not yet matched to a food, and the one being matched
+  // while food search is open (a ref, so setting it never re-runs the focus
+  // effect before the search screen has opened).
+  const [ingredientsToMatch, setIngredientsToMatch] = useState<
+    ImportedRecipeIngredient[]
+  >(() => importedRecipe?.ingredients ?? []);
+  const matchingLine = useRef<ImportedRecipeIngredient | null>(null);
   // serving_size = quantity of ONE serving in serving_unit (e.g. 250 for 250 ml,
   // or 1 when unit is 'serving'). total_servings = yield count.
   const [servingSizeText, setServingSizeText] = useState('1');
   const [servingUnit, setServingUnit] = useState('serving');
-  const [totalServingsText, setTotalServingsText] = useState('1');
+  const [totalServingsText, setTotalServingsText] = useState(importedServings);
   // For non-serving units we ask the user for the BATCH amount and derive
   // total_servings = totalAmount / servingSize on save.
-  const [totalAmountText, setTotalAmountText] = useState('1');
+  const [totalAmountText, setTotalAmountText] = useState(importedServings);
   const [ingredients, setIngredients] = useState<MealIngredientDraft[]>([]);
-  const [pickerImages, setPickerImages] = useState<PickerImage[]>([]);
+  const [pickerImages, setPickerImages] = useState<PickerImage[]>(() =>
+    importedRecipe?.imageUrl ? toSavedImages([importedRecipe.imageUrl]) : []
+  );
   const [initializedMealId, setInitializedMealId] = useState<string | null>(
     null
   );
@@ -212,7 +246,16 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
   useFocusEffect(
     useCallback(() => {
       const selection = consumePendingMealIngredientSelection();
+      // Back from matching an imported line: a food added for it settles
+      // the line; coming back without one leaves the line to match.
+      const matchedLine = matchingLine.current;
+      matchingLine.current = null;
       if (!selection) return;
+      if (matchedLine && selection.ingredientIndex == null) {
+        setIngredientsToMatch((lines) =>
+          lines.filter((line) => line !== matchedLine)
+        );
+      }
 
       setIngredients((currentIngredients) => {
         const nextIngredients = [...currentIngredients];
@@ -289,6 +332,20 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
 
   const openIngredientPicker = () => {
     navigation.push('FoodSearch', { pickerMode: 'meal-builder' });
+  };
+
+  const matchImportedLine = (index: number) => {
+    const line = ingredientsToMatch[index];
+    if (!line) return;
+    matchingLine.current = line;
+    navigation.push('FoodSearch', {
+      pickerMode: 'meal-builder',
+      initialQuery: line.name,
+    });
+  };
+
+  const skipImportedLine = (index: number) => {
+    setIngredientsToMatch((lines) => lines.filter((_, i) => i !== index));
   };
 
   const editIngredient = (
@@ -907,6 +964,12 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
               })}
             </View>
           ) : null}
+
+          <ImportedIngredientsList
+            ingredients={ingredientsToMatch}
+            onMatch={matchImportedLine}
+            onSkip={skipImportedLine}
+          />
 
           <View className="items-center pt-1">
             <Button

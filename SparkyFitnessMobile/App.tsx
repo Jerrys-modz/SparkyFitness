@@ -50,6 +50,7 @@ import {
   SafeMealsLibrary,
   SafeLibraryHub,
   SafeRecipeImport,
+  SafeRecipeSourceImport,
   SafeMealPlans,
   SafeLabReportImport,
   SafeLabResultAdd,
@@ -699,6 +700,11 @@ function AppContent() {
             name="RecipeImport"
             component={SafeRecipeImport}
             options={createStackScreenOptions(t('recipeImport.title', { defaultValue: 'Import Mealie ingredients' }), { headerBackButtonDisplayMode: 'minimal' })}
+          />
+          <Stack.Screen
+            name="RecipeSourceImport"
+            component={SafeRecipeSourceImport}
+            options={createStackScreenOptions(t('recipes.import.title', { defaultValue: 'Import a recipe' }), { headerBackButtonDisplayMode: 'minimal' })}
           />
           <Stack.Screen
             name="MealPlans"

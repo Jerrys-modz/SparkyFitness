@@ -36,6 +36,8 @@ interface RecipeLibraryBodyProps {
   onResetOwnershipFilter: () => void;
   onOpenMeal: (meal: Meal) => void;
   onImportMealie: () => void;
+  /** Read a recipe from a web link, pasted text or a photo. */
+  onImportSource: () => void;
   /** Shown above the search bar (the tab's title and actions). */
   listHeader?: ReactElement | null;
   /** Let the system adjust the insets under a native bar (native tabs). */
@@ -58,6 +60,7 @@ export default function RecipeLibraryBody({
   onResetOwnershipFilter,
   onOpenMeal,
   onImportMealie,
+  onImportSource,
   listHeader,
   automaticInsets = false,
   activeWorkoutBarContext = 'stack',
@@ -157,20 +160,23 @@ export default function RecipeLibraryBody({
             </Text>
           </View>
           <Text className="text-sm text-text-secondary">
-            {t('recipes.library.importBody', {
+            {t('recipes.library.importBodySources', {
               defaultValue:
-                'Bring a recipe in from your Mealie server and match its ingredients to your foods.',
+                'Paste a recipe link, text or a photo, or bring one in from your Mealie server, and match its ingredients to your foods.',
             })}
           </Text>
-          <Button
-            variant="secondary"
-            className="self-start"
-            onPress={onImportMealie}
-          >
-            {t('recipeImport.title', {
-              defaultValue: 'Import Mealie ingredients',
-            })}
-          </Button>
+          <View className="flex-row flex-wrap gap-2">
+            <Button variant="primary" onPress={onImportSource}>
+              {t('recipes.library.importSource', {
+                defaultValue: 'Link, text or photo',
+              })}
+            </Button>
+            <Button variant="secondary" onPress={onImportMealie}>
+              {t('recipeImport.title', {
+                defaultValue: 'Import Mealie ingredients',
+              })}
+            </Button>
+          </View>
         </View>
       ) : null}
       {meals.length > 0 ? (

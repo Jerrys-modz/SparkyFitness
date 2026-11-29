@@ -83,7 +83,7 @@ export const RecipeScaler: React.FC<RecipeScalerProps> = ({
               size="sm"
               onClick={() => setServings(savedServings)}
             >
-              {t('common.reset', 'Reset')}
+              {t('recipes.scaler.reset', 'Reset')}
             </Button>
           ) : null}
         </div>

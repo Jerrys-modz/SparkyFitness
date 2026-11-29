@@ -68,6 +68,16 @@ Opening a recipe shows **Cook for** with the number of servings it makes. Use **
 
 Recipes imported from Mealie arrive with their steps, prep and cook times, tags and categories, and source link filled in.
 
+### Importing a recipe from a link, text or a photo
+
+Choose **Import a recipe** in the meals library (web) or **Link, text or photo** on the import card of the recipe library (mobile), then:
+
+- **Web link**: paste the address of a recipe page. Your SparkyFitness server opens the page, so the recipe site sees your server rather than your browser or phone. Most recipe sites publish their recipe as structured data (schema.org), which is read directly. A page without it is read by your AI service, if you have one set up. Addresses on a private network are refused unless you are an administrator or the administrator allows them for food providers.
+- **Paste text**: paste the ingredients and steps from anywhere. Your AI service reads them.
+- **Photo**: take or choose a photo of a cookbook page or recipe card (up to 10 MB). Your AI service reads it.
+
+Nothing is saved yet. The meal editor opens with the name, description, servings, steps, times, tags, source link and photo filled in, and an **Ingredients to match** list holding each ingredient line from the recipe. Choose **Find food** on a line to search your foods with its name (on the web the amount from the line is filled in too); the line goes away once a food is added for it. Skip lines that need no food, such as water or salt to taste. Nutrition comes only from the foods you add, so check the amounts, then save the meal as usual.
+
 ### Importing a Mealie recipe
 
 Choose **Import Mealie ingredients** in your meals library to turn a recipe into a normal editable meal. Review the ingredient-to-food matches and the amounts used for the whole dish. See [Mealie ingredient meals](/features/settings/external-providers#mealie-ingredient-meals) for setup, optional AI suggestions and nutrition sync.
