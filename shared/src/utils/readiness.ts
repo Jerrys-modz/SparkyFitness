@@ -18,6 +18,12 @@ export interface ReadinessVital {
   nights?: number;
 }
 
+/** The raw numbers behind the sleep factor, in hours. */
+export interface ReadinessSleep {
+  hours: number;
+  needHours: number;
+}
+
 export interface ReadinessInput {
   /** From `computeFitnessFatigue`. */
   fitnessFatigue: FitnessFatigue;
@@ -43,6 +49,8 @@ export interface Readiness {
   factors: Partial<Record<ReadinessFactor, number>>;
   /** Today's value against the baseline for the watch factors that were scored. */
   vitals?: Partial<Record<'restingHeartRate' | 'hrv', ReadinessVital>>;
+  /** Last night's sleep and the need it was scored against, when sleep was scored. */
+  sleep?: ReadinessSleep;
   /** The factor pulling the score down the most; null when all are high. */
   weakest: ReadinessFactor | null;
 }
@@ -61,10 +69,23 @@ const HIGH_FROM = 70;
 const VITAL_FACTORS: ReadinessFactor[] = ['restingHeartRate', 'hrv'];
 const VITAL_WARNING_BELOW = 40;
 
+/**
+ * A clearly raised resting heart rate or a low HRV: a warning sign that good
+ * sleep and a fresh training form should not average away.
+ */
+export function hasVitalWarning(
+  factors: Partial<Record<ReadinessFactor, number>>
+): boolean {
+  return VITAL_FACTORS.some(
+    (key) => (factors[key] ?? 100) < VITAL_WARNING_BELOW
+  );
+}
+
 /** A baseline built from too few nights is noise; an unknown count is trusted. */
 const enoughNights = (nights: number | null | undefined) =>
   nights == null || nights >= MIN_BASELINE_NIGHTS;
 const round1 = (n: number) => Math.round(n * 10) / 10;
+const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const clamp = (n: number, low = 0, high = 100) =>
   Math.min(high, Math.max(low, n));
@@ -122,11 +143,13 @@ export function computeReadiness(input: ReadinessInput): Readiness {
   const form = formScore(input.fitnessFatigue);
   if (form !== null) factors.form = Math.round(form);
 
+  let sleep: ReadinessSleep | undefined;
   if (present(input.sleepHours)) {
     const need = present(input.sleepNeedHours)
       ? input.sleepNeedHours
       : DEFAULT_SLEEP_NEED_HOURS;
     factors.sleep = Math.round(clamp((input.sleepHours / need) * 100));
+    sleep = { hours: round2(input.sleepHours), needHours: round2(need) };
   }
   const vitals: NonNullable<Readiness['vitals']> = {};
   if (
@@ -164,11 +187,7 @@ export function computeReadiness(input: ReadinessInput): Readiness {
     keys.reduce((sum, key) => sum + (factors[key] ?? 0) * WEIGHTS[key], 0) /
       totalWeight
   );
-  // A clearly raised resting heart rate or a low HRV is a warning sign that
-  // good sleep and a fresh training form should not average away.
-  const warning = VITAL_FACTORS.some(
-    (key) => (factors[key] ?? 100) < VITAL_WARNING_BELOW
-  );
+  const warning = hasVitalWarning(factors);
   const score = warning ? Math.min(weighted, HIGH_FROM - 1) : weighted;
   const level: ReadinessLevel =
     score >= HIGH_FROM ? 'high' : score >= 45 ? 'moderate' : 'low';
@@ -180,6 +199,7 @@ export function computeReadiness(input: ReadinessInput): Readiness {
     level,
     factors,
     ...(Object.keys(vitals).length > 0 ? { vitals } : {}),
+    ...(sleep ? { sleep } : {}),
     weakest: (factors[lowest] ?? 100) < HIGH_FROM ? lowest : null,
   };
 }

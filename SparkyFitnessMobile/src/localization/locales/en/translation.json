@@ -9382,6 +9382,21 @@
       "easeLoad": "Your training jumped well above your usual this week. Ease the running in the next {{workouts}} workouts by {{percent}}% to lower the injury risk?",
       "easeBackAction": "Ease back in",
       "easeBackDismiss": "Not now",
+      "easeReadiness": {
+        "low": "Readiness is low today ({{score}}): {{reason}}. Make today's run {{percent}}% shorter?",
+        "moderate": "Readiness is moderate today ({{score}}): {{reason}}. Make today's run {{percent}}% shorter?",
+        "action": "Ease today",
+        "dismiss": "Keep the plan",
+        "reason": {
+          "sleep": "you slept {{slept}}, under your {{need}}",
+          "sleepShort": "your sleep was short last night",
+          "hrv": "your HRV is {{current}} ms against your usual {{baseline}} ms",
+          "hrvLow": "your HRV is below your usual",
+          "restingHeartRate": "your resting heart rate is {{current}} bpm against your usual {{baseline}} bpm",
+          "restingHeartRateHigh": "your resting heart rate is above your usual",
+          "form": "your training form is low"
+        }
+      },
       "scheduledToday": "Scheduled Today",
       "scheduled": "Scheduled",
       "upNext": "Up next",

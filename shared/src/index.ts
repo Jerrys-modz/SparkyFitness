@@ -349,6 +349,7 @@ export * from './utils/runProgramPending.ts';
 export * from './utils/trainingLoad.ts';
 export * from './utils/trainingCalendar.ts';
 export * from './utils/runProgramLoad.ts';
+export * from './utils/runProgramReadiness.ts';
 export * from './nutrients/nutrientAlgorithms.ts';
 export * from './nutrients/nutrientCalculation.ts';
 export * from './utils/namedFoodPortions.ts';
