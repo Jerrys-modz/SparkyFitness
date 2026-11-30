@@ -32,12 +32,13 @@ Token classes follow Tailwind v4 naming: the utility prefix plus the token name.
 
 ### Surfaces and chrome
 
-| Role                | Token class     | Light hex | Dark hex | Usage                                                                                                                                       |
-| ------------------- | --------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cool Mist Canvas    | `bg-background` | #F2F4F7   | #0C0E12  | Screen background (`flex-1 bg-background` on almost every screen), navigation card color, sticky section headers, footer bars               |
-| Porcelain Card      | `bg-surface`    | #F9FAFB   | #13161B  | Cards, grouped settings rows, bottom sheets, popover menus, swipeable rows                                                                  |
-| Bright Control Fill | `bg-raised`     | #FFFFFF   | #1C1F26  | Controls, on a card or directly on the canvas: text inputs, search bars, segmented-control track, picker triggers, secondary buttons, chips |
-| Chrome Bar          | `bg-chrome`     | #FFFFFF   | #0E1116  | Persistent bars only: custom tab bar, docked active-workout bar, What's New banner, non-glass fallback for Liquid Glass pills               |
+| Role                 | Token class     | Light hex | Dark hex | Usage                                                                                                                                              |
+| -------------------- | --------------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cool Mist Canvas     | `bg-background` | #F2F4F7   | #0C0E12  | Screen background (`flex-1 bg-background` on almost every screen), navigation card color, sticky section headers, footer bars                      |
+| Porcelain Card       | `bg-surface`    | #F9FAFB   | #13161B  | Cards, grouped settings rows, bottom sheets, popover menus, swipeable rows                                                                         |
+| Bright Control Fill  | `bg-raised`     | #FFFFFF   | #1C1F26  | Controls, on a card or directly on the canvas: text inputs, search bars, segmented-control track, picker triggers, secondary buttons, chips        |
+| Control on a Control | `bg-control`    | #EAECF1   | #2A2E37  | Buttons and fields set on a `bg-raised` card or control, one step off it: the focus view's stepper buttons and metric tiles on the active-set card |
+| Chrome Bar           | `bg-chrome`     | #FFFFFF   | #0E1116  | Persistent bars only: custom tab bar, docked active-workout bar, What's New banner, non-glass fallback for Liquid Glass pills                      |
 
 In Light, the canvas is the darkest surface and controls are white. In Dark, raised is the lightest surface, so a control on a card always looks lifted.
 
@@ -76,18 +77,27 @@ In Light, the canvas is the darkest surface and controls are white. In Dark, rai
 
 ### Nutrition and activity metrics
 
-| Role                 | Token class                       | Light hex | Dark hex | Usage                                                                                         |
-| -------------------- | --------------------------------- | --------- | -------- | --------------------------------------------------------------------------------------------- |
-| Calorie Indigo       | `--color-calories` (JS only)      | #506CF7   | #8792E3  | Calorie ring, diary calorie bar, "other" calories segment; also reused for the verified badge |
-| Protein Apricot      | `--color-macro-protein` (JS only) | #F6B151   | #E3AE63  | Protein bars, ring arcs, chart segments                                                       |
-| Carb Leaf Green      | `--color-macro-carbs` (JS only)   | #7AD680   | #89C88D  | Carbohydrate bars, ring arcs, chart segments                                                  |
-| Fat Sky Cyan         | `--color-macro-fat` (JS only)     | #6DCAE9   | #78C4DD  | Fat bars, ring arcs, chart segments                                                           |
-| Fiber Moss           | `--color-macro-fiber` (JS only)   | #47944F   | #568F5C  | Fiber bar                                                                                     |
-| Hydration Steel Blue | `--color-hydration` (JS only)     | #70A7C2   | #4799C2  | Water-bottle gauge fill, hydration settings icon                                              |
-| Exercise Mint        | `bg-exercise`                     | #6DE3A0   | #3EB68A  | Training-load and training-consistency bars                                                   |
-| PR Gold              | `--color-pr` (JS only)            | #D78509   | #F4C452  | Personal-record cards, rows and confetti; kept distinct from Category Amber                   |
-| Heart-Rate Red       | `--color-heart-rate` (JS only)    | #E2363C   | #E96367  | Watch-measured heart rate on workouts and charts; also the finish marker on route maps        |
-| Active-Energy Orange | `--color-active-energy` (JS only) | #F36F16   | #E79055  | Watch-measured active energy; separate from dietary Calorie Indigo                            |
+| Role                 | Token class                       | Light hex | Dark hex | Usage                                                                                                                                             |
+| -------------------- | --------------------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Calorie Indigo       | `--color-calories` (JS only)      | #506CF7   | #8792E3  | Calorie ring, diary calorie bar, "other" calories segment; also reused for the verified badge                                                     |
+| Protein Apricot      | `--color-macro-protein` (JS only) | #F6B151   | #E3AE63  | Protein bars, ring arcs, chart segments                                                                                                           |
+| Carb Leaf Green      | `--color-macro-carbs` (JS only)   | #7AD680   | #89C88D  | Carbohydrate bars, ring arcs, chart segments                                                                                                      |
+| Fat Sky Cyan         | `--color-macro-fat` (JS only)     | #6DCAE9   | #78C4DD  | Fat bars, ring arcs, chart segments                                                                                                               |
+| Fiber Moss           | `--color-macro-fiber` (JS only)   | #47944F   | #568F5C  | Fiber bar                                                                                                                                         |
+| Hydration Steel Blue | `--color-hydration` (JS only)     | #70A7C2   | #4799C2  | Water-bottle gauge fill, hydration settings icon                                                                                                  |
+| Exercise Mint        | `bg-exercise`                     | #6DE3A0   | #3EB68A  | Training-load and training-consistency bars                                                                                                       |
+| PR Gold              | `--color-pr` (JS only)            | #D78509   | #F4C452  | Personal-record cards, rows and confetti; kept distinct from Category Amber                                                                       |
+| Plate Red            | `--color-plate-red` (JS only)     | #E2363C   | #E5484D  | 25 kg and 55 lb plates; competition colours, shared by the plate calculator and the Active set plate strip                                        |
+| Plate Blue           | `--color-plate-blue` (JS only)    | #2163DE   | #2E6DE0  | 20 kg and 45 lb plates; competition colours, shared by the plate calculator and the Active set plate strip                                        |
+| Plate Yellow         | `--color-plate-yellow` (JS only)  | #EEBA2B   | #EABF48  | 15 kg and 35 lb plates; competition colours, shared by the plate calculator and the Active set plate strip                                        |
+| Plate Green          | `--color-plate-green` (JS only)   | #36A162   | #3CB46E  | 10 kg and 25 lb plates; competition colours, shared by the plate calculator and the Active set plate strip                                        |
+| Plate White          | `--color-plate-white` (JS only)   | #DCDFE5   | #F2F2F2  | 5 kg and 10 lb plates; competition colours, shared by the plate calculator and the Active set plate strip                                         |
+| Plate Grey           | `--color-plate-grey` (JS only)    | #8B929C   | #8B9098  | Any other plate weight; competition colours, shared by the plate calculator and the Active set plate strip                                        |
+| Plate Steel          | `--color-plate-steel` (JS only)   | #9196A1   | #A5A8B1  | Bar and inner collar in the bar drawing; competition colours, shared by the plate calculator and the Active set plate strip                       |
+| Plate Sleeve         | `--color-plate-sleeve` (JS only)  | #636974   | #55585E  | Bar sleeve end in the bar drawing; competition colours, shared by the plate calculator and the Active set plate strip                             |
+| Plate Label          | `--color-plate-label` (JS only)   | #04122F   | #04122F  | Weight label on the light plates (white, yellow, green, grey); competition colours, shared by the plate calculator and the Active set plate strip |
+| Heart-Rate Red       | `--color-heart-rate` (JS only)    | #E2363C   | #E96367  | Watch-measured heart rate on workouts and charts; also the finish marker on route maps                                                            |
+| Active-Energy Orange | `--color-active-energy` (JS only) | #F36F16   | #E79055  | Watch-measured active energy; separate from dietary Calorie Indigo                                                                                |
 
 ### Watch face preview
 
@@ -197,6 +207,7 @@ AMOLED uses the Dark values for 63 of the 76 color tokens. Only these 13 change:
 | `--color-background`     | #000000 (pure black)   | #0C0E12  |
 | `--color-surface`        | #080A0C                | #13161B  |
 | `--color-raised`         | #111318                | #1C1F26  |
+| `--color-control`        | #1F2229                | #2A2E37  |
 | `--color-chrome`         | #000000 at 90% opacity | #0E1116  |
 | `--color-border`         | #1C1F26                | #272C35  |
 | `--color-border-subtle`  | #16181D                | #1E2229  |

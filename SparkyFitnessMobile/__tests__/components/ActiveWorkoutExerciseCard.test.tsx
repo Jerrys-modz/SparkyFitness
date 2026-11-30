@@ -142,6 +142,12 @@ const mockUseHeartRateZoneColor = jest.fn(
 jest.mock('../../src/hooks/useHeartRateZoneColor', () => ({
   useHeartRateZoneColor: (bpm: number | null) => mockUseHeartRateZoneColor(bpm),
 }));
+const mockUseHeartRateZoneColor = jest.fn(
+  (_bpm: number | null): string | null => null
+);
+jest.mock('../../src/hooks/useHeartRateZoneColor', () => ({
+  useHeartRateZoneColor: (bpm: number | null) => mockUseHeartRateZoneColor(bpm),
+}));
 
 jest.mock('../../src/stores/activeWorkoutStore', () => {
   const capturePrBaseline = jest.fn();

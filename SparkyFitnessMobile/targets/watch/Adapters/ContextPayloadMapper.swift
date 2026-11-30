@@ -119,7 +119,8 @@ enum ContextPayloadMapper {
             // while it does not know its feature choices.
             offFeatures: payload.keys.contains("offFeatures")
                 ? stringArray(payload["offFeatures"])
-                : previous.offFeatures
+                : previous.offFeatures,
+            holdAtZero: payload["holdAtZero"] as? String ?? previous.holdAtZero
         )
     }
 
