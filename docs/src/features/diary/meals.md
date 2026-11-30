@@ -78,6 +78,18 @@ Open the list from **Library → Shopping list** in the app or **Shopping list**
 
 Recipes imported from Mealie arrive with their steps, prep and cook times, tags and categories, and source link filled in.
 
+### Meal planner
+
+The meal plans area has two tabs. **Planner** plans real days, as far ahead as you like; **Repeating** holds the weekly repeating plans, which work as before.
+
+In the planner you see a week at a time (it starts on the first day of the week from your settings) and can go back or forward a week, or jump to any date on the web. Add a saved meal or a food with its amount to a day's breakfast, lunch, dinner or any of your meal types, or, on the web, a short note such as "Eating out". On the web, **Add to plan** on a saved meal plans it on a day you choose. Each day shows the energy planned against that day's goal.
+
+Planning logs nothing. Choose **Log** on a line, or **Log day**, to add the planned meals and foods to your diary on that day; each line can be logged only once and shows a tick after. Notes are never logged.
+
+- **Copy last week** copies the previous week's lines into the week on screen, as plans again, not logged.
+- **Fill from a repeating plan** adds each weekday's meals from one of your repeating plans to the week on screen.
+- **Add week to shopping list** adds the ingredients of the week's planned meals, at the amounts planned, and the planned foods to your [shopping list](#shopping-list).
+
 ### Importing a recipe from a link, text or a photo
 
 Choose **Import a recipe** in the meals library (web) or **Link, text or photo** on the import card of the recipe library (mobile), then:
@@ -88,7 +100,7 @@ Choose **Import a recipe** in the meals library (web) or **Link, text or photo**
 
 In the mobile app, **Add Food** and **Find food** open an **Add ingredient** sheet over the meal editor. Before you type it lists your recent foods; as you type it searches your saved foods. Pick a food, choose one of its saved servings and the amount, and choose **Add to meal**. For a line from an imported recipe the amount is filled in from the line when its unit can be converted (grams to kilograms, teaspoons to tablespoons, or a plain count as that many servings). The barcode button and **Search online sources or create a food** open the full food search. The meal editor shows energy per serving (or for the whole meal, for one serving) and a bar for each macro with its share of the energy, on the web too.
 
-Nothing is saved yet. The meal editor opens with the name, description, servings, steps, times, tags, source link and photo filled in, and an **Ingredients to match** list holding each ingredient line from the recipe. Choose **Find food** on a line to search your foods with its name (on the web the amount from the line is filled in too); the line goes away once a food is added for it. Skip lines that need no food, such as water or salt to taste. Nutrition comes only from the foods you add, so check the amounts, then save the meal as usual.
+Nothing is saved yet. The meal editor opens with the name, description, servings, steps, times, tags, source link and photo filled in, and an **Ingredients to match** list holding each ingredient line from the recipe. First the ingredient lines are matched to your own saved foods: a line whose name closely fits one of your foods ("2 large eggs" and your food *Egg*), and whose amount fits one of that food's servings, is added to the meal for you, and a line under the list says how many were matched. Check those foods and amounts. The lines that did not match stay in the list. Choose **Find food** on a line to search your foods with its name (on the web the amount from the line is filled in too); the line goes away once a food is added for it. Skip lines that need no food, such as water or salt to taste. Nutrition comes only from the foods you add, so check the amounts, then save the meal as usual.
 
 ### Importing a Mealie recipe
 

@@ -53,6 +53,13 @@ jest.mock('@/api/Foods/meals', () => ({
   getMealById: (...args: unknown[]) => mockGetMealById(...args),
 }));
 
+const mockMatchRecipeIngredients = jest.fn();
+jest.mock('@/api/Foods/recipeImportService', () => ({
+  ...jest.requireActual('@/api/Foods/recipeImportService'),
+  matchRecipeIngredients: (...args: unknown[]) =>
+    mockMatchRecipeIngredients(...args),
+}));
+
 jest.mock('@/api/Diary/foodEntryService', () => ({
   createFoodEntryMeal: jest.fn(),
   updateFoodEntryMeal: jest.fn(),
@@ -98,6 +105,7 @@ const sampleFoods = [
 
 describe('MealBuilder', () => {
   beforeEach(() => {
+    mockMatchRecipeIngredients.mockReturnValue(new Promise(() => {}));
     jest.clearAllMocks();
   });
 
@@ -504,6 +512,64 @@ describe('MealBuilder', () => {
       );
     });
     expect(mockUpdateMeal).not.toHaveBeenCalled();
+  });
+
+  it('adds the imported lines that match the person foods', async () => {
+    mockMatchRecipeIngredients.mockResolvedValueOnce({
+      matches: [
+        {
+          food: { id: 'food-carrot', name: 'Carrot', brand: null },
+          variant: {
+            id: 'variant-carrot',
+            serving_size: 61,
+            serving_unit: 'g',
+            calories: 25,
+            protein: 0.6,
+            carbs: 5.8,
+            fat: 0.1,
+          },
+          quantity: 122,
+          unit: 'g',
+        },
+        null,
+      ],
+    });
+    renderWithClient(
+      <MealBuilder
+        importedRecipe={{
+          method: 'structured',
+          name: 'Imported Soup',
+          description: null,
+          servings: 4,
+          prepMinutes: null,
+          cookMinutes: null,
+          sourceUrl: null,
+          imageUrl: null,
+          tags: [],
+          steps: [],
+          ingredients: [
+            { text: '2 carrots', quantity: 2, unit: null, name: 'carrots' },
+            { text: '1 l stock', quantity: 1, unit: 'l', name: 'stock' },
+          ],
+        }}
+      />
+    );
+    await waitFor(() =>
+      expect(mockMatchRecipeIngredients).toHaveBeenCalledTimes(1)
+    );
+    expect(mockMatchRecipeIngredients).toHaveBeenCalledWith({
+      lines: [
+        { name: 'carrots', quantity: 2, unit: null },
+        { name: 'stock', quantity: 1, unit: 'l' },
+      ],
+    });
+    await waitFor(() =>
+      expect(screen.getByText('Ingredients to match (1)')).toBeInTheDocument()
+    );
+    expect(screen.getByText(/Carrot/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Matched 1 of the ingredients to your foods/)
+    ).toBeInTheDocument();
   });
 
   it('pre-fills a new meal from an imported recipe and lists ingredients to match', () => {

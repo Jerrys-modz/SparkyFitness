@@ -8,7 +8,11 @@ import { authenticate } from '../../middleware/authMiddleware.js';
 import { createRequireSelfActor } from '../../middleware/requireSelfMiddleware.js';
 import service from '../../services/recipeImportService.js';
 import { readRecipeSource } from '../../services/recipeSourceService.js';
-import { recipeSourceRequestSchema } from '@workspace/shared';
+import {
+  ingredientMatchRequestSchema,
+  recipeSourceRequestSchema,
+} from '@workspace/shared';
+import { matchIngredientLines } from '../../services/ingredientMatchService.js';
 import { RecipeImportError } from '../../services/recipeImportMath.js';
 import {
   recipeImportPreviewRequestSchema,
@@ -217,6 +221,45 @@ router.post('/source', async (req, res, next) => {
       await readRecipeSource(
         req.userId,
         recipeSourceRequestSchema.parse(req.body)
+      )
+    );
+  } catch (error) {
+    next(error);
+  }
+});
+/**
+ * @swagger
+ * /v2/recipe-imports/match:
+ *   post:
+ *     summary: Match imported ingredient lines to the person's own foods
+ *     description: >
+ *       Saves nothing. Each line gets the food that fits its name closely, the
+ *       serving its amount can be put in and that amount, or null when no food
+ *       fits well enough or the amount fits none of its servings.
+ *     tags: [Nutrition & Meals]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [lines]
+ *             properties:
+ *               lines:
+ *                 type: array
+ *                 maxItems: 100
+ *                 items: {type: object, required: [name, quantity, unit], properties: {name: {type: string}, quantity: {type: number, nullable: true}, unit: {type: string, nullable: true}}}
+ *     responses:
+ *       200: {description: "{ matches } in the order of the lines, each { food, variant, quantity, unit } or null"}
+ *       400: {description: Invalid request}
+ *       403: {description: Owner-only}
+ */
+router.post('/match', async (req, res, next) => {
+  try {
+    res.json(
+      await matchIngredientLines(
+        req.userId,
+        ingredientMatchRequestSchema.parse(req.body)
       )
     );
   } catch (error) {
