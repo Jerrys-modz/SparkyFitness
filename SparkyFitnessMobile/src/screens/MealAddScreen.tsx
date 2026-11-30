@@ -170,6 +170,12 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
     ImportedRecipeIngredient[]
   >(() => importedRecipe?.ingredients ?? []);
   const matchingLine = useRef<ImportedRecipeIngredient | null>(null);
+  // The lines still to match when the auto-match answer comes: one matched or
+  // dismissed by hand meanwhile is not added again.
+  const unmatchedLines = useRef(ingredientsToMatch);
+  useEffect(() => {
+    unmatchedLines.current = ingredientsToMatch;
+  }, [ingredientsToMatch]);
   // An imported recipe's lines are matched to the person's own foods once,
   // when the editor opens: confident matches are added for them to check, and
   // the rest stay in the list to match by hand.
@@ -224,7 +230,9 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
         const drafts: MealIngredientDraft[] = [];
         matches.forEach((match, index) => {
           const line = lines[index];
-          if (!match || !line) return;
+          if (!match || !line || !unmatchedLines.current.includes(line)) {
+            return;
+          }
           matched.add(line);
           drafts.push(draftFromIngredientMatch(match));
         });

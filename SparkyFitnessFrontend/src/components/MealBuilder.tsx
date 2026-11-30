@@ -357,6 +357,12 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
     (importedRecipe?.ingredients.length ?? 0) > 0 ? { state: 'matching' } : null
   );
   const autoMatchLines = useRef(importedRecipe?.ingredients ?? []);
+  // The lines still to match when the answer comes: one matched or dismissed
+  // by hand meanwhile is not added again.
+  const unmatchedLines = useRef(ingredientsToMatch);
+  useEffect(() => {
+    unmatchedLines.current = ingredientsToMatch;
+  }, [ingredientsToMatch]);
   const { mutate: matchIngredients } = useIngredientAutoMatch(
     ({ matches }) => {
       const lines = autoMatchLines.current;
@@ -364,7 +370,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
       const foods: MealFood[] = [];
       matches.forEach((match, index) => {
         const line = lines[index];
-        if (!match || !line) return;
+        if (!match || !line || !unmatchedLines.current.includes(line)) return;
         matched.add(line);
         foods.push(
           mealFoodFromVariant(
