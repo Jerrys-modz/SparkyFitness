@@ -71,6 +71,9 @@ jest.mock('@/pages/Foods/MealManagement', () => () => (
 jest.mock('@/pages/Foods/MealPlanCalendar', () => () => (
   <div data-testid="meal-plan-calendar" />
 ));
+jest.mock('@/components/mealPlanner/MealPlanSection', () => ({
+  MealPlanSection: () => <div data-testid="meal-plan-section" />,
+}));
 jest.mock('@/components/FoodSearch/FoodSearchDialog', () => () => null);
 jest.mock('@/components/FoodSearch/CustomFoodForm', () => () => null);
 jest.mock('@/components/FoodUnitSelector', () => () => null);

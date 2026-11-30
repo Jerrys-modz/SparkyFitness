@@ -58,12 +58,8 @@ const diastolicCategory = (value: number): BloodPressureCategory => {
 export function classifyBloodPressure(
   reading: BloodPressureReading
 ): BloodPressureCategory {
-  const s = BLOOD_PRESSURE_STAGES.indexOf(
-    systolicCategory(reading.systolic)
-  );
-  const d = BLOOD_PRESSURE_STAGES.indexOf(
-    diastolicCategory(reading.diastolic)
-  );
+  const s = BLOOD_PRESSURE_STAGES.indexOf(systolicCategory(reading.systolic));
+  const d = BLOOD_PRESSURE_STAGES.indexOf(diastolicCategory(reading.diastolic));
   return BLOOD_PRESSURE_STAGES[Math.max(s, d)] ?? 'normal';
 }
 
