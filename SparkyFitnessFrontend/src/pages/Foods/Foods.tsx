@@ -43,7 +43,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import FoodUnitSelector from '@/components/FoodUnitSelector';
 import MealManagement from './MealManagement';
-import MealPlanCalendar from './MealPlanCalendar';
+import { MealPlanSection } from '@/components/mealPlanner/MealPlanSection';
 import CustomFoodForm from '@/components/FoodSearch/CustomFoodForm';
 import { Meal, MealFilter } from '@/types/meal';
 import { useFoodDatabaseManager } from '@/hooks/Foods/useFoodDatabaseManager';
@@ -796,7 +796,7 @@ const FoodDatabaseManager = () => {
       <MealManagement />
 
       {/* Meal Plan Calendar Section */}
-      <MealPlanCalendar />
+      <MealPlanSection />
 
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
         <DialogContent
