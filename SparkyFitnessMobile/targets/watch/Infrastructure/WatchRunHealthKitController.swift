@@ -149,7 +149,19 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
     private var systemDistanceOffset = 0.0
     /// Set when Health did not show the distance a run wrote for itself, so
     /// later runs go back to Apple's collection rather than lose a distance.
-    private static let selfWrittenFailedKey = "indoorSelfWrittenDistanceFailed"
+    /// It holds the build that saw the failure and only applies to that build:
+    /// a new install tries again, so one failure never keeps a corrected
+    /// (lower) treadmill distance out of Health for good.
+    private static let selfWrittenFailedKey = "indoorSelfWrittenDistanceFailedBuild"
+    private static var currentBuild: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+    }
+    private static var selfWrittenFailedHere: Bool {
+        UserDefaults.standard.string(forKey: selfWrittenFailedKey) == currentBuild
+    }
+    private static func markSelfWrittenFailed() {
+        UserDefaults.standard.set(currentBuild, forKey: selfWrittenFailedKey)
+    }
     /// What goes to the phone: the accepted route and the heart-rate readings.
     private var routeRows: [[Double]] = []
     private var routeSegment = 0.0
@@ -275,7 +287,7 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
     /// The pedometer must be allowed and able to give distance, and an earlier
     /// run must not have found that Health ignores a distance written this way.
     private static var canWriteOwnDistance: Bool {
-        pedometerCanMeasureDistance && !UserDefaults.standard.bool(forKey: selfWrittenFailedKey)
+        pedometerCanMeasureDistance && !selfWrittenFailedHere
     }
 
     private static var pedometerCanMeasureDistance: Bool {
@@ -772,7 +784,7 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
             if sample != nil, !inWorkout {
                 // Health would not take the only distance this run has:
                 // later runs go back to Apple's collection.
-                UserDefaults.standard.set(true, forKey: Self.selfWrittenFailedKey)
+                Self.markSelfWrittenFailed()
             } else if let workout, let meters = current.finalMeters, meters >= 1 {
                 matched = Self.verifyWrittenDistance(meters, in: workout)
             }
@@ -826,7 +838,7 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
             }
         }
         if loose != nil, current.selfWritten {
-            UserDefaults.standard.set(true, forKey: Self.selfWrittenFailedKey)
+            Self.markSelfWrittenFailed()
         }
         current.builder.endCollection(withEnd: current.end) { _, _ in
             self.finishHeldWorkout(current.builder) { outcome in
@@ -923,7 +935,7 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
             ?? 0
         let tolerance = max(10, meters * 0.02)
         guard abs(saved - meters) <= tolerance else {
-            UserDefaults.standard.set(true, forKey: selfWrittenFailedKey)
+            markSelfWrittenFailed()
             return false
         }
         return true
