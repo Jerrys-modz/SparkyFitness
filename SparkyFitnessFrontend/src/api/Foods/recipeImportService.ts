@@ -9,6 +9,8 @@ import {
   recipeImportSyncPreviewSchema,
   recipeImportSavedMappingsResponseSchema,
   recipeImportForgetMappingResponseSchema,
+  type IngredientMatchRequest,
+  type IngredientMatchResponse,
   type RecipeImportPreviewRequest,
   type RecipeImportSaveRequest,
   type RecipeImportSuggestionRequest,
@@ -87,6 +89,14 @@ export const syncRecipeNutrition = async (
       body: confirmationFingerprint ? { confirmationFingerprint } : {},
     })
   );
+
+/** Matches imported ingredient lines to the person's foods. Nothing is saved. */
+export const matchRecipeIngredients = (body: IngredientMatchRequest) =>
+  apiCall<IngredientMatchResponse>(`${root}/match`, {
+    ...quiet,
+    method: 'POST',
+    body,
+  });
 
 /** Reads a recipe from a web page, pasted text or a photo. Nothing is saved. */
 export const readRecipeSource = (body: RecipeSourceRequest) =>

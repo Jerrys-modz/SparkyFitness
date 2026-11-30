@@ -12818,7 +12818,10 @@
         "AI_UNAVAILABLE": "Set up an AI service in Settings to read recipes from text or photos.",
         "AI_FAILED": "The AI service could not read the recipe. Try again.",
         "generic": "The recipe could not be read. Try again."
-      }
+      },
+      "autoMatching": "Matching ingredients to your foods…",
+      "autoMatched": "Matched {{number}} of the ingredients to your foods. Check the foods and amounts above.",
+      "autoMatchedNone": "None of the ingredients matched your foods closely enough. Find each one below."
     },
     "cook": {
       "start": "Start cooking",

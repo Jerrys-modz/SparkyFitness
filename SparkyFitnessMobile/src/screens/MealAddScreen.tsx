@@ -55,6 +55,8 @@ import {
   formatServingSizeDisplay,
 } from '../utils/foodDetails';
 import { buildMealIngredientDraftFromMealFood } from '../utils/mealBuilderDraft';
+import { draftFromIngredientMatch } from '../utils/ingredientMatchDraft';
+import { matchRecipeIngredients } from '../services/api/recipeImportApi';
 import {
   MEAL_SERVING_PRECISION,
   MEAL_SERVING_UNITS,
@@ -168,6 +170,20 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
     ImportedRecipeIngredient[]
   >(() => importedRecipe?.ingredients ?? []);
   const matchingLine = useRef<ImportedRecipeIngredient | null>(null);
+  // The lines still to match when the auto-match answer comes: one matched or
+  // dismissed by hand meanwhile is not added again.
+  const unmatchedLines = useRef(ingredientsToMatch);
+  useEffect(() => {
+    unmatchedLines.current = ingredientsToMatch;
+  }, [ingredientsToMatch]);
+  // An imported recipe's lines are matched to the person's own foods once,
+  // when the editor opens: confident matches are added for them to check, and
+  // the rest stay in the list to match by hand.
+  const [autoMatch, setAutoMatch] = useState<
+    { state: 'matching' } | { state: 'done'; added: number } | null
+  >(() =>
+    (importedRecipe?.ingredients.length ?? 0) > 0 ? { state: 'matching' } : null
+  );
   // serving_size = quantity of ONE serving in serving_unit (e.g. 250 for 250 ml,
   // or 1 when unit is 'serving'). total_servings = yield count.
   const [servingSizeText, setServingSizeText] = useState('1');
@@ -196,6 +212,48 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
   const { updateMealAsync, isPending: isUpdatePending } = useUpdateMeal({
     mealId: editMealId,
   });
+
+  useEffect(() => {
+    const lines = importedRecipe?.ingredients ?? [];
+    if (lines.length === 0) return;
+    let cancelled = false;
+    matchRecipeIngredients({
+      lines: lines.map((line) => ({
+        name: line.name,
+        quantity: line.quantity,
+        unit: line.unit,
+      })),
+    })
+      .then(({ matches }) => {
+        if (cancelled) return;
+        const matched = new Set<ImportedRecipeIngredient>();
+        const drafts: MealIngredientDraft[] = [];
+        matches.forEach((match, index) => {
+          const line = lines[index];
+          if (!match || !line || !unmatchedLines.current.includes(line)) {
+            return;
+          }
+          matched.add(line);
+          drafts.push(draftFromIngredientMatch(match));
+        });
+        if (drafts.length > 0) {
+          setIngredients((current) => [...current, ...drafts]);
+          setIngredientsToMatch((current) =>
+            current.filter((line) => !matched.has(line))
+          );
+        }
+        setAutoMatch({ state: 'done', added: drafts.length });
+      })
+      .catch(() => {
+        // Matching only saves typing; the lines stay to match by hand.
+        if (!cancelled) setAutoMatch(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // The imported recipe is a route param, read once when the editor opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!isEditMode || !editMeal || initializedMealId === editMeal.id) return;
@@ -945,10 +1003,12 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
                           }),
                       })}
                       accessibilityRole="button"
-                      className="bg-surface"
                     >
+                      {/* The background sits on the View: className on the
+                          gesture-handler touchable is not styled, and without
+                          it the swipe's Delete action shows through. */}
                       <View
-                        className={`flex-row items-start justify-between gap-3 py-3 ${
+                        className={`flex-row items-start justify-between gap-3 py-3 bg-surface ${
                           isFirst ? '' : 'border-t border-border-subtle'
                         }`}
                       >
@@ -1016,6 +1076,25 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
                 );
               })}
             </View>
+          ) : null}
+
+          {autoMatch ? (
+            <Text className="text-sm text-text-secondary">
+              {autoMatch.state === 'matching'
+                ? t('recipes.import.autoMatching', {
+                    defaultValue: 'Matching ingredients to your foods…',
+                  })
+                : autoMatch.added > 0
+                  ? t('recipes.import.autoMatched', {
+                      defaultValue:
+                        'Matched {{number}} of the ingredients to your foods. Check the foods and amounts above.',
+                      number: autoMatch.added,
+                    })
+                  : t('recipes.import.autoMatchedNone', {
+                      defaultValue:
+                        'None of the ingredients matched your foods closely enough. Find each one below.',
+                    })}
+            </Text>
           ) : null}
 
           <ImportedIngredientsList

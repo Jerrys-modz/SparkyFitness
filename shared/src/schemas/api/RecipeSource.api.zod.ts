@@ -90,3 +90,51 @@ export function isRecipeSourceErrorCode(
     (RECIPE_SOURCE_ERROR_CODES as readonly string[]).includes(value)
   );
 }
+
+/**
+ * Matching an imported recipe's ingredient lines to the person's foods
+ * (`POST /api/v2/recipe-imports/match`). Nothing is saved: each confident
+ * match comes back with the serving to use and the line's amount in it, and
+ * the apps add it to the meal editor for the person to check.
+ */
+export const ingredientMatchRequestSchema = z
+  .object({
+    lines: z
+      .array(
+        z
+          .object({
+            name: z
+              .string()
+              .trim()
+              .min(1)
+              .max(RECIPE_SOURCE_LIMITS.ingredientMaxLength),
+            quantity: z.number().positive().finite().nullable(),
+            unit: z.string().trim().min(1).max(40).nullable(),
+          })
+          .strict()
+      )
+      .min(1)
+      .max(RECIPE_SOURCE_LIMITS.maxIngredients),
+  })
+  .strict();
+export type IngredientMatchRequest = z.infer<
+  typeof ingredientMatchRequestSchema
+>;
+
+/** A line matched to a food: the serving to use and the amount in its unit. */
+export interface IngredientMatch {
+  food: { id: string; name: string; brand: string | null };
+  /** The serving row, shaped as `GET /api/foods/food-variants` returns it. */
+  variant: Record<string, unknown> & {
+    id: string;
+    serving_size: number;
+    serving_unit: string;
+  };
+  quantity: number;
+  unit: string;
+}
+
+/** One entry per line asked about, in order; null where nothing fits well. */
+export interface IngredientMatchResponse {
+  matches: Array<IngredientMatch | null>;
+}

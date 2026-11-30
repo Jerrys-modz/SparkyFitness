@@ -24,6 +24,7 @@ import type { Food, FoodVariant, GlycemicIndex } from '@/types/food';
 import type { Meal, MealFood, MealPayload } from '@/types/meal';
 import FoodUnitSelector from '@/components/FoodUnitSelector';
 import FoodSearchDialog from './FoodSearch/FoodSearchDialog';
+import { useIngredientAutoMatch } from '@/hooks/Foods/useRecipeSourceImport';
 import MealUnitSelector from '@/pages/Foods/MealUnitSelector';
 import LinkedMealPreviewDialog from './LinkedMealPreviewDialog';
 import { useQueryClient } from '@tanstack/react-query';
@@ -169,6 +170,46 @@ const RECIPE_ERROR_DEFAULTS: Record<RecipeDraftError, string> = {
   steps: 'One of the recipe steps is too long, or there are too many steps.',
 };
 
+/** A food at an amount in one of its servings, as a meal ingredient. */
+function mealFoodFromVariant(
+  food: Pick<Food, 'id' | 'name'>,
+  quantity: number,
+  unit: string,
+  selectedVariant: FoodVariant
+): MealFood {
+  return {
+    food_id: food.id,
+    food_name: food.name,
+    variant_id: selectedVariant.id,
+    quantity: quantity,
+    unit: unit,
+    calories: selectedVariant.calories,
+    protein: selectedVariant.protein,
+    carbs: selectedVariant.carbs,
+    fat: selectedVariant.fat,
+    serving_size: selectedVariant.serving_size,
+    serving_unit: selectedVariant.serving_unit,
+    saturated_fat: selectedVariant.saturated_fat,
+    polyunsaturated_fat: selectedVariant.polyunsaturated_fat,
+    monounsaturated_fat: selectedVariant.monounsaturated_fat,
+    trans_fat: selectedVariant.trans_fat,
+    cholesterol: selectedVariant.cholesterol,
+    sodium: selectedVariant.sodium,
+    potassium: selectedVariant.potassium,
+    dietary_fiber: selectedVariant.dietary_fiber,
+    sugars: selectedVariant.sugars,
+    vitamin_a: selectedVariant.vitamin_a,
+    vitamin_c: selectedVariant.vitamin_c,
+    calcium: selectedVariant.calcium,
+    iron: selectedVariant.iron,
+    caffeine_mg: selectedVariant.caffeine_mg,
+    water_ml: selectedVariant.water_ml,
+    alcohol_g: selectedVariant.alcohol_g,
+    glycemic_index: selectedVariant.glycemic_index,
+    custom_nutrients: selectedVariant.custom_nutrients,
+  };
+}
+
 const MealBuilder: React.FC<MealBuilderProps> = ({
   mealId,
   duplicateFromMealId,
@@ -308,6 +349,60 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
     'logged' | 'perServing' | 'total'
   >(source === 'food-diary' ? 'logged' : 'perServing');
   const [mealFoods, setMealFoods] = useState<MealFood[]>(initialFoods || []);
+  // An imported recipe's lines are matched to the person's own foods once:
+  // confident matches are added for them to check, the rest stay to match.
+  const [autoMatch, setAutoMatch] = useState<
+    { state: 'matching' } | { state: 'done'; added: number } | null
+  >(() =>
+    (importedRecipe?.ingredients.length ?? 0) > 0 ? { state: 'matching' } : null
+  );
+  const autoMatchLines = useRef(importedRecipe?.ingredients ?? []);
+  // The lines still to match when the answer comes: one matched or dismissed
+  // by hand meanwhile is not added again.
+  const unmatchedLines = useRef(ingredientsToMatch);
+  useEffect(() => {
+    unmatchedLines.current = ingredientsToMatch;
+  }, [ingredientsToMatch]);
+  const { mutate: matchIngredients } = useIngredientAutoMatch(
+    ({ matches }) => {
+      const lines = autoMatchLines.current;
+      const matched = new Set<ImportedRecipeIngredient>();
+      const foods: MealFood[] = [];
+      matches.forEach((match, index) => {
+        const line = lines[index];
+        if (!match || !line || !unmatchedLines.current.includes(line)) return;
+        matched.add(line);
+        foods.push(
+          mealFoodFromVariant(
+            match.food,
+            match.quantity,
+            match.unit,
+            match.variant as unknown as FoodVariant
+          )
+        );
+      });
+      if (foods.length > 0) {
+        setMealFoods((prev) => [...prev, ...foods]);
+        setIngredientsToMatch((prev) => prev.filter((i) => !matched.has(i)));
+      }
+      setAutoMatch({ state: 'done', added: foods.length });
+    },
+    () => setAutoMatch(null)
+  );
+  // Once only, even when an effect runs twice in development.
+  const autoMatchStarted = useRef(false);
+  useEffect(() => {
+    const lines = autoMatchLines.current;
+    if (lines.length === 0 || autoMatchStarted.current) return;
+    autoMatchStarted.current = true;
+    matchIngredients({
+      lines: lines.map((line) => ({
+        name: line.name,
+        quantity: line.quantity,
+        unit: line.unit,
+      })),
+    });
+  }, [matchIngredients]);
   const [savedIngredientSignature, setSavedIngredientSignature] = useState<
     string | null
   >(null);
@@ -785,37 +880,12 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
     unit: string,
     selectedVariant: FoodVariant
   ) => {
-    const updatedMealFood: MealFood = {
-      food_id: food.id,
-      food_name: food.name,
-      variant_id: selectedVariant.id,
-      quantity: quantity,
-      unit: unit,
-      calories: selectedVariant.calories,
-      protein: selectedVariant.protein,
-      carbs: selectedVariant.carbs,
-      fat: selectedVariant.fat,
-      serving_size: selectedVariant.serving_size,
-      serving_unit: selectedVariant.serving_unit,
-      saturated_fat: selectedVariant.saturated_fat,
-      polyunsaturated_fat: selectedVariant.polyunsaturated_fat,
-      monounsaturated_fat: selectedVariant.monounsaturated_fat,
-      trans_fat: selectedVariant.trans_fat,
-      cholesterol: selectedVariant.cholesterol,
-      sodium: selectedVariant.sodium,
-      potassium: selectedVariant.potassium,
-      dietary_fiber: selectedVariant.dietary_fiber,
-      sugars: selectedVariant.sugars,
-      vitamin_a: selectedVariant.vitamin_a,
-      vitamin_c: selectedVariant.vitamin_c,
-      calcium: selectedVariant.calcium,
-      iron: selectedVariant.iron,
-      caffeine_mg: selectedVariant.caffeine_mg,
-      water_ml: selectedVariant.water_ml,
-      alcohol_g: selectedVariant.alcohol_g,
-      glycemic_index: selectedVariant.glycemic_index,
-      custom_nutrients: selectedVariant.custom_nutrients,
-    };
+    const updatedMealFood = mealFoodFromVariant(
+      food,
+      quantity,
+      unit,
+      selectedVariant
+    );
 
     if (editingMealFood) {
       // Update existing meal food
@@ -1966,6 +2036,26 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
           {t('mealBuilder.addFoodButton', 'Add Food')}
         </Button>
       </div>
+
+      {autoMatch ? (
+        <p className="text-sm text-muted-foreground">
+          {autoMatch.state === 'matching'
+            ? t(
+                'recipes.import.autoMatching',
+                'Matching ingredients to your foods…'
+              )
+            : autoMatch.added > 0
+              ? t('recipes.import.autoMatched', {
+                  number: autoMatch.added,
+                  defaultValue:
+                    'Matched {{number}} of the ingredients to your foods. Check the foods and amounts above.',
+                })
+              : t(
+                  'recipes.import.autoMatchedNone',
+                  'None of the ingredients matched your foods closely enough. Find each one below.'
+                )}
+        </p>
+      ) : null}
 
       {source === 'meal-management' ? (
         <ImportedIngredientsPanel
