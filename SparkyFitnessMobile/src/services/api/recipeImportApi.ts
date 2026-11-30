@@ -10,6 +10,8 @@ import type {
   RecipeImportSyncPreview,
   RecipeSourceRequest,
   ImportedRecipe,
+  IngredientMatchRequest,
+  IngredientMatchResponse,
   RecipeSourceErrorCode,
 } from '@workspace/shared';
 import {
@@ -127,6 +129,10 @@ export const fetchRecipeFood = (foodId: string) =>
 /** Reads a recipe from a web link, pasted text or a photo; nothing is saved. */
 export const readRecipeSource = (payload: RecipeSourceRequest) =>
   request<ImportedRecipe>('/source', payload);
+
+/** Matches imported ingredient lines to the person's foods; saves nothing. */
+export const matchRecipeIngredients = (payload: IngredientMatchRequest) =>
+  request<IngredientMatchResponse>('/match', payload);
 
 /** The server's reason a recipe could not be read, when it gave one. */
 export function recipeSourceErrorCode(

@@ -208,6 +208,7 @@ export * from './utils/recipeDraft.ts';
 export * from './utils/recipeLibrary.ts';
 export * from './utils/recipeScale.ts';
 export * from './utils/ingredientLine.ts';
+export * from './utils/ingredientMatch.ts';
 export * from './utils/cookMode.ts';
 export * from './utils/shoppingList.ts';
 export * from './utils/mealPlanner.ts';

@@ -33,6 +33,12 @@ jest.mock('../../src/hooks', () => ({
   useUpdateMeal: jest.fn(),
 }));
 
+const mockMatchRecipeIngredients = jest.fn();
+jest.mock('../../src/services/api/recipeImportApi', () => ({
+  matchRecipeIngredients: (...args: unknown[]) =>
+    mockMatchRecipeIngredients(...args),
+}));
+
 jest.mock('../../src/services/mealBuilderSelection', () => ({
   consumePendingMealIngredientSelection: jest.fn(),
 }));
@@ -227,6 +233,8 @@ describe('MealAddScreen', () => {
       isPending: false,
     });
     mockConsumePendingMealIngredientSelection.mockReturnValue(null);
+    // Matching stays pending unless a test answers it.
+    mockMatchRecipeIngredients.mockReturnValue(new Promise(() => {}));
     mockCreateMealAsync.mockResolvedValue(undefined);
     mockUpdateMealAsync.mockResolvedValue(undefined);
   });
@@ -285,6 +293,74 @@ describe('MealAddScreen', () => {
     expect(screen.queryByText('4 salmon fillets')).toBeNull();
     expect(screen.queryByText(/Ingredients to match/)).toBeNull();
     expect(screen.getByText(/^Salmon/)).toBeTruthy();
+  });
+
+  it('adds the lines that match the person foods and keeps the rest', async () => {
+    mockMatchRecipeIngredients.mockResolvedValueOnce({
+      matches: [
+        {
+          food: { id: 'food-egg', name: 'Egg', brand: null },
+          variant: {
+            id: 'variant-egg',
+            food_id: 'food-egg',
+            serving_size: 50,
+            serving_unit: 'g',
+            calories: 72,
+            protein: 6.3,
+            carbs: 0.4,
+            fat: 4.8,
+            is_default: true,
+          },
+          quantity: 100,
+          unit: 'g',
+        },
+        null,
+      ],
+    });
+    const screen = renderScreen({
+      ...route,
+      params: {
+        importedRecipe: {
+          method: 'structured',
+          name: 'Pizza crust',
+          description: null,
+          servings: 2,
+          prepMinutes: null,
+          cookMinutes: null,
+          sourceUrl: null,
+          imageUrl: null,
+          tags: [],
+          steps: [],
+          ingredients: [
+            {
+              text: '2 large eggs',
+              quantity: 2,
+              unit: null,
+              name: 'large eggs',
+            },
+            {
+              text: '1/2 cup pizza sauce',
+              quantity: 0.5,
+              unit: 'cup',
+              name: 'pizza sauce',
+            },
+          ],
+        },
+      },
+    });
+
+    expect(mockMatchRecipeIngredients).toHaveBeenCalledWith({
+      lines: [
+        { name: 'large eggs', quantity: 2, unit: null },
+        { name: 'pizza sauce', quantity: 0.5, unit: 'cup' },
+      ],
+    });
+    await waitFor(() => expect(screen.getByText(/^Egg/)).toBeTruthy());
+    expect(screen.queryByText('2 large eggs')).toBeNull();
+    expect(screen.getByText('1/2 cup pizza sauce')).toBeTruthy();
+    expect(
+      screen.getByText(/Matched 1 of the ingredients to your foods/)
+    ).toBeTruthy();
   });
 
   it('keeps an imported line when food search closes without a food', () => {
