@@ -532,19 +532,41 @@ function getSelectableVariantGroups<T extends FoodVariantDetail>(
   variants: T[] = []
 ): VariantGroup<T>[] {
   return groupEquivalentVariants(variants).flatMap((group) => {
-    if (isMetricUnit(group.base.serving_unit)) return [group];
-
-    // Keep the reference selectable for gram/ml entry even when a named
-    // portion has identical nutrition. Retain equivalents for portion labels.
-    const references = variants.filter(
-      (variant) =>
-        isReferenceServing(variant.serving_size, variant.serving_unit) &&
-        group.equivalents.some((equivalent) => equivalent.id === variant.id)
+    // In load order, so options keep the order the variants came in.
+    const members = variants.filter((variant) =>
+      group.equivalents.some((equivalent) => equivalent.id === variant.id)
     );
-    return [
-      group,
-      ...references.map((reference) => ({ base: reference, equivalents: [] })),
-    ];
+    const options: VariantGroup<T>[] = [group];
+    for (const member of members) {
+      // Rows with the same serving identity (provider rounding) are one option.
+      if (options.some(({ base }) => isSameVariant(base, member))) continue;
+
+      if (METRIC_SERVING_UNIT_PATTERN.test(member.serving_unit?.trim() ?? '')) {
+        // A g/kg/ml/l sibling only restates the portion's amount and stays in
+        // its label, except the 100 g/ml reference, kept for gram/ml entry.
+        if (
+          !isMetricUnit(group.base.serving_unit) &&
+          isReferenceServing(member.serving_size, member.serving_unit)
+        ) {
+          options.push({ base: member, equivalents: [] });
+        }
+        continue;
+      }
+
+      // A named size saved as an equivalent (1 serving, 1 oz, 25 pieces) is
+      // its own option, as in the web diary (#3868), labelled with the
+      // group's weight: "1 oz (28 g)".
+      const weights = [group.base, ...members]
+        .filter(
+          (other) =>
+            other !== member &&
+            isMetricUnit(other.serving_unit) &&
+            nutritionMatches(other, member)
+        )
+        .map(toEquivalentUnit);
+      options.push({ base: member, equivalents: weights });
+    }
+    return options;
   });
 }
 
