@@ -86,6 +86,7 @@ function WorkoutCompleteScreen({ navigation, route }: Props) {
     presetCheckHandledElsewhere,
     plannedSetValues,
     previousSessionSets,
+    earlierSessionSets,
     exerciseConfigs,
     weightUnit: sessionWeightUnit,
     workoutFormat,
@@ -177,12 +178,19 @@ function WorkoutCompleteScreen({ navigation, route }: Props) {
       previousSessionSets != null && exerciseConfigs != null
         ? {
             previousSessionSets,
+            earlierSessionSets,
             exerciseConfigs,
             weightUnit: sessionWeightUnit,
             workoutFormat,
           }
         : undefined,
-    [previousSessionSets, exerciseConfigs, sessionWeightUnit, workoutFormat]
+    [
+      previousSessionSets,
+      earlierSessionSets,
+      exerciseConfigs,
+      sessionWeightUnit,
+      workoutFormat,
+    ]
   );
   // The focus summary asks "Update preset?" in a card instead of an alert: the
   // same check (structure only, owner only) with its prompt held back.

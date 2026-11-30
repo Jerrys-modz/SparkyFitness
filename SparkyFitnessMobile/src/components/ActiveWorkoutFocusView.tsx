@@ -66,6 +66,7 @@ import {
   useLiveAdaptive,
   useLiveAssumedSetValues,
   useLiveProgression,
+  useLiveSessionHistory,
 } from '../hooks/useLiveExerciseCoaching';
 import { fireSelectionHaptic } from '../services/haptics';
 import { useLiveHeartRate } from '../stores/liveHeartRateStore';
@@ -272,7 +273,12 @@ const FocusExercisePage = React.memo(function FocusExercisePage({
     sessionId ?? undefined,
     verifiedSourcePresetId
   );
-  const previousSessionSets = (stats?.recentSessions ?? [])[0]?.sets;
+  // The captured snapshot completion uses (the stats query until captured).
+  const { previousSessionSets, earlierSessions } = useLiveSessionHistory(
+    exercise,
+    stats,
+    true
+  );
   // Warm-ups pair with last time's warm-ups, working sets with its working sets.
   const showPrevious = useAppPreferencesStore((s) => s.focusShowPrevious);
   const previousSets = useMemo(
@@ -286,19 +292,21 @@ const FocusExercisePage = React.memo(function FocusExercisePage({
     exercise,
     previousSessionSets,
     weightUnit,
-    true
+    true,
+    earlierSessions
   );
   const {
     adaptiveAdjustment,
     adaptiveDeclined,
     suggestVariation,
     adaptiveOverridesProgression,
-  } = useLiveAdaptive(exercise, true);
+  } = useLiveAdaptive(exercise, true, progressionResult);
   const assumedSetValues = useLiveAssumedSetValues(
     exercise,
     previousSessionSets,
     weightUnit,
-    true
+    true,
+    earlierSessions
   );
   const { bestDisplay, bestIsPr, bestText } = useExerciseBest(
     exercise,
