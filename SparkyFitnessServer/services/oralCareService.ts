@@ -71,6 +71,16 @@ async function loadStreak(
   };
 }
 
+/** The owner's brushing streak, current and best of the last year
+ * (milestones). */
+export async function getBrushingStreak(
+  userId: string
+): Promise<{ current: number; best: number }> {
+  const settings = await oralCareRepository.getOralCareSettings(userId, userId);
+  const { current, best } = await loadStreak(userId, userId, settings);
+  return { current, best };
+}
+
 export async function getDaySummary(
   userId: string,
   actingUserId: string,

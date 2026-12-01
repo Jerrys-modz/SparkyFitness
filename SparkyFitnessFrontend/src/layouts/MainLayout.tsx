@@ -37,6 +37,7 @@ import GlobalNotificationIcon from '@/components/GlobalNotificationIcon';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
+import { MilestoneToaster } from '@/components/MilestoneToaster';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useMealTypes } from '@/hooks/Diary/useMealTypes';
@@ -606,6 +607,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({
               fires requests the active profile isn't permitted to make. */}
           {isCurrentPathAllowed ? <Outlet /> : null}
         </div>
+
+        <MilestoneToaster />
 
         <SparkyChat />
       </div>

@@ -1,7 +1,13 @@
 import type { ReactElement } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Gauge, Sparkles, ToggleRight, type LucideIcon } from 'lucide-react';
+import {
+  Gauge,
+  Sparkles,
+  ToggleRight,
+  Trophy,
+  type LucideIcon,
+} from 'lucide-react';
 import {
   FEATURE_GROUPS,
   FEATURE_KEYS,
@@ -255,6 +261,21 @@ function MindfulnessFeatureRow() {
   );
 }
 
+function MilestonesFeatureRow() {
+  const { t } = useTranslation();
+  return (
+    <ChoiceFeatureRow
+      feature="milestones"
+      icon={Trophy}
+      label={choiceFeatureLabel(t, 'milestones')}
+      description={t(
+        'settings.features.milestones.description',
+        'Earn milestones for streaks, totals and firsts, such as a 30-day logging streak or a first 10K, and see what comes next in Reports.'
+      )}
+    />
+  );
+}
+
 function AiCoachesFeatureRow() {
   const { t } = useTranslation();
   return (
@@ -285,6 +306,8 @@ function FeatureRow({ feature }: { feature: FeatureKey }): ReactElement {
       return <OralCareFeatureRow />;
     case 'mindfulness':
       return <MindfulnessFeatureRow />;
+    case 'milestones':
+      return <MilestonesFeatureRow />;
     case 'aiCoaches':
       return <AiCoachesFeatureRow />;
   }

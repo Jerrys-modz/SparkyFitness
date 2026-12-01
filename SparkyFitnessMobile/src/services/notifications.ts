@@ -32,8 +32,10 @@ export const ORAL_CARE_CHANNEL_ID = 'oral-care';
 const MINDFULNESS_CHANNEL_ID = 'mindfulness';
 export const MEDICATION_REMINDER_CHANNEL_ID = 'medication-reminders';
 export const CHALLENGES_CHANNEL_ID = 'challenges';
+export const MILESTONES_CHANNEL_ID = 'milestones';
 export const COACHES_CHANNEL_ID = 'coaches';
 export const COACH_MESSAGE_KIND = 'coach-message';
+export const MILESTONE_EARNED_KIND = 'milestone-earned';
 const EXACT_ALARM_PROMPT_KEY = '@SparkyFitness/exactAlarmPromptShown';
 
 export function notificationCopy(
@@ -240,6 +242,14 @@ export async function ensureCoachesChannel(): Promise<void> {
   });
 }
 
+export async function ensureMilestonesChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(MILESTONES_CHANNEL_ID, {
+    name: notificationCopy('notifications.channels.milestones', 'Milestones'),
+    importance: AndroidImportance.DEFAULT,
+  });
+}
+
 export async function ensureChallengesChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHALLENGES_CHANNEL_ID, {
@@ -344,7 +354,8 @@ export async function initNotifications(): Promise<void> {
           category === MEDICATION_REMINDER_GROUP_CATEGORY;
         const isRestPing = category === REST_COMPLETE_CATEGORY;
         const kind = notification.request.content.data?.kind;
-        const isCoachMessage = kind === COACH_MESSAGE_KIND;
+        const isCoachMessage =
+          kind === COACH_MESSAGE_KIND || kind === MILESTONE_EARNED_KIND;
         const isMoodCheckin =
           kind === MOOD_CHECKIN_KIND ||
           kind === ORAL_CARE_REMINDER_KIND ||

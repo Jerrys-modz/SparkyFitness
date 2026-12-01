@@ -324,7 +324,8 @@
       "oralCare": "Brushing reminders",
       "mindfulness": "Meditation timer",
       "challenges": "Challenges",
-      "coaches": "Coaches"
+      "coaches": "Coaches",
+      "milestones": "Milestones"
     },
     "moodCheckin": {
       "title": "How are you feeling?",
@@ -942,7 +943,9 @@
       "challenges": "Challenges",
       "challengesSubtitle": "Group leaderboards with friends and family",
       "bloodPressure": "Blood pressure",
-      "bloodPressureSubtitle": "Readings, averages and trend"
+      "bloodPressureSubtitle": "Readings, averages and trend",
+      "milestones": "Milestones",
+      "milestonesSubtitle": "What you have earned and what comes next"
     },
     "sleep": "Sleep",
     "healthTrendsSettings": "Health Trends",
@@ -1605,7 +1608,9 @@
     "oralCare": "Oral care",
     "oralCareSubtitle": "Show brushing against your goal and your streak",
     "challenges": "Challenges",
-    "challengesSubtitle": "Show your place in the challenges you are in"
+    "challengesSubtitle": "Show your place in the challenges you are in",
+    "milestones": "Next milestone",
+    "milestonesSubtitle": "Show the milestone you are closest to"
   },
   "diarySettings": {
     "updateFailed": "Failed to update setting.",
@@ -1687,7 +1692,10 @@
     "oralCareAddReminder": "Add reminder",
     "challengeWeek": "Week leader",
     "challengeWeekSubtitle": "The last evening of each challenge week: who leads each weekly challenge you are in",
-    "challenges": "Challenges"
+    "challenges": "Challenges",
+    "milestones": "Milestones",
+    "milestonesSubtitle": "Alert when you earn a milestone.",
+    "milestonesGroup": "Milestones"
   },
   "workoutSettings": {
     "title": "Workout Settings",
@@ -3174,6 +3182,10 @@
     "bloodPressure": {
       "title": "Blood pressure",
       "description": "Log blood pressure readings and follow the trend."
+    },
+    "milestones": {
+      "title": "Milestones",
+      "description": "Earn milestones for streaks, totals and firsts, such as a 30-day logging streak or a first 10K."
     }
   },
   "measurements": {
@@ -9226,7 +9238,9 @@
     "insightAthletic": "Your average resting heart rate is in the athletic range (<60 bpm), reflecting strong cardiovascular efficiency.",
     "insightNormal": "A typical healthy adult resting heart rate ranges from 60 to 100 bpm. Lower rates generally reflect higher cardiovascular fitness.",
     "oralCare": "Oral care",
-    "oralCareSubtitle": "Brushing against your goal, streaks and time"
+    "oralCareSubtitle": "Brushing against your goal, streaks and time",
+    "milestones": "Milestones",
+    "milestonesSubtitle": "Streaks, totals and firsts, and what comes next"
   },
   "nutritionReport": {
     "title": "Nutrition",
@@ -12137,5 +12151,85 @@
     },
     "unit": "mmHg",
     "pulseValue": "{{value}} bpm"
+  },
+  "milestones": {
+    "allEarned": "All earned",
+    "earnedCount": "{{earned}} of {{total}}",
+    "title": "Milestones",
+    "loadFailed": "Could not load your milestones.",
+    "nextUp": "Next up",
+    "earned": "Earned",
+    "noneYet": "Nothing yet. Keep logging and your first milestone will show up here.",
+    "new": "New",
+    "units": {
+      "miles": "{{value}} mi",
+      "km": "{{value}} km"
+    },
+    "categories": {
+      "logging": "Logging",
+      "nutrition": "Nutrition",
+      "training": "Training",
+      "running": "Running",
+      "fasting": "Fasting",
+      "wellbeing": "Wellbeing",
+      "challenges": "Challenges"
+    },
+    "titles": {
+      "loggingStreak_one": "{{count}}-day logging streak",
+      "loggingStreak_other": "{{count}}-day logging streak",
+      "daysLogged_one": "{{count}} day logged",
+      "daysLogged_other": "{{count}} days logged",
+      "proteinStreak_one": "Protein goal {{count}} day in a row",
+      "proteinStreak_other": "Protein goal {{count}} days in a row",
+      "calorieStreak_one": "Calories on target {{count}} day in a row",
+      "calorieStreak_other": "Calories on target {{count}} days in a row",
+      "waterStreak_one": "Water goal {{count}} day in a row",
+      "waterStreak_other": "Water goal {{count}} days in a row",
+      "firstWorkout": "First workout",
+      "workouts_one": "{{count}} workout",
+      "workouts_other": "{{count}} workouts",
+      "trainingStreak_one": "Trained {{count}} week in a row",
+      "trainingStreak_other": "Trained {{count}} weeks in a row",
+      "firstStrengthRecord": "First strength record",
+      "strengthRecords_one": "{{count}} strength record",
+      "strengthRecords_other": "{{count}} strength records",
+      "first5k": "First 5K",
+      "first10k": "First 10K",
+      "firstHalfMarathon": "First half marathon",
+      "firstMarathon": "First marathon",
+      "longFast_one": "First {{count}}-hour fast",
+      "longFast_other": "First {{count}}-hour fast",
+      "fasts_one": "{{count}} fast completed",
+      "fasts_other": "{{count}} fasts completed",
+      "mindfulness_one": "{{count}} mindful minute",
+      "mindfulness_other": "{{count}} mindful minutes",
+      "medicationStreak_one": "Every dose taken {{count}} day in a row",
+      "medicationStreak_other": "Every dose taken {{count}} days in a row",
+      "brushingStreak_one": "Brushing goal {{count}} day in a row",
+      "brushingStreak_other": "Brushing goal {{count}} days in a row",
+      "firstChallengeFinished": "First challenge finished",
+      "firstChallengeWon": "First challenge won",
+      "runningDistance": "{{distance}} run in total"
+    },
+    "progress": {
+      "longestRun": "Longest run so far: {{distance}}",
+      "of": "{{value}} of {{target}}",
+      "longestFast": "Longest fast so far: {{hours}} h"
+    },
+    "celebration": {
+      "title_one": "Milestone earned!",
+      "title_other": "Milestones earned!",
+      "historyTitle": "Your milestones",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "history_one": "You had already earned {{count}} milestone before they arrived. See it in Milestones.",
+      "history_other": "You had already earned {{count}} milestones before they arrived. See them all in Milestones.",
+      "done": "Nice!",
+      "seeAll": "See all milestones"
+    },
+    "nextCard": {
+      "title": "Next milestone"
+    },
+    "notificationTitle": "Milestone earned"
   }
 }

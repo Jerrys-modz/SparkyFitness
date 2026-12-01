@@ -85,6 +85,7 @@ export const OPTIONAL_FEATURES = {
   },
   oralCare: { group: 'health', defaultEnabled: true, storage: 'choices' },
   mindfulness: { group: 'wellbeing', defaultEnabled: true, storage: 'choices' },
+  milestones: { group: 'wellbeing', defaultEnabled: true, storage: 'choices' },
   aiCoaches: {
     group: 'wellbeing',
     defaultEnabled: false,
