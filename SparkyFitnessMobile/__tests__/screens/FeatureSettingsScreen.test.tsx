@@ -218,6 +218,7 @@ describe('FeatureSettingsScreen', () => {
       'feature-row-bloodPressure',
       'feature-row-oralCare',
       'feature-row-mindfulness',
+      'feature-row-milestones',
       'feature-row-aiCoaches',
     ]);
   });

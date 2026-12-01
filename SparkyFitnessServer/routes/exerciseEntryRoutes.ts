@@ -1,4 +1,5 @@
 import express from 'express';
+import { refreshMilestonesInBackground } from '../services/milestoneTrigger.js';
 import {
   importFitResponseSchema,
   attachExerciseEntryWatchTelemetryRequestSchema,
@@ -472,6 +473,7 @@ router.post(
         // assignment+date dedup that must still apply.
         { skipDuplicateCheck: !workout_plan_assignment_id }
       );
+      refreshMilestonesInBackground(targetUserId);
       res.status(201).json(newEntry);
     } catch (error) {
       // @ts-expect-error TS(2571): Object is of type 'unknown'.

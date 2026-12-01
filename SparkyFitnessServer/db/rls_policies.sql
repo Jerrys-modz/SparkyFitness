@@ -74,6 +74,7 @@ BEGIN
     'coach_profile',
     'user_coaches',
     'coach_nudges',
+    'user_milestones',
     'admin_activity_logs',
     'api_key',
     'jwks',
@@ -670,6 +671,7 @@ SELECT create_owner_policy('food_assistant_operations');
 SELECT create_owner_policy('coach_profile');
 SELECT create_owner_policy('user_coaches');
 SELECT create_owner_policy('coach_nudges');
+SELECT create_owner_policy('user_milestones');
 
 -- Profiles: delegates can read (with any meaningful permission) but only owner can write.
 -- Delegates do not need to modify another user's profile to manage their diary.

@@ -107,6 +107,8 @@ export function choiceFeatureLabel(
     case 'mindfulness':
       // No module tab: named like its Check-In tab, its only place.
       return t('checkIn.tabs.mindfulness', 'Mindfulness');
+    case 'milestones':
+      return t('milestones.title', 'Milestones');
     case 'aiCoaches':
       return t('coaches.settings.title', 'Coaches');
   }

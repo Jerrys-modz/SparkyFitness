@@ -3694,6 +3694,9 @@
       },
       "bloodPressure": {
         "description": "Log blood pressure readings and follow the trend in Check-In."
+      },
+      "milestones": {
+        "description": "Earn milestones for streaks, totals and firsts, such as a 30-day logging streak or a first 10K, and see what comes next in Reports."
       }
     }
   },
@@ -12098,5 +12101,8 @@
       "save": "Could not save the reading.",
       "delete": "Could not delete the reading."
     }
+  },
+  "milestones": {
+    "title": "Milestones"
   }
 }

@@ -1,6 +1,9 @@
 import * as Notifications from 'expo-notifications';
 
-import { addNotificationResponseListener } from './notifications';
+import {
+  addNotificationResponseListener,
+  MILESTONE_EARNED_KIND,
+} from './notifications';
 import { navigationRef } from '../components/ActiveWorkoutBar';
 import { COACH_MESSAGE_KIND } from './coachNotificationService';
 import {
@@ -35,18 +38,48 @@ async function openCoachThreadIfTapped(
   return true;
 }
 
+async function openMilestonesIfTapped(
+  response: Notifications.NotificationResponse
+): Promise<boolean> {
+  const data = response.notification.request.content.data;
+  if (
+    response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER ||
+    data?.kind !== MILESTONE_EARNED_KIND
+  ) {
+    return false;
+  }
+  const key = `${response.notification.request.identifier}:${response.notification.date}`;
+  if (key === lastHandledKey) return true;
+  lastHandledKey = key;
+  // A milestone from another saved server must not open this server's list.
+  const serverId = typeof data.serverId === 'string' ? data.serverId : null;
+  if (belongsToOtherServer(serverId, await currentServerId())) return true;
+  whenNavigationReady(() => navigationRef.navigate('Milestones'));
+  return true;
+}
+
+async function openIfTapped(
+  response: Notifications.NotificationResponse
+): Promise<boolean> {
+  return (
+    (await openCoachThreadIfTapped(response)) ||
+    (await openMilestonesIfTapped(response))
+  );
+}
+
 /**
- * Opens the coach's thread when its message notification is tapped, including
- * the tap that launched the app. Returns an unsubscribe function.
+ * Opens the coach's thread when its message notification is tapped, and the
+ * Milestones screen for a milestone notification, including the tap that
+ * launched the app. Returns an unsubscribe function.
  */
 export function initCoachNotificationResponses(): () => void {
   const subscription = addNotificationResponseListener((response) => {
-    void openCoachThreadIfTapped(response);
+    void openIfTapped(response);
   });
 
   const last = Notifications.getLastNotificationResponse();
   if (last) {
-    void openCoachThreadIfTapped(last).then((handled) => {
+    void openIfTapped(last).then((handled) => {
       if (handled) Notifications.clearLastNotificationResponse();
     });
   }

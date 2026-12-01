@@ -312,6 +312,7 @@ describe('appPreferencesStore', () => {
         'oralCare',
         'labResults',
         'challenges',
+        'milestones',
       ]);
     });
 
