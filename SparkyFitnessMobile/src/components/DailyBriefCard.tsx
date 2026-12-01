@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+import { hasSupplementNutrition } from '@workspace/shared';
 import { useDailyBrief } from '../hooks/useDailyBrief';
 import { useEnergyUnit } from '../hooks/useEnergyUnit';
 import type { DailySummary } from '../types/dailySummary';
@@ -27,15 +28,20 @@ const DailyBriefCard: React.FC<DailyBriefCardProps> = ({
   const [accentColor] = useCSSVariable(['--color-accent-primary']) as [string];
   const energyUnit = useEnergyUnit();
   // The facts speak in calories; a person who reads kilojoules would see numbers that do not match.
+  // The calorie ring's own numbers (`calorieBalance`), so the brief states the same eaten, goal and
+  // remaining as the card above it. A day with only a supplement counts as logged, as it does there.
+  const { eaten, burned, remaining } = summary.calorieBalance;
   const input =
     isToday && energyUnit === 'kcal'
       ? {
           hourOfDay: new Date().getHours(),
           isToday,
-          foodEntryCount: summary.foodEntries.length,
-          caloriesConsumed: summary.caloriesConsumed,
-          calorieGoal: summary.calorieGoal,
-          caloriesBurned: summary.caloriesBurned,
+          hasLoggedFood:
+            summary.foodEntries.length > 0 ||
+            hasSupplementNutrition(summary.supplementTotals),
+          caloriesConsumed: eaten,
+          calorieGoal: summary.calorieBalance.goal > 0 ? eaten + remaining : 0,
+          caloriesBurned: burned,
           proteinConsumed: summary.protein.consumed,
           proteinGoal: summary.protein.goal,
           exerciseMinutes: summary.exerciseMinutes,

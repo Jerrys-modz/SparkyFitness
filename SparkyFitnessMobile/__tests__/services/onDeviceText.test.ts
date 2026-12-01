@@ -10,6 +10,7 @@ jest.mock('../../modules/on-device-nutrition', () => ({
 jest.mock('../../src/services/LogService', () => ({ addLog: jest.fn() }));
 
 import { createSummaryFacts } from '@workspace/shared';
+import i18n from '../../src/localization/i18n';
 import mockModuleImport from '../../modules/on-device-nutrition';
 import {
   isOnDeviceTextAvailable,
@@ -63,6 +64,20 @@ describe('writeVettedText', () => {
       writeVettedText(facts, 'be brief', options)
     ).resolves.toBeNull();
     expect(mockModule.writeText).not.toHaveBeenCalled();
+  });
+});
+
+describe('writeVettedText language', () => {
+  it('writes nothing in a language the vet cannot check', async () => {
+    const restore = jest.replaceProperty(i18n, 'resolvedLanguage', 'fr');
+    try {
+      await expect(
+        writeVettedText(facts, 'be brief', options)
+      ).resolves.toBeNull();
+      expect(mockModule.writeText).not.toHaveBeenCalled();
+    } finally {
+      restore.restore();
+    }
   });
 });
 

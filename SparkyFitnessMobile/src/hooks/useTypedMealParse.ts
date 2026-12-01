@@ -51,7 +51,7 @@ export function useTypedMealParse(text: string): ParsedFoodTextItem[] | null {
   // Stale as soon as the text moves on from what was parsed. Picking a chip puts that food's name in
   // the box; the other foods stay available until the text becomes something else.
   const current = text.trim();
-  if (!result) return null;
+  if (!enabled || !result) return null;
   const stillRelevant =
     result.text === current ||
     result.items.some((item) => item.name === current);

@@ -107,11 +107,14 @@ const NUMBER_WORDS: Readonly<Record<string, number>> = {
   hundred: 100,
 };
 
-/** Every run of ASCII digits in `text`, as integers. "1,850" gives 1 and 850; "7.9" gives 7 and 9. */
+/**
+ * Every run of ASCII digits in `text`, as integers. A thousands group counts as one number ("1,850"
+ * gives 1850, so a reply may format what the facts wrote as 1850); "7.9" gives 7 and 9.
+ */
 export function integerTokens(text: string): number[] {
   const out: number[] = [];
-  for (const match of text.matchAll(/[0-9]+/g)) {
-    const n = Number.parseInt(match[0], 10);
+  for (const match of text.matchAll(/[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+/g)) {
+    const n = Number.parseInt(match[0].replace(/,/g, ''), 10);
     if (Number.isFinite(n)) out.push(n);
   }
   return out;
@@ -217,9 +220,11 @@ export interface DailyBriefInput {
   hourOfDay: number;
   /** True when the brief is for today; false for a past or future day. */
   isToday: boolean;
-  foodEntryCount: number;
+  /** True when anything counted as eaten is logged, supplements included. */
+  hasLoggedFood: boolean;
+  /** The number the Dashboard calorie ring shows as eaten, so the brief never disagrees with it. */
   caloriesConsumed: number;
-  /** 0 when no calorie goal is set. */
+  /** The ring's goal (eaten plus remaining); 0 when no calorie goal is set. */
   calorieGoal: number;
   caloriesBurned: number;
   proteinConsumed: number;
@@ -253,18 +258,18 @@ function partOfDay(hour: number): 'morning' | 'afternoon' | 'evening' {
 export function dailyBriefFacts(input: DailyBriefInput): SummaryFacts | null {
   if (!input.isToday) return null;
   const hasGoal = input.calorieGoal > 0;
-  if (!hasGoal && input.foodEntryCount === 0) return null;
+  if (!hasGoal && !input.hasLoggedFood) return null;
 
   const lines: string[] = [];
   lines.push(`Time of day: ${partOfDay(input.hourOfDay)}.`);
-  if (input.foodEntryCount === 0) {
+  if (!input.hasLoggedFood) {
     lines.push('Nothing has been logged to eat yet today.');
   } else {
     lines.push(`Calories eaten so far: ${whole(input.caloriesConsumed)}.`);
   }
   if (hasGoal) {
     lines.push(`Calorie goal: ${whole(input.calorieGoal)}.`);
-    if (input.foodEntryCount > 0) {
+    if (input.hasLoggedFood) {
       const diff = input.calorieGoal - input.caloriesConsumed;
       if (Math.abs(diff) <= input.calorieGoal * BRIEF_ON_TRACK_BAND) {
         lines.push('Calories eaten are close to the goal.');
@@ -281,7 +286,7 @@ export function dailyBriefFacts(input: DailyBriefInput): SummaryFacts | null {
       `Calories burned by exercise: ${whole(input.caloriesBurned)}.`
     );
   }
-  if (input.proteinGoal > 0 && input.foodEntryCount > 0) {
+  if (input.proteinGoal > 0 && input.hasLoggedFood) {
     const left = input.proteinGoal - input.proteinConsumed;
     optional.push(
       left > 0
@@ -467,6 +472,14 @@ export function vetParsedFoodText(
     const unit = item.unit?.trim() || null;
     if (unit !== null && !sentenceStems.has(stem(unit.toLowerCase())))
       return null;
+    // The same food with the same amount twice is one item.
+    const duplicate = out.some(
+      (o) =>
+        o.name.toLowerCase() === name.toLowerCase() &&
+        o.quantity === quantity &&
+        o.unit === unit
+    );
+    if (duplicate) continue;
     out.push({ name, quantity, unit });
   }
   return out;

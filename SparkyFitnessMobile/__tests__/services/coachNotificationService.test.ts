@@ -164,6 +164,26 @@ describe('notifyNewCoachMessages', () => {
     expect(mockSchedule.mock.calls[0][0].content.body).toBe('Message 2');
   });
 
+  it('stops waiting for the model after the shared deadline and notifies with the fixed text', async () => {
+    jest.useFakeTimers();
+    try {
+      mockWriteText.mockReturnValue(new Promise(() => {}));
+      mockFetchUnread.mockResolvedValue([
+        message(1, { template_key: 'coaches.missing.key', text: 'Fixed one' }),
+        message(2, { template_key: 'coaches.missing.key', text: 'Fixed two' }),
+      ]);
+      const run = notifyNewCoachMessages();
+      await jest.advanceTimersByTimeAsync(8100);
+      expect(await run).toBe(2);
+      expect(mockSchedule.mock.calls.map((c) => c[0].content.body)).toEqual([
+        'Fixed one',
+        'Fixed two',
+      ]);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('does not reword when the on-device summaries setting is off', async () => {
     useAppPreferencesStore.setState({ onDeviceSummariesEnabled: false });
     mockFetchUnread.mockResolvedValue([

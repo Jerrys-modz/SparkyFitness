@@ -61,7 +61,7 @@ describe('vetSummary', () => {
 const input = (over: Partial<DailyBriefInput> = {}): DailyBriefInput => ({
   hourOfDay: 14,
   isToday: true,
-  foodEntryCount: 3,
+  hasLoggedFood: true,
   caloriesConsumed: 1200,
   calorieGoal: 2000,
   caloriesBurned: 300,
@@ -87,6 +87,16 @@ describe('dailyBriefFacts', () => {
     expect(f!.allowedNumbers.has(801)).toBe(false);
   });
 
+  it('reads a comma-grouped number the same as the plain one in the facts', () => {
+    const f = dailyBriefFacts(input({ caloriesConsumed: 1450 }));
+    expect(vetSummary('You have eaten 1,450 calories so far.', f!).ok).toBe(
+      true
+    );
+    expect(vetSummary('You have eaten 1,451 calories so far.', f!).ok).toBe(
+      false
+    );
+  });
+
   it('reports going over the goal', () => {
     const f = dailyBriefFacts(input({ caloriesConsumed: 2400 }));
     expect(f!.lines).toContain('Calories over the goal: 400.');
@@ -95,13 +105,13 @@ describe('dailyBriefFacts', () => {
   it('says nothing for a past day or an empty day without a goal', () => {
     expect(dailyBriefFacts(input({ isToday: false }))).toBeNull();
     expect(
-      dailyBriefFacts(input({ foodEntryCount: 0, calorieGoal: 0 }))
+      dailyBriefFacts(input({ hasLoggedFood: false, calorieGoal: 0 }))
     ).toBeNull();
   });
 
   it('notes that nothing is logged yet when a goal exists', () => {
     const f = dailyBriefFacts(
-      input({ foodEntryCount: 0, caloriesConsumed: 0, hourOfDay: 8 })
+      input({ hasLoggedFood: false, caloriesConsumed: 0, hourOfDay: 8 })
     );
     expect(f!.lines).toContain('Nothing has been logged to eat yet today.');
     expect(f!.lines).toContain('Time of day: morning.');
@@ -158,6 +168,15 @@ describe('vetParsedFoodText', () => {
     const items = vetParsedFoodText('1/2 cup oats and 200 g yoghurt', [
       { name: 'oats', quantity: 0.5, unit: 'cup' },
       { name: 'yoghurt', quantity: 200, unit: 'g' },
+    ]);
+    expect(items).toHaveLength(2);
+  });
+
+  it('keeps one item when the model repeats the same food and amount', () => {
+    const items = vetParsedFoodText('2 eggs, 2 eggs and toast', [
+      { name: 'eggs', quantity: 2, unit: null },
+      { name: 'eggs', quantity: 2, unit: null },
+      { name: 'toast', quantity: null, unit: null },
     ]);
     expect(items).toHaveLength(2);
   });

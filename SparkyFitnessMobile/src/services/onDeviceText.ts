@@ -5,6 +5,7 @@ import {
   type SummaryFacts,
 } from '@workspace/shared';
 import OnDeviceNutritionModule from '../../modules/on-device-nutrition';
+import i18n from '../localization/i18n';
 import { addLog } from './LogService';
 
 /** One retry, in a fresh session: a stray number is usually gone the second time. */
@@ -22,6 +23,15 @@ export function isOnDeviceTextAvailable(): boolean {
 }
 
 /**
+ * The vet's banned stems, greetings and spelled-out numbers are English, so prose is only written
+ * while the app is in English; in another language a reply could pass with an invented number word.
+ */
+function isEnglishApp(): boolean {
+  const language = i18n.resolvedLanguage ?? i18n.language ?? 'en';
+  return language.toLowerCase().startsWith('en');
+}
+
+/**
  * Has the on-device model word `facts`, and returns the reply only if it passes the shared vet
  * (no number the facts lack, no medical wording, no greeting, not a list, not too long). Returns null
  * when the model is unavailable or no attempt passes, and the caller keeps its own fixed text.
@@ -31,11 +41,15 @@ export function isOnDeviceTextAvailable(): boolean {
 export async function writeVettedText(
   facts: SummaryFacts,
   instructions: string,
-  options: { maxTokens: number; maxLength: number }
+  options: { maxTokens: number; maxLength: number; signal?: AbortSignal }
 ): Promise<string | null> {
   const module = OnDeviceNutritionModule;
-  if (!module?.writeText || !isOnDeviceTextAvailable()) return null;
+  if (!module?.writeText || !isOnDeviceTextAvailable() || !isEnglishApp()) {
+    return null;
+  }
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
+    // A caller with a deadline stops further attempts once it has passed.
+    if (options.signal?.aborted) return null;
     try {
       const reply = await module.writeText(
         facts.prompt,

@@ -267,7 +267,7 @@ const AiSettingsScreen: React.FC<AiSettingsScreenProps> = () => {
           </>
         ) : onDeviceTextAvailable ? null : (
           <Text className="text-text-secondary text-sm">
-            {t('aiSettings.onDevice.unavailable', {
+            {t('aiSettings.onDevice.unavailableNeedsIos26', {
               defaultValue:
                 'Not available on this device. It needs iOS 26 or later with Apple Intelligence turned on and ready (label scanning needs iOS 27).',
             })}
