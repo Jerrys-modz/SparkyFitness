@@ -13,6 +13,10 @@ const mockFetchUnread = jest.fn();
 const mockFetchChoices = jest.fn();
 const mockHasPermission = jest.fn();
 const mockServerId = jest.fn();
+const mockWriteText = jest.fn();
+jest.mock('../../src/services/onDeviceText', () => ({
+  writeVettedText: (...args: unknown[]) => mockWriteText(...args),
+}));
 jest.mock('../../src/services/api/coachesApi', () => ({
   fetchUnreadCoachMessages: (...args: unknown[]) => mockFetchUnread(...args),
 }));
@@ -56,6 +60,7 @@ beforeEach(async () => {
     feature_choices: { mobile: { aiCoaches: true } },
   });
   mockFetchUnread.mockResolvedValue([]);
+  mockWriteText.mockResolvedValue(null);
   // The store restores itself from storage; wait so it cannot overwrite these.
   await useAppPreferencesStore.persist.rehydrate();
   useAppPreferencesStore.setState({
@@ -132,6 +137,40 @@ describe('notifyNewCoachMessages', () => {
     mockServerId.mockResolvedValue('server-2');
     mockSchedule.mockClear();
     expect(await notifyNewCoachMessages()).toBe(1);
+  });
+
+  it('rewords a message that came from a fixed template, when the model answers', async () => {
+    mockWriteText.mockResolvedValue('A reworded line.');
+    mockFetchUnread.mockResolvedValue([
+      message(1, { template_key: 'coaches.missing.key', text: 'Fixed text 5' }),
+    ]);
+    await notifyNewCoachMessages();
+    expect(mockSchedule.mock.calls[0][0].content.body).toBe('A reworded line.');
+    const facts = mockWriteText.mock.calls[0][0];
+    expect(facts.lines).toEqual(['Fixed text 5']);
+  });
+
+  it('keeps the fixed text when the model has nothing, and never rewords AI-written text', async () => {
+    mockFetchUnread.mockResolvedValue([
+      message(1, { template_key: 'coaches.missing.key', text: 'Fixed text' }),
+    ]);
+    await notifyNewCoachMessages();
+    expect(mockSchedule.mock.calls[0][0].content.body).toBe('Fixed text');
+    mockSchedule.mockClear();
+    mockWriteText.mockClear();
+    mockFetchUnread.mockResolvedValue([message(2)]);
+    await notifyNewCoachMessages();
+    expect(mockWriteText).not.toHaveBeenCalled();
+    expect(mockSchedule.mock.calls[0][0].content.body).toBe('Message 2');
+  });
+
+  it('does not reword when the on-device summaries setting is off', async () => {
+    useAppPreferencesStore.setState({ onDeviceSummariesEnabled: false });
+    mockFetchUnread.mockResolvedValue([
+      message(1, { template_key: 'coaches.missing.key', text: 'Fixed text' }),
+    ]);
+    await notifyNewCoachMessages();
+    expect(mockWriteText).not.toHaveBeenCalled();
   });
 
   it('never throws: a failed fetch is tried again next time', async () => {

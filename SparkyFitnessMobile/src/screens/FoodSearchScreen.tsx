@@ -1,3 +1,5 @@
+import TypedMealChips from '../components/TypedMealChips';
+import { useTypedMealParse } from '../hooks/useTypedMealParse';
 import React, {
   useCallback,
   useEffect,
@@ -211,6 +213,7 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
   }, [refetch, refetchRecentMeals, refetchTopMeals, landingMealsEnabled]);
 
   const [searchText, setSearchText] = useState('');
+  const typedMealItems = useTypedMealParse(searchText);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [loadingFood, setLoadingFood] = useState<{
     id: string;
@@ -1569,6 +1572,9 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
     >
       {renderHeaderBar()}
       {connectionStatus === 'unreachable' ? <OfflineBanner /> : null}
+      {typedMealItems ? (
+        <TypedMealChips items={typedMealItems} onPick={setSearchText} />
+      ) : null}
       {renderBody()}
       {/* Basket bar: visible whenever anything is selected in a
           diary-logging context, in or out of select mode, so a basket built

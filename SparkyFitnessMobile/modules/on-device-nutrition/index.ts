@@ -40,9 +40,31 @@ export interface OnDeviceSupplementExtraction {
   ocr_text?: string;
 }
 
+/** One food the model pulled out of a typed sentence; checked before use. */
+export interface OnDeviceParsedFoodItem {
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+}
+
 declare class OnDeviceNutritionModuleType extends NativeModule {
   /** True on iOS 27+ with Apple Intelligence enabled and the model ready. */
   isAvailable(): boolean;
+  /**
+   * True on iOS 26+ with Apple Intelligence enabled and the model ready: the
+   * text-only features (summaries, rewording, sentence parsing). Absent from
+   * builds made before these existed.
+   */
+  isTextAvailable?(): boolean;
+  /** Writes one short text; rejects when the model is unavailable or refuses. */
+  writeText?(
+    prompt: string,
+    instructions: string,
+    maxTokens: number,
+    temperature: number
+  ): Promise<string>;
+  /** Splits a typed sentence into foods; rejects when unavailable. */
+  parseFoodText?(text: string): Promise<OnDeviceParsedFoodItem[]>;
   scanLabel(base64Image: string): Promise<OnDeviceLabelExtraction>;
   scanSupplementLabel(
     base64Image: string

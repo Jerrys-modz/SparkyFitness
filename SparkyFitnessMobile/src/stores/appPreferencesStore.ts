@@ -130,6 +130,8 @@ export const PREFERENCE_DEFAULTS = {
   moodCardVisible: true,
   progressPhotosCardVisible: true,
   onDeviceLabelScanEnabled: true,
+  onDeviceSummariesEnabled: true,
+  onDeviceFoodTextEnabled: true,
   healthTrendsCardVisible: true,
   mindfulnessCardVisible: true,
   oralCareCardVisible: false,
@@ -242,6 +244,10 @@ export type AppPreferencesData = {
   moodCardVisible: boolean;
   progressPhotosCardVisible: boolean;
   onDeviceLabelScanEnabled: boolean;
+  /** Dashboard brief and coach reminders worded by Apple's on-device model (iOS 26+). */
+  onDeviceSummariesEnabled: boolean;
+  /** Typed meals ("two eggs and toast") split into foods by the on-device model (iOS 26+). */
+  onDeviceFoodTextEnabled: boolean;
   healthTrendsCardVisible: boolean;
   mindfulnessCardVisible: boolean;
   oralCareCardVisible: boolean;
@@ -434,6 +440,8 @@ export interface AppPreferencesState extends AppPreferencesData {
   setMoodCardVisible: (value: boolean) => void;
   setProgressPhotosCardVisible: (value: boolean) => void;
   setOnDeviceLabelScanEnabled: (value: boolean) => void;
+  setOnDeviceSummariesEnabled: (value: boolean) => void;
+  setOnDeviceFoodTextEnabled: (value: boolean) => void;
   setHealthTrendsCardVisible: (value: boolean) => void;
   setMindfulnessCardVisible: (value: boolean) => void;
   setOralCareCardVisible: (value: boolean) => void;
@@ -623,6 +631,10 @@ export const useAppPreferencesStore = create<AppPreferencesState>()(
         set({ progressPhotosCardVisible: value }),
       setOnDeviceLabelScanEnabled: (value) =>
         set({ onDeviceLabelScanEnabled: value }),
+      setOnDeviceSummariesEnabled: (value) =>
+        set({ onDeviceSummariesEnabled: value }),
+      setOnDeviceFoodTextEnabled: (value) =>
+        set({ onDeviceFoodTextEnabled: value }),
       setHealthTrendsCardVisible: (value) =>
         set({ healthTrendsCardVisible: value }),
       setMindfulnessCardVisible: (value) =>
@@ -888,6 +900,8 @@ export const useAppPreferencesStore = create<AppPreferencesState>()(
         moodCardVisible: state.moodCardVisible,
         progressPhotosCardVisible: state.progressPhotosCardVisible,
         onDeviceLabelScanEnabled: state.onDeviceLabelScanEnabled,
+        onDeviceSummariesEnabled: state.onDeviceSummariesEnabled,
+        onDeviceFoodTextEnabled: state.onDeviceFoodTextEnabled,
         healthTrendsCardVisible: state.healthTrendsCardVisible,
         mindfulnessCardVisible: state.mindfulnessCardVisible,
         oralCareCardVisible: state.oralCareCardVisible,

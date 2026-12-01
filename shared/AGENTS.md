@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-01_
 
 `@workspace/shared` is a source-first TypeScript workspace library package for schemas, constants, and timezone/day helpers consumed by SparkyFitnessServer, SparkyFitnessFrontend, and SparkyFitnessMobile.
 
@@ -13,6 +13,10 @@ _Last updated: 2026-11-29_
 ## AI Coaches
 
 `src/coaches/` holds what the server job and the web Preview both read: `signals.ts` (the fixed list of numbers a rule may use, ids and kinds only), `rules.ts` (rule and override schemas, at most 8 rules of 4 conditions), `catalog.ts` (`BUILTIN_COACHES`: key, tool categories, default rules) and `evaluate.ts` (pure `evaluateCoachRules`, `mergeBuiltinRules`, `slotPartOf`). No user-facing text lives here; each app words coaches, signals and rules in its own locale files. API contract: `schemas/api/Coaches.api.zod.ts` (also `readChatCoachMessage` for a chat row's coach details); tables: `CoachProfile`, `UserCoaches`, `CoachNudges` in `schemas/database/`. `dailyOutlook.ts` works out the morning verdict in code, `suggestions.ts` is what a message proposes. `utils/loggingStreak.ts` is the logging streak used by the coaches and the assistant's streak tool.
+
+## On-Device Summaries
+
+`src/ai/onDeviceSummary.ts` is the one place facts for a model-written line are built and checked, for any app: `createSummaryFacts`, `vetSummary` (rejects invented numbers including spelled-out ones, medical wording, greetings, lists, overlong text), `dailyBriefFacts` (the Dashboard brief; numbers worked out in code, null for a past day), `coachRephraseFacts` and `vetParsedFoodText` (a typed meal's items must be written in the sentence, each amount next to its food). The model only words; never let it calculate a number. Tested from `SparkyFitnessMobile/__tests__/shared/onDeviceSummary.test.ts`.
 
 ## Food Assistant State
 

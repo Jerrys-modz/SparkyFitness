@@ -1,12 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { isFeatureEnabled, type CoachUnreadMessages } from '@workspace/shared';
+import {
+  COACH_REPHRASE_INSTRUCTIONS,
+  COACH_REPHRASE_MAX_LENGTH,
+  coachRephraseFacts,
+  isFeatureEnabled,
+  type CoachUnreadMessages,
+} from '@workspace/shared';
 import i18n from '../localization/i18n';
 import { fetchUnreadCoachMessages } from './api/coachesApi';
 import { fetchFeatureChoices } from './api/featureChoicesApi';
 import { addLog } from './LogService';
 import { currentServerId } from './notificationServerScope';
+import { writeVettedText } from './onDeviceText';
 import {
   COACHES_CHANNEL_ID,
   COACH_MESSAGE_KIND,
@@ -79,6 +86,38 @@ export function coachNotificationText(message: CoachUnreadMessages[number]): {
   return { title, body: typeof body === 'string' ? body : message.text };
 }
 
+/** The background task has little time; a reword that is not ready by then is left as the fixed text. */
+const REPHRASE_TIMEOUT_MS = 8000;
+
+/**
+ * A coach's fixed (translated) text reworded by Apple's on-device model, or null to keep it. The
+ * model only rewords: the fixed text is its only fact and a reply with any other number is dropped.
+ * Messages an AI already wrote are left alone, so only template text is reworded.
+ */
+export async function rephraseCoachBody(
+  message: CoachUnreadMessages[number],
+  body: string
+): Promise<string | null> {
+  if (!message.template_key) return null;
+  if (!useAppPreferencesStore.getState().onDeviceSummariesEnabled) return null;
+  const facts = coachRephraseFacts(body);
+  if (!facts) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      writeVettedText(facts, COACH_REPHRASE_INSTRUCTIONS, {
+        maxTokens: 80,
+        maxLength: COACH_REPHRASE_MAX_LENGTH,
+      }),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), REPHRASE_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 /**
  * Shows a local notification for each new unread coach message (at most three
  * a run), once each. Runs from the background sync and when the app opens.
@@ -125,7 +164,8 @@ export async function notifyNewCoachMessages(): Promise<number> {
     await ensureCoachesChannel();
     const shown = [...state.shown];
     for (const message of fresh) {
-      const { title, body } = coachNotificationText(message);
+      const { title, body: fixedBody } = coachNotificationText(message);
+      const body = (await rephraseCoachBody(message, fixedBody)) ?? fixedBody;
       await Notifications.scheduleNotificationAsync({
         identifier: `coach_${message.nudge_id}`,
         content: {
