@@ -4,6 +4,7 @@ import {
   fetchWaterIntakeRange,
   fetchLatestCheckInMeasurementsOnOrBefore,
   fetchLatestManualCustomEntriesOnOrBefore,
+  fetchCustomMeasurementsRange,
   serverSupportsPerRecordWater,
 } from '../../../src/services/api/measurementsApi';
 import { apiFetch } from '../../../src/services/api/apiClient';
@@ -771,5 +772,57 @@ describe('fetchLatestManualCustomEntriesOnOrBefore — page provenance', () => {
     await expect(
       fetchLatestManualCustomEntriesOnOrBefore('2024-06-15')
     ).resolves.toEqual([]);
+  });
+});
+
+describe('fetchCustomMeasurementsRange', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test("gives the route's date, hour and timestamp the entry_ names readers use", async () => {
+    mockApiFetch.mockResolvedValue([
+      {
+        category_id: 'cat-1',
+        date: '2026-11-29',
+        hour: null,
+        value: '38.49',
+        timestamp: '2026-11-29T12:00:00.000Z',
+      },
+    ]);
+
+    const rows = await fetchCustomMeasurementsRange(
+      'cat-1',
+      '2026-11-25',
+      '2026-12-01'
+    );
+
+    expect(rows).toEqual([
+      expect.objectContaining({
+        entry_date: '2026-11-29',
+        entry_hour: null,
+        entry_timestamp: '2026-11-29T12:00:00.000Z',
+        value: '38.49',
+      }),
+    ]);
+  });
+
+  test('keeps a row that already has entry_date, trimming a timestamp to the day', async () => {
+    mockApiFetch.mockResolvedValue([
+      {
+        category_id: 'cat-1',
+        entry_date: '2026-11-29T00:00:00.000Z',
+        value: '1',
+      },
+    ]);
+    const rows = await fetchCustomMeasurementsRange('cat-1', 'a', 'b');
+    expect(rows[0].entry_date).toBe('2026-11-29');
+  });
+
+  test('drops a row with no day at all and tolerates an empty answer', async () => {
+    mockApiFetch.mockResolvedValue([{ category_id: 'cat-1', value: '1' }]);
+    expect(await fetchCustomMeasurementsRange('cat-1', 'a', 'b')).toEqual([]);
+    mockApiFetch.mockResolvedValue(undefined);
+    expect(await fetchCustomMeasurementsRange('cat-1', 'a', 'b')).toEqual([]);
   });
 });

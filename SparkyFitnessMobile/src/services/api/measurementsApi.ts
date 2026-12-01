@@ -440,15 +440,40 @@ export const deleteCustomCategory = async (id: string): Promise<void> => {
  * One category's entries between two days, oldest first. Health-synced values
  * such as VO2 max are custom measurements, so a trend reads them here.
  */
+/**
+ * One row as the range route sends it: the column aliases `date`, `hour` and
+ * `timestamp`, not the `entry_*` names the other custom measurement routes use.
+ */
+type CustomMeasurementRangeRow = Omit<CustomMeasurementEntry, 'entry_date'> & {
+  entry_date?: string;
+  date?: string;
+  hour?: number | null;
+  timestamp?: string;
+};
+
 export const fetchCustomMeasurementsRange = async (
   categoryId: string,
   startDate: string,
   endDate: string
 ): Promise<CustomMeasurementEntry[]> => {
-  return apiFetch<CustomMeasurementEntry[]>({
+  const rows = await apiFetch<CustomMeasurementRangeRow[]>({
     endpoint: `/api/measurements/custom-measurements-range/${encodeURIComponent(categoryId)}/${startDate}/${endDate}`,
     serviceName: 'Measurements API',
     operation: 'fetch custom measurements range',
+  });
+  // Readers key everything by `entry_date`; without it every reading would
+  // land on one "undefined" day and no chart could place it.
+  return (rows ?? []).flatMap((row) => {
+    const day = row.entry_date ?? row.date;
+    if (!day) return [];
+    return [
+      {
+        ...row,
+        entry_date: String(day).slice(0, 10),
+        entry_hour: row.entry_hour ?? row.hour ?? null,
+        entry_timestamp: row.entry_timestamp ?? row.timestamp,
+      },
+    ];
   });
 };
 
