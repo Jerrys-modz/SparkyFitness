@@ -16,7 +16,7 @@ _Last updated: 2026-12-01_
 
 ## Milestones
 
-`src/milestones/` holds `catalog.ts` (`MILESTONE_GROUPS`: id, category, the metric it is measured on and an optional `feature` key from the optional features registry; `MILESTONES`: id, group, threshold; ids only, each app words them) and `evaluate.ts` (pure `evaluateMilestones(stats, earnedIds, isGroupShown?)`: newly earned plus each group's next target and progress, a milestone earned once the metric's best value reaches its threshold; `dayStreaks` and `weekStreaks` give best and current runs). API contract: `schemas/api/Milestones.api.zod.ts` (`MILESTONE_HISTORY_MARKER_ID` is the server's first-run marker row, never a milestone); table: `schemas/database/UserMilestones.zod.ts`. Tested in `SparkyFitnessServer/tests/milestoneEvaluate.test.ts`.
+`src/milestones/` holds `catalog.ts` (`MILESTONE_GROUPS`: id, category, the metric it is measured on and an optional `feature` key from the optional features registry; `MILESTONES`: id, group, threshold; ids only, each app words them) and `evaluate.ts` (pure `evaluateMilestones(stats, earnedIds, isGroupShown?)`: newly earned plus each group's next target and progress, a milestone earned once the metric's best value reaches its threshold; `dayStreaks` and `weekStreaks` give best and current runs; `MILESTONE_COVERED_COACH_WINS` names the built-in coach wins skipped while milestones are on). API contract: `schemas/api/Milestones.api.zod.ts` (`MILESTONE_HISTORY_MARKER_ID` is the server's first-run marker row, never a milestone); table: `schemas/database/UserMilestones.zod.ts`. Tested in `SparkyFitnessServer/tests/milestoneEvaluate.test.ts`.
 
 ## Food Assistant State
 

@@ -10,6 +10,17 @@ import type { FeatureKey } from '../features/optionalFeatures.ts';
  * reaches its threshold, so a streak that ended still counts.
  */
 
+/**
+ * Built-in coach win rules that tell the same news as a logging-streak
+ * milestone. While milestones are on they are skipped when a coach checks in
+ * (the person's stored rule changes are never rewritten), so the same news is
+ * not told twice.
+ */
+export const MILESTONE_COVERED_COACH_WINS: readonly string[] = [
+  'streak_7',
+  'streak_30',
+];
+
 /** The numbers milestones are measured on. */
 export const MILESTONE_METRICS = [
   'logging_streak_days',
