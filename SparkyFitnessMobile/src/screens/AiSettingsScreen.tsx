@@ -11,6 +11,7 @@ import Switch from '../components/ui/Switch';
 import { useActiveAiServiceSetting } from '../hooks/useActiveAiServiceSetting';
 import { useAppPreferencesStore } from '../stores/appPreferencesStore';
 import { isOnDeviceLabelScanAvailable } from '../services/onDeviceLabelScan';
+import { isOnDeviceTextAvailable } from '../services/onDeviceText';
 import { useNativeIOSHeadersActive } from '../services/nativeTabBarPreference';
 import { useScreenHeader } from '../hooks/useScreenHeader';
 import type { RootStackScreenProps } from '../types/navigation';
@@ -75,7 +76,20 @@ const AiSettingsScreen: React.FC<AiSettingsScreenProps> = ({ navigation }) => {
   const setOnDeviceLabelScanEnabled = useAppPreferencesStore(
     (s) => s.setOnDeviceLabelScanEnabled
   );
+  const onDeviceSummariesEnabled = useAppPreferencesStore(
+    (s) => s.onDeviceSummariesEnabled
+  );
+  const setOnDeviceSummariesEnabled = useAppPreferencesStore(
+    (s) => s.setOnDeviceSummariesEnabled
+  );
+  const onDeviceFoodTextEnabled = useAppPreferencesStore(
+    (s) => s.onDeviceFoodTextEnabled
+  );
+  const setOnDeviceFoodTextEnabled = useAppPreferencesStore(
+    (s) => s.setOnDeviceFoodTextEnabled
+  );
   const onDeviceAvailable = useMemo(() => isOnDeviceLabelScanAvailable(), []);
+  const onDeviceTextAvailable = useMemo(() => isOnDeviceTextAvailable(), []);
   const header = useScreenHeader({
     title: t('screens.aiSettings', { defaultValue: 'AI' }),
     left: { kind: 'back' },
@@ -210,6 +224,34 @@ const AiSettingsScreen: React.FC<AiSettingsScreenProps> = ({ navigation }) => {
             defaultValue: 'On-device (Apple Intelligence)',
           })}
         </Text>
+        {onDeviceTextAvailable ? (
+          <>
+            <ToggleCard
+              testID="ai-summaries-switch"
+              title={t('aiSettings.onDevice.summaries.title', {
+                defaultValue: 'Daily Brief On Device',
+              })}
+              description={t('aiSettings.onDevice.summaries.description', {
+                defaultValue:
+                  'Word the Dashboard brief and coach reminders with Apple Intelligence on this device. The numbers are worked out by the app, and a sentence that does not match them is never shown.',
+              })}
+              value={onDeviceSummariesEnabled}
+              onValueChange={setOnDeviceSummariesEnabled}
+            />
+            <ToggleCard
+              testID="ai-food-text-switch"
+              title={t('aiSettings.onDevice.foodText.title', {
+                defaultValue: 'Split Typed Meals On Device',
+              })}
+              description={t('aiSettings.onDevice.foodText.description', {
+                defaultValue:
+                  'When you type several foods at once, such as "two eggs and toast", find each food with Apple Intelligence on this device so you can search them one by one.',
+              })}
+              value={onDeviceFoodTextEnabled}
+              onValueChange={setOnDeviceFoodTextEnabled}
+            />
+          </>
+        ) : null}
         {onDeviceAvailable ? (
           <>
             <Text className="text-text-secondary text-sm mb-3">
@@ -231,11 +273,11 @@ const AiSettingsScreen: React.FC<AiSettingsScreenProps> = ({ navigation }) => {
               onValueChange={setOnDeviceLabelScanEnabled}
             />
           </>
-        ) : (
+        ) : onDeviceTextAvailable ? null : (
           <Text className="text-text-secondary text-sm">
-            {t('aiSettings.onDevice.unavailable', {
+            {t('aiSettings.onDevice.unavailableNeedsIos26', {
               defaultValue:
-                'Not available on this device. It needs iOS 27 or later with Apple Intelligence turned on and ready.',
+                'Not available on this device. It needs iOS 26 or later with Apple Intelligence turned on and ready (label scanning needs iOS 27).',
             })}
           </Text>
         )}

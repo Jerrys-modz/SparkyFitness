@@ -18,6 +18,10 @@ _Last updated: 2026-12-01_
 
 `src/milestones/` holds `catalog.ts` (`MILESTONE_GROUPS`: id, category, the metric it is measured on and an optional `feature` key from the optional features registry; `MILESTONES`: id, group, threshold; ids only, each app words them) and `evaluate.ts` (pure `evaluateMilestones(stats, earnedIds, isGroupShown?)`: newly earned plus each group's next target and progress, a milestone earned once the metric's best value reaches its threshold; `dayStreaks` and `weekStreaks` give best and current runs; `MILESTONE_COVERED_COACH_WINS` names the built-in coach wins skipped while milestones are on). API contract: `schemas/api/Milestones.api.zod.ts` (`MILESTONE_HISTORY_MARKER_ID` is the server's first-run marker row, never a milestone); table: `schemas/database/UserMilestones.zod.ts`. Tested in `SparkyFitnessServer/tests/milestoneEvaluate.test.ts`.
 
+## On-Device Summaries
+
+`src/ai/onDeviceSummary.ts` is the one place facts for a model-written line are built and checked, for any app: `createSummaryFacts`, `vetSummary` (rejects invented numbers including spelled-out ones, medical wording, greetings, lists, overlong text), `dailyBriefFacts` (the Dashboard brief; numbers worked out in code, null for a past day), `coachRephraseFacts` and `vetParsedFoodText` (a typed meal's items must be written in the sentence, each amount next to its food). The model only words; never let it calculate a number. Tested from `SparkyFitnessMobile/__tests__/shared/onDeviceSummary.test.ts`.
+
 ## Food Assistant State
 
 `schemas/api/FoodAssistant.api.zod.ts` and `schemas/database/FoodAssistant.zod.ts` define lasting preferences, versioned tasks, unresolved ingredients and idempotent operation records. All state is owner-only; these additive contracts do not change existing chat clients.

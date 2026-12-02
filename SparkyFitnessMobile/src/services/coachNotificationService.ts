@@ -1,12 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { isFeatureEnabled, type CoachUnreadMessages } from '@workspace/shared';
+import {
+  COACH_REPHRASE_INSTRUCTIONS,
+  COACH_REPHRASE_MAX_LENGTH,
+  coachRephraseFacts,
+  isFeatureEnabled,
+  type CoachUnreadMessages,
+} from '@workspace/shared';
 import i18n from '../localization/i18n';
 import { fetchUnreadCoachMessages } from './api/coachesApi';
 import { fetchFeatureChoices } from './api/featureChoicesApi';
 import { addLog } from './LogService';
 import { currentServerId } from './notificationServerScope';
+import { writeVettedText } from './onDeviceText';
 import {
   COACHES_CHANNEL_ID,
   COACH_MESSAGE_KIND,
@@ -80,6 +87,40 @@ export function coachNotificationText(message: CoachUnreadMessages[number]): {
 }
 
 /**
+ * The background task has little time, so all rewording in a run shares one deadline: a reword that
+ * is not ready by then is left as the fixed text and no further attempt starts.
+ */
+const REPHRASE_BUDGET_MS = 8000;
+
+/**
+ * A coach's fixed (translated) text reworded by Apple's on-device model, or null to keep it. The
+ * model only rewords: the fixed text is its only fact and a reply with any other number is dropped.
+ * Messages an AI already wrote are left alone, so only template text is reworded.
+ */
+export async function rephraseCoachBody(
+  message: CoachUnreadMessages[number],
+  body: string,
+  signal?: AbortSignal
+): Promise<string | null> {
+  if (!message.template_key) return null;
+  if (!useAppPreferencesStore.getState().onDeviceSummariesEnabled) return null;
+  const facts = coachRephraseFacts(body);
+  if (!facts) return null;
+  if (signal?.aborted) return null;
+  const deadline = new Promise<null>((resolve) => {
+    signal?.addEventListener('abort', () => resolve(null), { once: true });
+  });
+  return Promise.race([
+    writeVettedText(facts, COACH_REPHRASE_INSTRUCTIONS, {
+      maxTokens: 80,
+      maxLength: COACH_REPHRASE_MAX_LENGTH,
+      signal,
+    }),
+    deadline,
+  ]);
+}
+
+/**
  * Shows a local notification for each new unread coach message (at most three
  * a run), once each. Runs from the background sync and when the app opens.
  * Never prompts for permission and never throws: a failure is logged and the
@@ -123,14 +164,31 @@ export async function notifyNewCoachMessages(): Promise<number> {
       .slice(0, MAX_NOTIFICATIONS_PER_RUN);
 
     await ensureCoachesChannel();
+    // Reword every template message at once under one shared deadline, then notify.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REPHRASE_BUDGET_MS);
+    let bodies: string[];
+    try {
+      bodies = await Promise.all(
+        fresh.map(async (message) => {
+          const { body: fixedBody } = coachNotificationText(message);
+          return (
+            (await rephraseCoachBody(message, fixedBody, controller.signal)) ??
+            fixedBody
+          );
+        })
+      );
+    } finally {
+      clearTimeout(timer);
+    }
     const shown = [...state.shown];
-    for (const message of fresh) {
-      const { title, body } = coachNotificationText(message);
+    for (const [index, message] of fresh.entries()) {
+      const { title } = coachNotificationText(message);
       await Notifications.scheduleNotificationAsync({
         identifier: `coach_${message.nudge_id}`,
         content: {
           title,
-          body,
+          body: bodies[index] ?? message.text,
           sound: true,
           data: {
             kind: COACH_MESSAGE_KIND,
@@ -143,6 +201,8 @@ export async function notifyNewCoachMessages(): Promise<number> {
           Platform.OS === 'android' ? { channelId: COACHES_CHANNEL_ID } : null,
       });
       shown.push(message.nudge_id);
+      // Remembered at once, so a background task that is killed mid-run never notifies it again.
+      await writeState(serverId, { since: state.since, shown });
     }
     // Everything seen is not looked at again, notified or muted.
     await writeState(serverId, {

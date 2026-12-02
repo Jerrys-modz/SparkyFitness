@@ -1434,7 +1434,10 @@
       "dosesDue_other": "{{count}} doses still due",
       "dosesDone": "All doses taken"
     },
-    "ofCaloriesWithUnit": "of {{value}} {{unit}}"
+    "ofCaloriesWithUnit": "of {{value}} {{unit}}",
+    "brief": {
+      "byline": "Written on this iPhone by Apple Intelligence"
+    }
   },
   "syncScreen": {
     "healthConnectSettings": "Health Connect settings",
@@ -5167,6 +5170,10 @@
     "foodResultCard": {
       "tapForFullNutrition": "Tap for full nutrition",
       "tapForNutrition": "Tap for nutrition"
+    },
+    "typedMeal": {
+      "hint": "Found in your text on this iPhone. Tap one to search.",
+      "search": "Search for {{food}}"
     }
   },
   "editBarcode": {
@@ -8706,10 +8713,18 @@
     "onDevice": {
       "title": "On-device (Apple Intelligence)",
       "description": "These run on this phone. Anything the on-device model cannot handle falls back to the server provider.",
-      "unavailable": "Not available on this device. It needs iOS 27 or later with Apple Intelligence turned on and ready.",
       "labelScan": {
         "title": "Scan Labels On Device",
         "description": "Read nutrition labels with Apple Intelligence on this device. If it cannot read a label, the server AI provider is used instead."
+      },
+      "unavailableNeedsIos26": "Not available on this device. It needs iOS 26 or later with Apple Intelligence turned on and ready (label scanning needs iOS 27).",
+      "summaries": {
+        "title": "Daily Brief On Device",
+        "description": "Word the Dashboard brief and coach reminders with Apple Intelligence on this device. The numbers are worked out by the app, and a sentence that does not match them is never shown."
+      },
+      "foodText": {
+        "title": "Split Typed Meals On Device",
+        "description": "When you type several foods at once, such as \"two eggs and toast\", find each food with Apple Intelligence on this device so you can search them one by one."
       }
     },
     "chatMcp": {

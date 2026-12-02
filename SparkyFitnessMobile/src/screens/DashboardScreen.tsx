@@ -38,6 +38,7 @@ import ActionSheet, {
 } from '../components/ActionSheet';
 import CalorieRingCard from '../components/CalorieRingCard';
 import WeeklyCalorieBudgetCard from '../components/WeeklyCalorieBudgetCard';
+import DailyBriefCard from '../components/DailyBriefCard';
 import CycleCard from '../components/CycleCard';
 import DateNavigator from '../components/DateNavigator';
 import FamilyDashboardView from '../components/FamilyDashboardView';
@@ -887,6 +888,10 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
             to `selectedDate`. Visibility is a local app setting toggled from
             Dashboard Settings. */}
         <FastingGoalReconciler />
+        <DailyBriefCard
+          summary={summary}
+          isToday={getDateRelationToToday(selectedDate) === 'today'}
+        />
         {renderDashboardCardColumns(
           orderedDashboardCards.map((cardKey) => {
             switch (cardKey) {

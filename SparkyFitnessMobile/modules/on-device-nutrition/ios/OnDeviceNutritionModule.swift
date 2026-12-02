@@ -118,6 +118,37 @@ private func recognizeLabelText(in image: CGImage) -> String {
 }
 #endif
 
+
+// Text-only features need no image attachment, so they run on iOS 26 with the
+// iOS 26 SDK (Xcode 26) and do not depend on the compiler check above.
+#if canImport(FoundationModels)
+@available(iOS 26, *)
+@Generable
+private struct ParsedFoodItem {
+    @Guide(description: "The food exactly as written in the sentence, without the amount or unit, such as eggs or toast")
+    let name: String
+    @Guide(description: "The number written before the food, as a number. Empty when no amount was written. Never guess an amount")
+    let quantity: Double?
+    @Guide(description: "The unit written beside the amount, such as g, cup, slice or tbsp. Empty when none was written")
+    let unit: String?
+}
+
+@available(iOS 26, *)
+@Generable
+private struct ParsedFoodList {
+    @Guide(description: "Every distinct food in the sentence, in the order written")
+    let items: [ParsedFoodItem]
+}
+
+private let foodParseInstructions = """
+You split a sentence about what someone ate into separate foods. Use only \
+words that are in the sentence. Copy each food name as written. Only report an \
+amount or unit when the sentence writes one; otherwise leave it empty. Never \
+estimate, add or invent a food, an amount or a unit. Do not give nutrition \
+numbers.
+"""
+#endif
+
 public class OnDeviceNutritionModule: Module {
     public func definition() -> ModuleDefinition {
         Name("OnDeviceNutrition")
@@ -131,6 +162,65 @@ public class OnDeviceNutritionModule: Module {
             }
             #endif
             return false
+        }
+
+        // True on iOS 26+ with Apple Intelligence enabled and the model ready.
+        // Text-only features (summaries, rewording, sentence parsing) use this;
+        // `isAvailable` above is the stricter iOS 27 image check.
+        Function("isTextAvailable") { () -> Bool in
+            #if canImport(FoundationModels)
+            if #available(iOS 26, *) {
+                if case .available = SystemLanguageModel.default.availability {
+                    return true
+                }
+            }
+            #endif
+            return false
+        }
+
+        // Writes one short text from `prompt`. Throws when the model is not
+        // available or refuses, so the caller keeps its own fixed text. Errors
+        // are never logged here: they can quote the prompt, which is health data.
+        AsyncFunction("writeText") {
+            (prompt: String, instructions: String, maxTokens: Int, temperature: Double) -> String in
+            #if canImport(FoundationModels)
+            if #available(iOS 26, *) {
+                guard case .available = SystemLanguageModel.default.availability else {
+                    throw OnDeviceNutritionError.unavailable
+                }
+                // A new session per call: nothing from an earlier reply carries over.
+                let session = LanguageModelSession(instructions: instructions)
+                let options = GenerationOptions(
+                    temperature: min(max(temperature, 0), 1),
+                    maximumResponseTokens: max(16, min(maxTokens, 400))
+                )
+                let response = try await session.respond(to: prompt, options: options)
+                return response.content
+            }
+            #endif
+            throw OnDeviceNutritionError.unavailable
+        }
+
+        // Splits a typed sentence ("two eggs and toast with butter") into
+        // items. The caller checks every item against the sentence.
+        AsyncFunction("parseFoodText") { (text: String) -> [[String: Any?]] in
+            #if canImport(FoundationModels)
+            if #available(iOS 26, *) {
+                guard case .available = SystemLanguageModel.default.availability else {
+                    throw OnDeviceNutritionError.unavailable
+                }
+                let session = LanguageModelSession(instructions: foodParseInstructions)
+                let response = try await session.respond(
+                    to: "Sentence: \(text)\n\nSplit it into foods.",
+                    generating: ParsedFoodList.self,
+                    options: GenerationOptions(sampling: .greedy)
+                )
+                return response.content.items.map { item -> [String: Any?] in
+                    ["name": item.name, "quantity": item.quantity, "unit": item.unit]
+                }
+            }
+            #endif
+            throw OnDeviceNutritionError.unavailable
         }
 
         // Returns a dictionary shaped like the server's label-scan response, or
