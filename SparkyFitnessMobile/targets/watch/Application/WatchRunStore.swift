@@ -1108,6 +1108,7 @@ final class WatchRunStore: ObservableObject {
             Task { @MainActor in
                 var sent = result
                 sent.appleZones = zones
+                sent.healthDistanceNote = outcome.note.isEmpty ? nil : outcome.note
                 if WatchSessionManager.shared.sendRunFinished(sent) {
                     self.healthKit.messageQueued(clientId: result.clientId)
                 }

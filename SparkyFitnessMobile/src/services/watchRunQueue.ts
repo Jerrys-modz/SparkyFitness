@@ -611,6 +611,12 @@ async function drainOnce(
             item.payload.estimatedDistanceMeters != null,
         });
       }
+      if (item.payload.healthDistanceNote) {
+        addLog(
+          `[WatchRun] ${item.payload.kind} ${item.payload.place} run ${entryId}: sent ${Math.round(item.payload.distanceMeters)}m; Apple Health: ${item.payload.healthDistanceNote}`,
+          'INFO'
+        );
+      }
       await patchEffort(clientId, {
         entryId,
         day: toLocalDateString(new Date(item.payload.startedAt)),

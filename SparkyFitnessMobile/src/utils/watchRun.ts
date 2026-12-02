@@ -47,6 +47,12 @@ export interface WatchRunPayload {
    * when a treadmill correction was taken off it to give `distanceMeters`.
    */
   treadmillDisplayMeters?: number;
+  /**
+   * What Apple Health did with an indoor run's distance (the mode, the figure
+   * written, what Health holds), kept so the log can say why Health and Sparky
+   * differ.
+   */
+  healthDistanceNote?: string;
   /** Apple's time in each heart-rate zone, when the finished workout had one. */
   appleZones?: {
     index?: number;
@@ -131,6 +137,9 @@ export function parseWatchRunPayload(raw: unknown): WatchRunPayload | null {
       : {}),
     ...(appleWorkoutZonesFromWire(p.appleZones)
       ? { appleZones: appleWorkoutZonesFromWire(p.appleZones) ?? undefined }
+      : {}),
+    ...(typeof p.healthDistanceNote === 'string' && p.healthDistanceNote !== ''
+      ? { healthDistanceNote: p.healthDistanceNote.slice(0, 600) }
       : {}),
     ...(finite(p.steps) && p.steps > 0 ? { steps: Math.round(p.steps) } : {}),
     ...(typeof p.ownerId === 'string' ? { ownerId: p.ownerId } : {}),

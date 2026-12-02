@@ -1256,6 +1256,9 @@ public class WatchConnectivityModule: Module {
         if !zones.isEmpty {
             event["appleZones"] = zones
         }
+        if let note = payload["healthDistanceNote"] as? String, !note.isEmpty {
+            event["healthDistanceNote"] = note
+        }
         return event
     }
 
