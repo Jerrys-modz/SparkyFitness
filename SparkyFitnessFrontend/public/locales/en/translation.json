@@ -2937,16 +2937,22 @@
         "importCountButton": "Import {{count}} Records",
         "noVitals": "No vitals found in document",
         "noLabs": "No lab results found in document",
-        "noRowsSelected": "No vitals or labs selected for import",
-        "importSuccess": "Imported {{vitals}} vital(s) and {{labs}} lab result(s)",
-        "importSuccessWithReasons": "Imported {{vitals}} vital(s) and {{labs}} lab result(s) ({{reasons}} skipped)",
+        "noRowsSelected": "Nothing selected for import",
+        "importSuccess": "Imported {{vitals}} vital(s), {{labs}} lab result(s) and {{immunizations}} vaccine(s)",
+        "importSuccessWithReasons": "Imported {{vitals}} vital(s), {{labs}} lab result(s) and {{immunizations}} vaccine(s) ({{reasons}} skipped)",
         "launcherDescriptionVitalsOnly": "Import vitals from MyChart C-CDA XML or Lucy .zip packages.",
         "duplicatesSkipped": "{{count}} duplicate",
         "nonNumericSkipped": "{{count}} non-numeric",
         "rangeInvalidSkipped": "{{count}} invalid range",
         "partialImportWithErrors": "{{success}}. Errors: {{errors}}",
         "importFailed": "Failed to import clinical records",
-        "readFailed": "Failed to read clinical health document"
+        "readFailed": "Failed to read clinical health document",
+        "countsSummaryAll": "{{vitals}} vitals · {{labs}} lab results · {{immunizations}} vaccines",
+        "toggleImmunizations": "Toggle immunizations import",
+        "immunizationsTab": "Immunizations",
+        "noImmunizations": "No immunizations found in document",
+        "vaccine": "Vaccine",
+        "dose": "Dose"
       }
     },
     "developerResources": {
@@ -12775,7 +12781,8 @@
       "saved_one": "Saved {{count}} immunization",
       "saved_other": "Saved {{count}} immunizations",
       "scanFailed": "Could not read that record.",
-      "tooLarge": "That file is too large to read (limit 14 MB)."
+      "tooLarge": "That file is too large to read (limit 14 MB).",
+      "clinicalCta": "From C-CDA (XML / zip)"
     },
     "loadFailed": "Could not load your immunizations.",
     "lot": "Lot number",
