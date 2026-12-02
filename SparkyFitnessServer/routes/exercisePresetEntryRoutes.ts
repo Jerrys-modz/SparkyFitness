@@ -1,4 +1,5 @@
 import express from 'express';
+import { refreshMilestonesInBackground } from '../services/milestoneTrigger.js';
 import { z } from 'zod';
 import {
   createPresetSessionRequestSchema,
@@ -97,6 +98,7 @@ router.post('/', isAuthenticated, async (req, res, next) => {
         parsedBody.data
       );
     const response = presetSessionResponseSchema.parse(session);
+    if (!replayed) refreshMilestonesInBackground(req.userId);
     // 200 tells a client that minted the id that this was a repeat: nothing
     // was created and the stored session may be older than what it sent.
     res.status(replayed ? 200 : 201).json(response);

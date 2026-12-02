@@ -142,6 +142,15 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
       }),
       onPress: () => navigation.navigate('CompareReport'),
     },
+    {
+      key: 'milestones',
+      icon: 'trophy',
+      title: t('reports.milestones', { defaultValue: 'Milestones' }),
+      subtitle: t('reports.milestonesSubtitle', {
+        defaultValue: 'Streaks, totals and firsts, and what comes next',
+      }),
+      onPress: () => navigation.navigate('Milestones'),
+    },
   ];
 
   // A report of a feature turned off in Settings → Features is left out, as

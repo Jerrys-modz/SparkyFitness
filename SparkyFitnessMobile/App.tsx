@@ -191,6 +191,7 @@ import {
   SafeCompareReport,
   SafeHydrationReport,
   SafeOralCareReport,
+  SafeMilestones,
   SafeSubstancesReport,
   SafeMeasurementsReport,
   SafeReportsSettings,
@@ -239,6 +240,7 @@ import { FullWindowOverlay } from 'react-native-screens';
 import type { RootStackParamList } from './src/types/navigation';
 import type { WorkoutCelebration } from './src/utils/workoutCelebration';
 import AddSheet, { addSheetRef } from './src/components/AddSheet';
+import MilestoneCelebrationSheet from './src/components/milestones/MilestoneCelebrationSheet';
 import { toastConfig } from './src/components/ui/toastConfig';
 import { TabsLayout } from './src/components/TabsLayout';
 import { createIOSSmallNativeHeaderOptions } from './src/utils/nativeHeaderItems';
@@ -1221,6 +1223,11 @@ function AppContent() {
             options={createStackScreenOptions(t('oralCareReport.title', { defaultValue: 'Oral care' }), { headerBackButtonDisplayMode: 'minimal' })}
           />
           <Stack.Screen
+            name="Milestones"
+            component={SafeMilestones}
+            options={createStackScreenOptions(t('milestones.title', { defaultValue: 'Milestones' }), { headerBackButtonDisplayMode: 'minimal' })}
+          />
+          <Stack.Screen
             name="SubstancesReport"
             component={SafeSubstancesReport}
             options={createStackScreenOptions(t('screens.substancesReport', { defaultValue: 'Caffeine and alcohol' }), { headerBackButtonDisplayMode: 'minimal' })}
@@ -1829,6 +1836,7 @@ function AppContent() {
           isPending={copyFromYesterdayPending}
           onCopy={copyFromYesterday}
         />
+        <MilestoneCelebrationSheet />
         <ReauthModal
           visible={showReauthModal}
           expiredConfigId={expiredConfigId}

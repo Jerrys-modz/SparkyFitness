@@ -151,6 +151,7 @@ export const PREFERENCE_DEFAULTS = {
   // Off until chosen: weight figures on the first screen are not for everyone.
   weightProgressCardVisible: false,
   challengesCardVisible: true,
+  milestonesCardVisible: true,
   trainingLoadCardVisible: true,
   dashboardCardOrder: [...DASHBOARD_CARD_KEYS] as DashboardCardKey[],
   medicationRemindersEnabled: true,
@@ -172,6 +173,7 @@ export const PREFERENCE_DEFAULTS = {
   immunizationRemindersEnabled: true,
   coachNotificationsEnabled: true,
   mutedCoachNotificationIds: [] as string[],
+  milestoneNotificationsEnabled: true,
   oralCareReminderTimes: [...DEFAULT_ORAL_CARE_REMINDER_TIMES] as string[],
   weighInRemindersEnabled: false,
   weighInReminderTime: DEFAULT_WEIGH_IN_REMINDER_TIME as string,
@@ -274,6 +276,7 @@ export type AppPreferencesData = {
   labResultsCardVisible: boolean;
   weightProgressCardVisible: boolean;
   challengesCardVisible: boolean;
+  milestonesCardVisible: boolean;
   trainingLoadCardVisible: boolean;
   dashboardCardOrder: DashboardCardKey[];
   medicationRemindersEnabled: boolean;
@@ -297,6 +300,8 @@ export type AppPreferencesData = {
   coachNotificationsEnabled: boolean;
   /** Coaches whose messages do not notify; they still arrive in chat. */
   mutedCoachNotificationIds: string[];
+  /** Phone notifications for newly earned milestones. */
+  milestoneNotificationsEnabled: boolean;
   oralCareReminderTimes: string[];
   weighInRemindersEnabled: boolean;
   /** `HH:MM`, device-local. */
@@ -487,6 +492,7 @@ export interface AppPreferencesState extends AppPreferencesData {
   setLabResultsCardVisible: (value: boolean) => void;
   setWeightProgressCardVisible: (value: boolean) => void;
   setChallengesCardVisible: (value: boolean) => void;
+  setMilestonesCardVisible: (value: boolean) => void;
   setTrainingLoadCardVisible: (value: boolean) => void;
   setDashboardCardOrder: (order: DashboardCardKey[]) => void;
   setMedicationRemindersEnabled: (value: boolean) => void;
@@ -509,6 +515,7 @@ export interface AppPreferencesState extends AppPreferencesData {
   setImmunizationRemindersEnabled: (enabled: boolean) => void;
   setCoachNotificationsEnabled: (enabled: boolean) => void;
   setCoachNotificationMuted: (coachId: string, muted: boolean) => void;
+  setMilestoneNotificationsEnabled: (enabled: boolean) => void;
   setOralCareReminderTimes: (times: string[]) => void;
   setWeighInRemindersEnabled: (enabled: boolean) => void;
   setWeighInReminderTime: (time: string) => void;
@@ -692,6 +699,8 @@ export const useAppPreferencesStore = create<AppPreferencesState>()(
         set({ weightProgressCardVisible: value }),
       setChallengesCardVisible: (value) =>
         set({ challengesCardVisible: value }),
+      setMilestonesCardVisible: (value) =>
+        set({ milestonesCardVisible: value }),
       setTrainingLoadCardVisible: (value) =>
         set({ trainingLoadCardVisible: value }),
       setDashboardCardOrder: (order) => set({ dashboardCardOrder: order }),
@@ -727,6 +736,8 @@ export const useAppPreferencesStore = create<AppPreferencesState>()(
         set({ immunizationRemindersEnabled: enabled }),
       setCoachNotificationsEnabled: (enabled) =>
         set({ coachNotificationsEnabled: enabled }),
+      setMilestoneNotificationsEnabled: (enabled) =>
+        set({ milestoneNotificationsEnabled: enabled }),
       setCoachNotificationMuted: (coachId, muted) =>
         set((state) => ({
           mutedCoachNotificationIds: muted
@@ -975,6 +986,7 @@ export const useAppPreferencesStore = create<AppPreferencesState>()(
         labResultsCardVisible: state.labResultsCardVisible,
         weightProgressCardVisible: state.weightProgressCardVisible,
         challengesCardVisible: state.challengesCardVisible,
+        milestonesCardVisible: state.milestonesCardVisible,
         trainingLoadCardVisible: state.trainingLoadCardVisible,
         dashboardCardOrder: state.dashboardCardOrder,
         medicationRemindersEnabled: state.medicationRemindersEnabled,
@@ -996,6 +1008,7 @@ export const useAppPreferencesStore = create<AppPreferencesState>()(
         immunizationRemindersEnabled: state.immunizationRemindersEnabled,
         coachNotificationsEnabled: state.coachNotificationsEnabled,
         mutedCoachNotificationIds: state.mutedCoachNotificationIds,
+        milestoneNotificationsEnabled: state.milestoneNotificationsEnabled,
         oralCareReminderTimes: state.oralCareReminderTimes,
         weighInRemindersEnabled: state.weighInRemindersEnabled,
         weighInReminderTime: state.weighInReminderTime,

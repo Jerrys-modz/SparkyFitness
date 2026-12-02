@@ -6,6 +6,7 @@ import {
   Sparkles,
   Utensils,
   ToggleRight,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -292,6 +293,21 @@ function MindfulnessFeatureRow() {
   );
 }
 
+function MilestonesFeatureRow() {
+  const { t } = useTranslation();
+  return (
+    <ChoiceFeatureRow
+      feature="milestones"
+      icon={Trophy}
+      label={choiceFeatureLabel(t, 'milestones')}
+      description={t(
+        'settings.features.milestones.description',
+        'Earn milestones for streaks, totals and firsts, such as a 30-day logging streak or a first 10K, and see what comes next in Reports.'
+      )}
+    />
+  );
+}
+
 function AiCoachesFeatureRow() {
   const { t } = useTranslation();
   return (
@@ -326,6 +342,8 @@ function FeatureRow({ feature }: { feature: FeatureKey }): ReactElement {
       return <OralCareFeatureRow />;
     case 'mindfulness':
       return <MindfulnessFeatureRow />;
+    case 'milestones':
+      return <MilestonesFeatureRow />;
     case 'aiCoaches':
       return <AiCoachesFeatureRow />;
     case 'recipesTab':

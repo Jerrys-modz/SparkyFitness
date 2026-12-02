@@ -3731,6 +3731,9 @@
       },
       "mindfulness": {
         "description": "Log breathing and meditation sessions, with a breathing pacer and a meditation timer."
+      },
+      "milestones": {
+        "description": "Earn milestones for streaks, totals and firsts, such as a 30-day logging streak or a first 10K, and see what comes next in Reports."
       }
     },
     "foodProviders": {
@@ -6269,7 +6272,8 @@
       "from": "Waist {{waist}} on {{date}}, height {{height}}",
       "ratio": "Ratio",
       "note": "Screening bands for adults (keep your waist under half your height). Not a diagnosis; they may not fit children, pregnancy or very muscular builds."
-    }
+    },
+    "milestonesTab": "Milestones"
   },
   "sleepHealth": {
     "hrvStatus": "HRV Status",
@@ -12947,6 +12951,82 @@
       "targetNotFound": "That meal or food is no longer available.",
       "templateNotFound": "That repeating plan was not found.",
       "generic": "The meal planner could not be changed."
+    }
+  },
+  "milestones": {
+    "title": "Milestones",
+    "ownerOnly": "Milestones are only shown to the account owner, on a website where they are turned on.",
+    "loading": "Loading your milestones...",
+    "loadFailed": "Could not load your milestones.",
+    "nextUp": "Next up",
+    "earned": "Earned",
+    "noneYet": "Nothing yet. Keep logging and your first milestone will show up here.",
+    "new": "New",
+    "allEarned": "All earned",
+    "earnedCount": "{{earned}} of {{total}}",
+    "units": {
+      "miles": "{{value}} mi",
+      "km": "{{value}} km"
+    },
+    "categories": {
+      "logging": "Logging",
+      "nutrition": "Nutrition",
+      "training": "Training",
+      "running": "Running",
+      "fasting": "Fasting",
+      "wellbeing": "Wellbeing",
+      "challenges": "Challenges"
+    },
+    "titles": {
+      "loggingStreak_one": "{{count}}-day logging streak",
+      "loggingStreak_other": "{{count}}-day logging streak",
+      "daysLogged_one": "{{count}} day logged",
+      "daysLogged_other": "{{count}} days logged",
+      "proteinStreak_one": "Protein goal {{count}} day in a row",
+      "proteinStreak_other": "Protein goal {{count}} days in a row",
+      "calorieStreak_one": "Calories on target {{count}} day in a row",
+      "calorieStreak_other": "Calories on target {{count}} days in a row",
+      "waterStreak_one": "Water goal {{count}} day in a row",
+      "waterStreak_other": "Water goal {{count}} days in a row",
+      "firstWorkout": "First workout",
+      "workouts_one": "{{count}} workout",
+      "workouts_other": "{{count}} workouts",
+      "trainingStreak_one": "Trained {{count}} week in a row",
+      "trainingStreak_other": "Trained {{count}} weeks in a row",
+      "firstStrengthRecord": "First strength record",
+      "strengthRecords_one": "{{count}} strength record",
+      "strengthRecords_other": "{{count}} strength records",
+      "first5k": "First 5K",
+      "first10k": "First 10K",
+      "firstHalfMarathon": "First half marathon",
+      "firstMarathon": "First marathon",
+      "runningDistance": "{{distance}} run in total",
+      "longFast_one": "First {{count}}-hour fast",
+      "longFast_other": "First {{count}}-hour fast",
+      "fasts_one": "{{count}} fast completed",
+      "fasts_other": "{{count}} fasts completed",
+      "mindfulness_one": "{{count}} mindful minute",
+      "mindfulness_other": "{{count}} mindful minutes",
+      "medicationStreak_one": "Every dose taken {{count}} day in a row",
+      "medicationStreak_other": "Every dose taken {{count}} days in a row",
+      "brushingStreak_one": "Brushing goal {{count}} day in a row",
+      "brushingStreak_other": "Brushing goal {{count}} days in a row",
+      "firstChallengeFinished": "First challenge finished",
+      "firstChallengeWon": "First challenge won"
+    },
+    "progress": {
+      "of": "{{value}} of {{target}}",
+      "longestRun": "Longest run so far: {{distance}}",
+      "longestFast": "Longest fast so far: {{hours}} h"
+    },
+    "celebration": {
+      "title_one": "Milestone earned!",
+      "title_other": "Milestones earned!",
+      "historyTitle": "Your milestones",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "history_one": "You had already earned {{count}} milestone before they arrived. See it in Reports.",
+      "history_other": "You had already earned {{count}} milestones before they arrived. See them all in Reports."
     }
   }
 }

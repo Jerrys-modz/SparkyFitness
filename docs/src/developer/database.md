@@ -238,6 +238,7 @@ Written only by the server (owner pool) after `services/challengeService.ts` has
 | `coach_profile` | AI coaches: shared "About me", check-in times, daily message limit, pause |
 | `user_coaches` | AI coaches a person switched on or created, with rule changes and settings |
 | `coach_nudges` | Messages AI coaches sent, why, and whether they were read |
+| `user_milestones` | Milestones a person earned (streaks, totals, firsts), when, and whether the apps showed them; plus a `_history` marker from the first evaluation |
 | `food_assistant_preferences` | Explicit lasting food preferences, independently editable and forgettable |
 | `food_assistant_tasks` | Versioned food tasks, recoverable recipe ingredients and source evidence |
 | `food_assistant_operations` | Idempotent task operations and before/after checkpoints |

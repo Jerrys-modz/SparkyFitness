@@ -67,6 +67,7 @@ import WeightProgressCard from '../components/reports/WeightProgressCard';
 import OralCareCard from '../components/oralCare/OralCareCard';
 import { oralCareQueryKeyRoot } from '../hooks/useOralCare';
 import ChallengesCard from '../components/challenges/ChallengesCard';
+import NextMilestoneCard from '../components/milestones/NextMilestoneCard';
 import { challengesQueryKeyRoot } from '../hooks/useChallenges';
 import ProgressPhotosCard from '../components/ProgressPhotosCard';
 import TrainingLoadDashboardCard from '../components/TrainingLoadDashboardCard';
@@ -102,6 +103,7 @@ import {
   labLatestQueryKey,
   labMarkersQueryKey,
   trainingLoadRootQueryKey,
+  milestonesQueryKey,
 } from '../hooks/queryKeys';
 import { useDateColumnCollapsed } from '../hooks/useDateColumnCollapsed';
 import { crossfadeHeaderColumn } from '../../modules/side-bar-metrics';
@@ -606,6 +608,9 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
   const challengesCardVisible = useAppPreferencesStore(
     (s) => s.challengesCardVisible
   );
+  const milestonesCardVisible = useAppPreferencesStore(
+    (s) => s.milestonesCardVisible
+  );
   const trainingLoadCardVisible = useAppPreferencesStore(
     (s) => s.trainingLoadCardVisible
   );
@@ -665,6 +670,10 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
       challengesCardVisible
         ? queryClient.invalidateQueries({ queryKey: challengesQueryKeyRoot })
         : Promise.resolve(),
+      // NextMilestoneCard owns its query.
+      milestonesCardVisible
+        ? queryClient.invalidateQueries({ queryKey: milestonesQueryKey })
+        : Promise.resolve(),
       // TrainingLoadDashboardCard owns its query, and a pull is not a focus.
       trainingLoadCardVisible
         ? queryClient.invalidateQueries({ queryKey: trainingLoadRootQueryKey })
@@ -681,6 +690,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
     refetchCaffeine,
     trainingLoadCardVisible,
     challengesCardVisible,
+    milestonesCardVisible,
     queryClient,
   ]);
 
@@ -1268,6 +1278,13 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
               case 'challenges':
                 return challengesCardVisible ? (
                   <ChallengesCard key="challenges" navigation={navigation} />
+                ) : null;
+              case 'milestones':
+                return milestonesCardVisible ? (
+                  <NextMilestoneCard
+                    key="milestones"
+                    onPress={() => navigation.navigate('Milestones')}
+                  />
                 ) : null;
               case 'mindfulness':
                 return mindfulnessCardVisible ? (

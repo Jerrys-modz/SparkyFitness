@@ -22,6 +22,7 @@ export const DASHBOARD_CARD_KEYS = [
   'labResults',
   'weightProgress',
   'challenges',
+  'milestones',
 ] as const;
 
 export type DashboardCardKey = (typeof DASHBOARD_CARD_KEYS)[number];
@@ -39,6 +40,7 @@ export const DASHBOARD_CARD_FEATURES: Partial<
   labResults: 'labResults',
   oralCare: 'oralCare',
   mindfulness: 'mindfulness',
+  milestones: 'milestones',
 };
 
 export const DASHBOARD_CARD_TITLES: Record<
@@ -88,6 +90,8 @@ export const DASHBOARD_CARD_TITLES: Record<
     t('dashboardSettings.weightProgress', { defaultValue: 'Weight Progress' }),
   challenges: (t) =>
     t('dashboardSettings.challenges', { defaultValue: 'Challenges' }),
+  milestones: (t) =>
+    t('dashboardSettings.milestones', { defaultValue: 'Next milestone' }),
 };
 
 export const DASHBOARD_CARD_SUBTITLES: Record<
@@ -177,5 +181,9 @@ export const DASHBOARD_CARD_SUBTITLES: Record<
   challenges: (t) =>
     t('dashboardSettings.challengesSubtitle', {
       defaultValue: 'Show your place in the challenges you are in',
+    }),
+  milestones: (t) =>
+    t('dashboardSettings.milestonesSubtitle', {
+      defaultValue: 'Show the milestone you are closest to',
     }),
 };

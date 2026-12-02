@@ -438,6 +438,7 @@ export const chatHistoryQueryKey = ['chatHistory'] as const;
 
 export const coachSettingsQueryKey = ['coaches', 'settings'] as const;
 export const coachUnreadQueryKey = ['coaches', 'unread'] as const;
+export const milestonesQueryKey = ['milestones'] as const;
 export const coachNudgesQueryKey = (coachId: string) =>
   ['coaches', 'nudges', coachId] as const;
 

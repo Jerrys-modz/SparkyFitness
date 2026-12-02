@@ -98,6 +98,7 @@ describe('ReportsScreen', () => {
       'heartRate',
       'oralCare',
       'compare',
+      'milestones',
     ]);
     expect(queryByTestId('reports-link-sleep')).toBeNull();
   });
@@ -140,6 +141,7 @@ describe('ReportsScreen', () => {
         'exercise',
         'heartRate',
         'compare',
+        'milestones',
       ],
     });
     mockFeaturesOff = new Set(['oralCare']);

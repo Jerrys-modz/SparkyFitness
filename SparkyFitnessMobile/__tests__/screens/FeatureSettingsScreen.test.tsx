@@ -222,6 +222,7 @@ describe('FeatureSettingsScreen', () => {
       'feature-row-mindfulness',
       'feature-row-appetite',
       'feature-row-recipesTab',
+      'feature-row-milestones',
       'feature-row-aiCoaches',
     ]);
   });

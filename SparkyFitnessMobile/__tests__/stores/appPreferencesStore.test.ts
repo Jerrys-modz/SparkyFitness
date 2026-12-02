@@ -313,6 +313,7 @@ describe('appPreferencesStore', () => {
         'labResults',
         'weightProgress',
         'challenges',
+        'milestones',
       ]);
     });
 

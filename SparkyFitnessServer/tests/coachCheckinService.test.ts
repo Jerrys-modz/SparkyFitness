@@ -84,6 +84,10 @@ import {
 // 2026-11-25 19:05 in Berlin (UTC+1) is 18:05 UTC.
 const NOW = new Date('2026-11-25T18:05:00Z');
 const choicesOn = { web: { aiCoaches: true } };
+const choicesMilestonesOff = {
+  web: { aiCoaches: true, milestones: false },
+  mobile: { milestones: false },
+};
 
 const candidate = (over: Record<string, unknown> = {}) => ({
   user_id: 'u1',
@@ -344,6 +348,10 @@ describe('runCoachCheckins', () => {
     });
 
     it('sends at most one win a day', async () => {
+      // Milestones off, so the logging-streak win is still the coach's.
+      mocks.repo.listCheckinCandidates.mockResolvedValue([
+        candidate({ feature_choices: choicesMilestonesOff }),
+      ]);
       mocks.repo.listCoaches.mockResolvedValue([
         coach('consistency', 'c-consistency'),
         coach('nutrition', 'c-nutrition'),
@@ -359,6 +367,42 @@ describe('runCoachCheckins', () => {
       expect(mocks.repo.insertNudgeWithChatMessage.mock.calls[0][1].kind).toBe(
         'win'
       );
+    });
+
+    it('leaves the logging-streak wins to milestones while they are on', async () => {
+      mocks.repo.listCoaches.mockResolvedValue([
+        coach('consistency', 'c-consistency'),
+      ]);
+      mocks.getCoachSignals.mockResolvedValue({
+        logging_streak_days: 10,
+        days_since_last_log: 0,
+        calories_pct_of_goal: 90,
+      });
+      // On by default: the streak win is the milestone's news, not the coach's.
+      await runCoachCheckins(NOW);
+      expect(mocks.repo.insertNudgeWithChatMessage).not.toHaveBeenCalled();
+    });
+
+    it('still sends the logging-streak win once milestones are off everywhere', async () => {
+      mocks.repo.listCheckinCandidates.mockResolvedValue([
+        candidate({
+          feature_choices: choicesMilestonesOff,
+        }),
+      ]);
+      mocks.repo.listCoaches.mockResolvedValue([
+        coach('consistency', 'c-consistency'),
+      ]);
+      mocks.getCoachSignals.mockResolvedValue({
+        logging_streak_days: 10,
+        days_since_last_log: 0,
+        calories_pct_of_goal: 90,
+      });
+      await runCoachCheckins(NOW);
+      expect(mocks.repo.insertNudgeWithChatMessage).toHaveBeenCalledOnce();
+      expect(
+        mocks.repo.insertNudgeWithChatMessage.mock.calls[0][1].ruleKey ??
+          mocks.repo.insertNudgeWithChatMessage.mock.calls[0][1].rule_key
+      ).toBe('streak_7');
     });
 
     it('sends no win when one already went today', async () => {
