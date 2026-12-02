@@ -462,6 +462,9 @@ enum OutboundPayloads {
         if !result.appleZones.isEmpty {
             payload["appleZones"] = result.appleZones
         }
+        if let note = result.healthDistanceNote {
+            payload["healthDistanceNote"] = note
+        }
         return payload
     }
 

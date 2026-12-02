@@ -422,6 +422,8 @@ struct WatchRunResult {
     /// Apple's heart-rate zone group for the saved workout. Empty when this
     /// watchOS cannot read one. Not scaled with distance.
     var appleZones: [[String: Any]] = []
+    /// What Apple Health did with the indoor distance (the phone logs it).
+    var healthDistanceNote: String?
     /// Steps over the moving time. The phone turns these into cadence and
     /// stride. Nil when the watch could not count them (an older build, or a
     /// run recovered after the app was killed).

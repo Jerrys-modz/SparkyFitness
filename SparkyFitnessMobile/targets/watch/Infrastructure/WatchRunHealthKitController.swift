@@ -123,6 +123,8 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
     /// the pedometer and `finishHeld` writes one sample for the final figure,
     /// so Health, the phone and the watch all agree.
     private var selfWrittenDistance = false
+    /// Why this run did or did not write its own distance, for the phone's log.
+    private var startNote = ""
     private var liveDataSource: HKLiveWorkoutDataSource?
     /// Pedometer distance since the run began, paused stretches left out.
     private var pedometerDistance = 0.0
@@ -335,6 +337,7 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
             )
             selfWrittenDistance = place == .indoor && kind.showsDistance && Self.canWriteOwnDistance
             if selfWrittenDistance { dataSource.disableCollection(for: Self.distanceType) }
+            startNote = "ownDistance=\(selfWrittenDistance) pedometerDistance=\(CMPedometer.isDistanceAvailable()) pedometerAuth=\(CMPedometer.authorizationStatus().rawValue) failedHere=\(Self.selfWrittenFailedHere) build=\(Self.currentBuild)"
             liveDataSource = dataSource
             pedometerDistance = 0
             pedometerReadAt = nil
@@ -680,8 +683,9 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
                 completion(outcome)
             }
         }
+        let waitingNote = "Health did not answer in \(Int(Self.finishWorkoutTimeout)) s; \(startNote); final=\(Self.meterText(finalDistanceMeters))"
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.finishWorkoutTimeout) {
-            report(.notSaved)
+            report(WatchRunHealthOutcome(workoutSaved: false, distanceMatched: false, zones: [], note: waitingNote))
         }
         writeHeld(giveUpOnFailure: false, report: report)
     }
@@ -787,7 +791,12 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
             } else {
                 heldFailed(runId: runId)
             }
-            report(.notSaved)
+            report(WatchRunHealthOutcome(
+                workoutSaved: false,
+                distanceMatched: false,
+                zones: [],
+                note: "finishWorkout failed; \(startNote); final=\(Self.meterText(current.finalMeters)) sample=\(Self.meterText(sample?.quantity.doubleValue(for: .meter()))) added=\(added) giveUp=\(giveUpOnFailure)"
+            ))
             return
         }
         current.session.end()
@@ -813,10 +822,15 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
         }
         if let workout { workoutSaved(workout, clientId: runId) }
         releaseSnapshot(of: runId, phoneQueued: current.phoneQueued)
+        let savedMeters = workout.flatMap { saved in
+            saved.statistics(for: Self.distanceType)?.sumQuantity()?.doubleValue(for: .meter())
+                ?? saved.totalDistance?.doubleValue(for: .meter())
+        }
         report(WatchRunHealthOutcome(
             workoutSaved: true,
             distanceMatched: matched,
-            zones: workout.map { AppleWorkoutZones.heartRateZones(of: $0) } ?? []
+            zones: workout.map { AppleWorkoutZones.heartRateZones(of: $0) } ?? [],
+            note: "\(startNote); mode=\(current.selfWritten ? "own" : "collected") final=\(Self.meterText(current.finalMeters)) sample=\(Self.meterText(sample?.quantity.doubleValue(for: .meter()))) added=\(added) inWorkout=\(inWorkout) healthHolds=\(Self.meterText(savedMeters)) matched=\(matched)"
         ))
     }
 
@@ -942,6 +956,10 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
 
     private static let healthWriteAttempts = 3
 
+    private static func meterText(_ meters: Double?) -> String {
+        meters.map { String(format: "%.0fm", $0) } ?? "none"
+    }
+
     /// A distance the workout would not take, saved on its own so Health's
     /// daily distance still counts it.
     private func saveLooseDistance(_ sample: HKQuantitySample) {
@@ -974,6 +992,9 @@ struct WatchRunHealthOutcome {
     var distanceMatched: Bool
     /// The workout's heart-rate zone totals, for the phone. Empty when unsaved.
     var zones: [[String: Any]]
+    /// What happened to the distance, for the phone's log: the mode, the
+    /// figure written, what Health answered and what it holds afterwards.
+    var note: String = ""
 
     static let notSaved = WatchRunHealthOutcome(workoutSaved: false, distanceMatched: false, zones: [])
 }

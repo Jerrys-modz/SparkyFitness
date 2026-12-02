@@ -36,6 +36,22 @@ describe('parseWatchRunPayload', () => {
     expect(plain?.estimatedDistanceMeters).toBeUndefined();
   });
 
+  test('keeps the note on what Apple Health did with the distance', () => {
+    const note = 'mode=own final=4088m healthHolds=4088m matched=true';
+    expect(
+      parseWatchRunPayload({ ...base, healthDistanceNote: note })
+        ?.healthDistanceNote
+    ).toBe(note);
+    expect(
+      parseWatchRunPayload({ ...base, healthDistanceNote: 5 })
+        ?.healthDistanceNote
+    ).toBeUndefined();
+    expect(
+      parseWatchRunPayload({ ...base, healthDistanceNote: '' })
+        ?.healthDistanceNote
+    ).toBeUndefined();
+  });
+
   test('reads the step count and ignores a bad one', () => {
     expect(parseWatchRunPayload({ ...base, steps: 4210.4 })?.steps).toBe(4210);
     expect(parseWatchRunPayload(base)?.steps).toBeUndefined();
