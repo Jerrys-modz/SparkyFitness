@@ -2,6 +2,8 @@ export const checkInKeys = {
   all: ['checkIn'] as const,
   customCategories: (userId?: string) =>
     [...checkInKeys.all, 'customCategories', userId] as const,
+  vo2MaxCustom: (startDate: string, endDate: string, userId?: string) =>
+    [...checkInKeys.all, 'vo2MaxCustom', startDate, endDate, userId] as const,
   recentCustom: () => [...checkInKeys.all, 'recentCustom'] as const,
   // Every check-in day, for weight progress and waist-to-height ratio.
   measurementHistory: (userId?: string | null) =>
