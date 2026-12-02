@@ -7,6 +7,7 @@ import {
   hasSupplementNutrition,
   type ExerciseSessionResponse,
   isCardioModality,
+  isRawSeriesCategory,
   resolveExerciseModality,
   type PresetSessionExerciseRequest,
 } from '@workspace/shared';
@@ -448,14 +449,17 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
   // filtered here (before presentation) so MeasurementsSummary never receives
   // them; the component itself re-filters defensively too. Entries of a
   // feature turned off on purpose (the reproductive categories while cycle is
-  // off in Settings → Features) are left out as well.
+  // off in Settings → Features) are left out as well, and so is a manual row
+  // of a raw data series category (#3848), which MeasurementsSummary never
+  // shows, so a day holding only such a row still reads as empty.
   const { hiddenCustomCategories } = useMobileFeatures();
   const manualCustomMeasurements = useMemo(
     () =>
       (customMeasurements ?? []).filter(
         (e) =>
           isManualSource(e.source) &&
-          !hiddenCustomCategories.has(e.custom_categories?.name ?? '')
+          !hiddenCustomCategories.has(e.custom_categories?.name ?? '') &&
+          !isRawSeriesCategory(e.custom_categories)
       ),
     [customMeasurements, hiddenCustomCategories]
   );
