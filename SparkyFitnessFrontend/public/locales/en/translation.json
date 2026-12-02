@@ -2952,7 +2952,8 @@
         "immunizationsTab": "Immunizations",
         "noImmunizations": "No immunizations found in document",
         "vaccine": "Vaccine",
-        "dose": "Dose"
+        "dose": "Dose",
+        "countsSummaryImmunizations": "{{vitals}} vitals · {{immunizations}} vaccines"
       }
     },
     "developerResources": {
