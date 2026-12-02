@@ -147,20 +147,30 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
     /// relaunch with no pedometer). Health never collected them, so they are
     /// added to what it collects and topped up when the workout is written.
     private var systemDistanceOffset = 0.0
-    /// Set when Health did not show the distance a run wrote for itself, so
-    /// later runs go back to Apple's collection rather than lose a distance.
-    /// It holds the build that saw the failure and only applies to that build:
-    /// a new install tries again, so one failure never keeps a corrected
-    /// (lower) treadmill distance out of Health for good.
+    /// Counts the runs on this build whose own distance Health refused. Two in
+    /// a row send later runs back to Apple's collection, which cannot be
+    /// raised or lowered to the treadmill's figure, so one refusal (Health
+    /// busy for a moment) never takes the feature away. A saved distance clears
+    /// the count, and a new install starts again.
     private static let selfWrittenFailedKey = "indoorSelfWrittenDistanceFailedBuild"
+    private static let selfWrittenFailuresKey = "indoorSelfWrittenDistanceFailures"
+    private static let selfWrittenFailureLimit = 2
     private static var currentBuild: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
     }
     private static var selfWrittenFailedHere: Bool {
-        UserDefaults.standard.string(forKey: selfWrittenFailedKey) == currentBuild
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: selfWrittenFailedKey) == currentBuild else { return false }
+        return defaults.integer(forKey: selfWrittenFailuresKey) >= selfWrittenFailureLimit
     }
     private static func markSelfWrittenFailed() {
-        UserDefaults.standard.set(currentBuild, forKey: selfWrittenFailedKey)
+        let defaults = UserDefaults.standard
+        let sameBuild = defaults.string(forKey: selfWrittenFailedKey) == currentBuild
+        defaults.set(currentBuild, forKey: selfWrittenFailedKey)
+        defaults.set((sameBuild ? defaults.integer(forKey: selfWrittenFailuresKey) : 0) + 1, forKey: selfWrittenFailuresKey)
+    }
+    private static func markSelfWrittenSaved() {
+        UserDefaults.standard.set(0, forKey: selfWrittenFailuresKey)
     }
     /// What goes to the phone: the accepted route and the heart-rate readings.
     private var routeRows: [[Double]] = []
@@ -794,8 +804,11 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
                 // Health would not take the only distance this run has:
                 // later runs go back to Apple's collection.
                 Self.markSelfWrittenFailed()
-            } else if let workout, let meters = current.finalMeters, meters >= 1 {
-                matched = Self.verifyWrittenDistance(meters, in: workout)
+            } else {
+                Self.markSelfWrittenSaved()
+                if let workout, let meters = current.finalMeters, meters >= 1 {
+                    matched = Self.verifyWrittenDistance(meters, in: workout)
+                }
             }
         }
         if let workout { workoutSaved(workout, clientId: runId) }
@@ -943,11 +956,12 @@ final class WatchRunHealthKitController: NSObject, CLLocationManagerDelegate {
             ?? workout.totalDistance?.doubleValue(for: .meter())
             ?? 0
         let tolerance = max(10, meters * 0.02)
-        guard abs(saved - meters) <= tolerance else {
-            markSelfWrittenFailed()
-            return false
-        }
-        return true
+        // Only reported, never held against the next run: this read comes
+        // straight after the save and can lag it, and a run that stops
+        // writing its own distance can only go back to Apple's collection,
+        // which cannot be raised or lowered to the treadmill's figure. A
+        // sample Health really refused is caught where it is added.
+        return abs(saved - meters) <= tolerance
     }
 
 }
