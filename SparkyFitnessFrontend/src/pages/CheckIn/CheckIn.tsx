@@ -41,7 +41,6 @@ import { BloodPressureSection } from './BloodPressureSection';
 import { FeatureRoute } from '@/components/FeatureRoute';
 import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
 import AppetiteCheckIn from './AppetiteCheckIn';
-import { BloodPressureSection } from './BloodPressureSection';
 
 const CheckIn = () => {
   const { user } = useAuth();

@@ -37,6 +37,7 @@ jest.mock('@/contexts/PreferencesContext', () => ({
 jest.mock('@/hooks/CheckIn/useCheckInLogic', () => ({
   useCheckInLogic: () => ({
     recentMeasurements: [],
+    customCategories: [],
     selectedDate: '2026-11-01',
     setSelectedDate: () => {},
     moodCheckins: [],
@@ -77,6 +78,13 @@ jest.mock('@/pages/Fasting/EditFastDialog', () => ({
 }));
 jest.mock('@/pages/CheckIn/MindfulnessSection', () => ({
   MindfulnessSection: () => <p>Mindfulness section</p>,
+}));
+jest.mock('@/pages/CheckIn/AppetiteCheckIn', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+jest.mock('@/pages/CheckIn/BloodPressureSection', () => ({
+  BloodPressureSection: () => null,
 }));
 jest.mock('@/pages/CheckIn/OralCareSection', () => ({
   OralCareSection: () => null,

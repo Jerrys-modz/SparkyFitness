@@ -7,6 +7,7 @@ import Toast from 'react-native-toast-message';
 import { useScreenHeader } from '../hooks/useScreenHeader';
 import { useCardioSessionDetail } from '../hooks/useCardioSessionDetail';
 import { useBestEfforts } from '../hooks/useBestEfforts';
+import { useWorkoutEnergyRepair } from '../hooks/useWorkoutEnergyRepair';
 import { getAppLocale } from '../localization';
 import { useActiveWorkoutBarPadding } from '../components/ActiveWorkoutBar';
 import {

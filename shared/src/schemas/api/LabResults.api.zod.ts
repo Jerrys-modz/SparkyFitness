@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { LAB_MARKER_PRESETS } from '../../constants/labMarkers.ts';
-import { calendarDaySchema } from './calendarDay.zod.ts';
 
 const BUILT_IN_MARKER_KEYS = new Set(LAB_MARKER_PRESETS.map((p) => p.key));
 

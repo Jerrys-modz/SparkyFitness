@@ -46,7 +46,12 @@ export function useAppetiteTrend({
             fetchCustomMeasurementsRange(id, startDate, endDate)
           )
         )
-      ).flat(),
+      )
+        .flat()
+        .flatMap((row) => {
+          const day = row.entry_date ?? row.date;
+          return day ? [{ ...row, entry_date: day.slice(0, 10) }] : [];
+        }),
     enabled: enabled && categoryIds.length > 0,
   });
   useRefetchOnFocus(query.refetch, enabled && categoryIds.length > 0);
