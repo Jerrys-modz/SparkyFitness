@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity } from 'react-native';
 import FadeView from '../components/FadeView';
@@ -61,7 +61,7 @@ import type { WorkoutDraftSet } from '../types/drafts';
 import type { ExerciseEntrySetResponse } from '@workspace/shared';
 import {
   canEditGroupedWorkout,
-  classifyActivitySport,
+  exerciseEntrySport,
   isCalorieLinkWorkoutSource,
   energyFromKcal,
 } from '@workspace/shared';
@@ -87,6 +87,11 @@ const ActivityDetailScreen: React.FC<Props> = ({ navigation, route }) => {
     ? 'pl-PL'
     : 'en-US';
   const [session, setSession] = useState(route.params.session);
+  // The session as last rendered, for callbacks that finish after a later save.
+  const latestSessionRef = useRef(session);
+  useEffect(() => {
+    latestSessionRef.current = session;
+  }, [session]);
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
   const activeWorkoutBarPadding = useActiveWorkoutBarPadding('stack');
@@ -118,15 +123,7 @@ const ActivityDetailScreen: React.FC<Props> = ({ navigation, route }) => {
     session.exercise_snapshot?.name !== 'Active Calories';
 
   // Only a run feeds the estimated VO2 max, so only a run offers the switch.
-  const detail = session.activity_details?.[0];
-  const isRun =
-    classifyActivitySport({
-      exerciseName: session.exercise_snapshot?.name,
-      category: session.exercise_snapshot?.category,
-      notes: session.notes,
-      providerName: detail?.provider_name,
-      detailData: detail?.detail_data,
-    }).sport === 'running';
+  const isRun = exerciseEntrySport(session) === 'running';
 
   const firstImage = session.exercise_snapshot?.images?.[0];
   const firstImageSource = firstImage ? getImageSource(firstImage) : null;
@@ -361,7 +358,7 @@ const ActivityDetailScreen: React.FC<Props> = ({ navigation, route }) => {
       invalidateEntryCache(submission.entryDate);
       if (dateChanged) invalidateEntryCache(normalizedDate);
       const updatedSession = {
-        ...session,
+        ...latestSessionRef.current,
         ...updatedEntry,
         name: submission.exerciseName,
         notes: submission.notes,
@@ -373,6 +370,7 @@ const ActivityDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         entry_date: submission.entryDate,
       };
       syncExerciseSessionInCache(queryClient, updatedSession);
+      latestSessionRef.current = updatedSession;
       setSession(updatedSession);
       setIsEditing(false);
       setActiveField(null);
@@ -854,10 +852,13 @@ const ActivityDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             exerciseEntryId={session.id}
             excluded={session.exclude_from_vo2_estimate === true}
             onChanged={(excluded) => {
+              // Merge into the latest session so an edit saved while this was
+              // pending keeps its fields; only the flag changes.
               const updatedSession = {
-                ...session,
+                ...latestSessionRef.current,
                 exclude_from_vo2_estimate: excluded,
               };
+              latestSessionRef.current = updatedSession;
               syncExerciseSessionInCache(queryClient, updatedSession);
               setSession(updatedSession);
             }}

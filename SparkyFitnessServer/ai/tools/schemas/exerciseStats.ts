@@ -11,8 +11,6 @@ export const EXERCISE_STATS_ACTIONS = [
   'matched_courses',
   'training_review',
   'run_review',
-
-  'strength_volume',
   'vo2_max_review',
 ] as const;
 
@@ -102,12 +100,6 @@ const runReviewSchema = z
   })
   .strict();
 
-const strengthVolumeSchema = z
-  .object({
-    action: z.literal('strength_volume'),
-  })
-  .strict();
-
 const vo2MaxReviewSchema = z
   .object({
     action: z.literal('vo2_max_review'),
@@ -122,8 +114,6 @@ export const exerciseStatsSchema = z.discriminatedUnion('action', [
   matchedCoursesSchema,
   trainingReviewSchema,
   runReviewSchema,
-
-  strengthVolumeSchema,
   vo2MaxReviewSchema,
 ]);
 

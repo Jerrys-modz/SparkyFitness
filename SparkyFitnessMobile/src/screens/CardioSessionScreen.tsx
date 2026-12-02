@@ -36,7 +36,6 @@ import RunningDynamicsCard from '../components/exerciseStats/RunningDynamicsCard
 import ProgramWorkoutBadge from '../components/recording/ProgramWorkoutBadge';
 import FitnessTestBadge from '../components/recording/FitnessTestBadge';
 import ShoePickerCard from '../components/ShoePickerCard';
-import { useWorkoutEnergyRepair } from '../hooks/useWorkoutEnergyRepair';
 import Vo2EstimateForEntry from '../components/Vo2EstimateForEntry';
 import type { RootStackScreenProps } from '../types/navigation';
 import { useEnergyUnit } from '../hooks/useEnergyUnit';
@@ -266,7 +265,7 @@ const CardioSessionScreen: React.FC<CardioSessionScreenProps> = ({
           </View>
         ) : null}
         <ShoePickerCard exerciseEntryId={session.id} />
-        <Vo2EstimateForEntry exerciseEntryId={session.id} isRun={isRun} />
+        <Vo2EstimateForEntry exerciseEntryId={session.id} />
 
         {/* A duration-only workout (a jump rope) has no distance, so no route. */}
         {(session.modality ?? 'duration_distance') !== 'duration' ? (

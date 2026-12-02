@@ -94,6 +94,7 @@ export const OPTIONAL_FEATURES = {
     platforms: ['web', 'mobile'],
   },
   oralCare: { group: 'health', defaultEnabled: true, storage: 'choices' },
+  mindfulness: { group: 'wellbeing', defaultEnabled: true, storage: 'choices' },
   aiCoaches: {
     group: 'wellbeing',
     defaultEnabled: false,

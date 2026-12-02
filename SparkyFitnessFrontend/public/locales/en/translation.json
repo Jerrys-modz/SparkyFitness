@@ -2916,7 +2916,38 @@
         "title": "Workout Activities (FIT)"
       },
       "importButton": "Import",
-      "title": "Data Import"
+      "title": "Data Import",
+      "clinical": {
+        "launcherTitle": "C-CDA Health Records",
+        "launcherDescription": "Import vitals and lab panels from MyChart C-CDA XML or Lucy .zip packages.",
+        "title": "Import C-CDA Clinical Records",
+        "description": "Upload a C-CDA XML export (e.g. Epic MyChart DOC*.XML) or a Lucy .zip archive to import vitals and historical lab panels.",
+        "selectFilePrompt": "Drag & drop or choose an uncompressed C-CDA .xml file or MyChart Lucy .zip archive",
+        "dropPrompt": "Drop your C-CDA file here",
+        "chooseFile": "Choose File",
+        "documentsDetected": "{{count}} document(s) detected",
+        "countsSummary": "{{vitals}} vitals · {{labs}} lab results",
+        "recordsDetected": "{{count}} records detected",
+        "toggleVitals": "Toggle vitals import",
+        "toggleLabs": "Toggle labs import",
+        "vitalsTab": "Vitals",
+        "labsTab": "Lab Results",
+        "samplePreviewTitle": "Data Sample Preview",
+        "samplePreviewHint": "Showing first {{count}} records",
+        "importCountButton": "Import {{count}} Records",
+        "noVitals": "No vitals found in document",
+        "noLabs": "No lab results found in document",
+        "noRowsSelected": "No vitals or labs selected for import",
+        "importSuccess": "Imported {{vitals}} vital(s) and {{labs}} lab result(s)",
+        "importSuccessWithReasons": "Imported {{vitals}} vital(s) and {{labs}} lab result(s) ({{reasons}} skipped)",
+        "launcherDescriptionVitalsOnly": "Import vitals from MyChart C-CDA XML or Lucy .zip packages.",
+        "duplicatesSkipped": "{{count}} duplicate",
+        "nonNumericSkipped": "{{count}} non-numeric",
+        "rangeInvalidSkipped": "{{count}} invalid range",
+        "partialImportWithErrors": "{{success}}. Errors: {{errors}}",
+        "importFailed": "Failed to import clinical records",
+        "readFailed": "Failed to read clinical health document"
+      }
     },
     "developerResources": {
       "description": "Access API documentation and resources",
@@ -3697,6 +3728,9 @@
       },
       "recipesTab": {
         "label": "Recipes tab"
+      },
+      "mindfulness": {
+        "description": "Log breathing and meditation sessions, with a breathing pacer and a meditation timer."
       }
     },
     "foodProviders": {
@@ -4329,7 +4363,13 @@
     "average": "Avg",
     "range": "Range",
     "retry": "Retry",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "changeFile": "Change File",
+    "importing": "Importing...",
+    "notice": "Notice",
+    "type": "Type",
+    "unit": "Unit",
+    "value": "Value"
   },
   "diary": {
     "nutritionSummary": "Nutrition Summary",
@@ -11652,7 +11692,10 @@
       "readFailed": "Could not open that file.",
       "photoTooLarge": "That photo is too large to read (limit 6 MB). Try a smaller photo or a screenshot.",
       "lockedAfterFailedSave": "Saving did not finish, so this review is locked: Save again sends exactly the same report, and it is stored only once. To change values, choose the report again.",
-      "unconfirmedNoKey": "Saving did not finish, and this browser cannot mark the report so that saving again stores it once. The report may still be saving. Close this window and check your lab results in a few minutes before importing anything again, so it is not saved twice."
+      "unconfirmedNoKey": "Saving did not finish, and this browser cannot mark the report so that saving again stores it once. The report may still be saving. Close this window and check your lab results in a few minutes before importing anything again, so it is not saved twice.",
+      "dataCta": "Import data",
+      "fromReport": "From a report (PDF / image)",
+      "clinicalRecord": "From C-CDA (XML / zip)"
     },
     "moreActions": "More actions",
     "deleteMarker": "Delete marker and all results",
@@ -11663,7 +11706,9 @@
     "notes": "Notes",
     "valueInvalid": "Enter a marker and a numeric result.",
     "historyCutOff": "History shows at most the newest {{count}} results.",
-    "dateInvalid": "Enter the date of the test."
+    "dateInvalid": "Enter the date of the test.",
+    "refRange": "Ref Range",
+    "testName": "Test Name"
   },
   "workoutPrograms": {
     "export": {

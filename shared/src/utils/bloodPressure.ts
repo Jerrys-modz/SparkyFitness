@@ -9,7 +9,7 @@
  * diagnosis.
  */
 
-export const BLOOD_PRESSURE_STAGES = [
+export const BLOOD_PRESSURE_CLASSES = [
   'normal',
   'elevated',
   'stage1',
@@ -17,7 +17,7 @@ export const BLOOD_PRESSURE_STAGES = [
   'severe',
 ] as const;
 
-export type BloodPressureCategory = (typeof BLOOD_PRESSURE_STAGES)[number];
+export type BloodPressureCategory = (typeof BLOOD_PRESSURE_CLASSES)[number];
 
 export interface BloodPressureReading {
   systolic: number;
@@ -58,9 +58,11 @@ const diastolicCategory = (value: number): BloodPressureCategory => {
 export function classifyBloodPressure(
   reading: BloodPressureReading
 ): BloodPressureCategory {
-  const s = BLOOD_PRESSURE_STAGES.indexOf(systolicCategory(reading.systolic));
-  const d = BLOOD_PRESSURE_STAGES.indexOf(diastolicCategory(reading.diastolic));
-  return BLOOD_PRESSURE_STAGES[Math.max(s, d)] ?? 'normal';
+  const s = BLOOD_PRESSURE_CLASSES.indexOf(systolicCategory(reading.systolic));
+  const d = BLOOD_PRESSURE_CLASSES.indexOf(
+    diastolicCategory(reading.diastolic)
+  );
+  return BLOOD_PRESSURE_CLASSES[Math.max(s, d)] ?? 'normal';
 }
 
 const mean = (values: number[]): number =>
