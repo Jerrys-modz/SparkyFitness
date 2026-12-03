@@ -5,6 +5,7 @@ import type {
   GoalModeCalculationMethod,
   TemperatureUnit,
   GlucoseUnit,
+  WeightTrendMethod,
 } from '@workspace/shared';
 
 export interface UserPreferences {
@@ -30,6 +31,11 @@ export interface UserPreferences {
   /** The runner's own critical power in watts (50 to 600); null or absent
    *  means power zones are estimated from the run. */
   running_critical_power_watts?: number | null;
+  /** How the weight trend on charts is smoothed. Display only; absent from servers older
+   *  than the setting, which read as the long-standing 7-day average. */
+  weight_trend_smoothing?: WeightTrendMethod;
+  /** Share of each new day blended into the exponential trend, 0.05 to 0.5. */
+  weight_trend_ema_alpha?: number;
   default_measurement_unit?: 'cm' | 'inches' | 'ft_in';
   date_format?:
     | 'MM/DD/YYYY'

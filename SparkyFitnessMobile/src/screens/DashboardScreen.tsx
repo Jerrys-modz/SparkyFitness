@@ -50,6 +50,7 @@ import MealReminderReconciler from '../components/MealReminderReconciler';
 import MacroAlertReconciler from '../components/MacroAlertReconciler';
 import HealthTrendsPager from '../components/HealthTrendsPager';
 import WeightPlateauCard from '../components/WeightPlateauCard';
+import { useWeightTrendOptions } from '../hooks/useWeightTrendOptions';
 import HydrationGauge from '../components/HydrationGauge';
 import CustomWaterAmountSheet, {
   type CustomWaterAmountSheetRef,
@@ -520,6 +521,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
     };
   }, [trends.weight, weightUnit]);
   const weightGoal = resolveWeightGoal(profile?.target_weight, weightUnit);
+  const weightTrendOptions = useWeightTrendOptions();
 
   // CSS variable macro colors are theme-aware (lower saturation than hardcoded hex)
   const [
@@ -1246,11 +1248,13 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                       vo2max={trends.vo2max}
                       mood={trends.mood}
                       bloodPressure={trends.bloodPressure}
+                      expenditure={trends.expenditure}
                       range={trendsRange}
                       weightUnit={weightUnit}
                       waterUnit={waterDisplayUnit}
                       hydrationGoals={trends.hydration.hydrationGoals}
                       weightGoal={weightGoal}
+                      weightTrendOptions={weightTrendOptions}
                       calorieGoals={trends.calories.calorieGoals}
                       visibleTrends={visibleTrends}
                       activePage={chartPage}

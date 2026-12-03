@@ -66,6 +66,7 @@ import { CustomCategoriesResponse, parseBodyFatGoal } from '@workspace/shared';
 import { useDailyGoalsRange } from '@/hooks/Goals/useGoals';
 import { useSearchParams } from 'react-router-dom';
 import { CompareReport } from '@/pages/Reports/Compare/CompareReport';
+import CustomReportsTab from '@/pages/Reports/CustomReports/CustomReportsTab';
 
 const Reports = () => {
   const { t } = useTranslation();
@@ -580,6 +581,13 @@ const Reports = () => {
               <MilestonesReport />
             </ChartErrorBoundary>
           </FeatureRoute>
+        </div>
+      ) : activeTab === 'custom' ? (
+        // Saved reports load their own data over this page's range, so they never wait either.
+        <div className="w-full animate-in fade-in duration-500">
+          <ChartErrorBoundary>
+            <CustomReportsTab startDate={startDate} endDate={endDate} />
+          </ChartErrorBoundary>
         </div>
       ) : loading ? (
         <div>{t('reports.loadingReports', 'Loading reports...')}</div>

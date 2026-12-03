@@ -19,6 +19,8 @@ import WeightProgressCard from '../components/reports/WeightProgressCard';
 import WaistToHeightCard from '../components/reports/WaistToHeightCard';
 import WeightLineChart from '../components/WeightLineChart';
 import WeightPlateauCard from '../components/WeightPlateauCard';
+import ExpenditureReportCard from '../components/reports/ExpenditureReportCard';
+import { useWeightTrendOptions } from '../hooks/useWeightTrendOptions';
 import StepsBarChart from '../components/StepsBarChart';
 import StatusView from '../components/StatusView';
 import { resolveWeightGoal } from '../utils/healthTrendGoals';
@@ -52,6 +54,7 @@ const MeasurementsReportScreen: React.FC<
   const { isConnected } = useServerConnection();
   const { preferences } = usePreferences({ enabled: isConnected });
   const { profile } = useProfile();
+  const weightTrendOptions = useWeightTrendOptions();
   const { report, isLoading, isError } = useMeasurementsReport({
     window: reportWindow,
   });
@@ -406,14 +409,25 @@ const MeasurementsReportScreen: React.FC<
         <WaistToHeightCard lengthUnit={lengthUnit} />
       )}
       {!hasAnything ? (
-        <StatusView
-          icon="chart-bar"
-          iconTone="muted"
-          inline
-          title={t('measurementTimeline.noBodyMeasurements', {
-            defaultValue: 'No body measurements in this period',
-          })}
-        />
+        <>
+          <StatusView
+            icon="chart-bar"
+            iconTone="muted"
+            inline
+            title={t('measurementTimeline.noBodyMeasurements', {
+              defaultValue: 'No body measurements in this period',
+            })}
+          />
+          {/* The estimate comes from earlier weights and food, so a window with no
+              check-ins of its own can still have one worth showing. */}
+          {isSectionShown('measurements.expenditureChart') ? (
+            <ExpenditureReportCard
+              startDate={reportWindow.startDate}
+              endDate={reportWindow.endDate}
+              chartRange={reportWindow.chartRange}
+            />
+          ) : null}
+        </>
       ) : (
         <>
           {isSectionShown('measurements.overview') && highlights.length > 0 ? (
@@ -431,6 +445,14 @@ const MeasurementsReportScreen: React.FC<
               range={reportWindow.chartRange}
               unit={chartUnit}
               goal={weightGoal}
+              trendOptions={weightTrendOptions}
+            />
+          ) : null}
+          {isSectionShown('measurements.expenditureChart') ? (
+            <ExpenditureReportCard
+              startDate={reportWindow.startDate}
+              endDate={reportWindow.endDate}
+              chartRange={reportWindow.chartRange}
             />
           ) : null}
           {isSectionShown('measurements.weightChart') ? (

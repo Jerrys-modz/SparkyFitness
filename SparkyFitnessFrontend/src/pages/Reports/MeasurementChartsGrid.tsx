@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { Scale, Ruler, Percent, Activity, Flame, Droplet } from 'lucide-react';
 import GlucoseCard from '@/pages/Reports/GlucoseCard';
+import ExpenditureCard from '@/pages/Reports/ExpenditureCard';
 import CustomMeasurementChart from '@/pages/Reports/CustomCategoryReport';
 import { HIDDEN_CUSTOM_METRICS } from '@/constants/reports';
 import {
@@ -28,6 +29,7 @@ import { info, error } from '@/utils/logging';
 import { formatWeight, formatMeasurement } from '@/utils/numberFormatting';
 import {
   computeMeasurementTrend,
+  computeDailyWeightTrend,
   computeWeightTrend,
   forecastGoalDate,
   getPrecision,
@@ -71,6 +73,7 @@ const SUMMARY_WIDGET_KEYS = [
 ] as const;
 const isSummaryWidgetKey = (key: string) =>
   (SUMMARY_WIDGET_KEYS as readonly string[]).includes(key);
+export const EXPENDITURE_WIDGET_KEY = 'expenditure';
 export const CUSTOM_CATEGORY_WIDGET_PREFIX = 'custom:';
 export const customCategoryWidgetKey = (id: string | number): string =>
   `${CUSTOM_CATEGORY_WIDGET_PREFIX}${id}`;
@@ -102,15 +105,18 @@ export function generateReportsMeasurementsDefaultLayouts(
     key === STEPS_WIDGET_KEY ||
     key === GLUCOSE_WIDGET_KEY ||
     isSummaryWidgetKey(key) ||
+    key === EXPENDITURE_WIDGET_KEY ||
     isCustomCategoryWidgetKey(key);
 
   const metricKeys = widgetKeys.filter((key) => !isSpecialKey(key));
+  const hasExpenditure = widgetKeys.includes(EXPENDITURE_WIDGET_KEY);
   const hasGlucose = widgetKeys.includes(GLUCOSE_WIDGET_KEY);
   const hasSteps = widgetKeys.includes(STEPS_WIDGET_KEY);
   const customCategoryKeys = widgetKeys.filter(isCustomCategoryWidgetKey);
   const hasProgress = widgetKeys.includes(WEIGHT_PROGRESS_WIDGET_KEY);
   const hasWaistToHeight = widgetKeys.includes(WAIST_TO_HEIGHT_WIDGET_KEY);
   const CARD_H = 10;
+  const EXPENDITURE_H = 14;
   const GLUCOSE_H = 12;
   const STEPS_H = 12;
   const PROGRESS_H = 16;
@@ -160,6 +166,20 @@ export function generateReportsMeasurementsDefaultLayouts(
     });
     const maxY = items.reduce((m, it) => Math.max(m, it.y + it.h), 0);
     let curY = maxY;
+    // Right under the weight card it reads against: expenditure is the same
+    // arithmetic as the weight trend, seen from the other side.
+    if (hasExpenditure) {
+      items.push({
+        i: EXPENDITURE_WIDGET_KEY,
+        x: 0,
+        y: curY,
+        w: cols,
+        h: EXPENDITURE_H,
+        minW: 2,
+        minH: 6,
+      });
+      curY += EXPENDITURE_H;
+    }
     if (hasGlucose) {
       items.push({
         i: GLUCOSE_WIDGET_KEY,
@@ -252,21 +272,40 @@ export function useMeasurementChartWidgets({
     convertEnergy,
     getEnergyUnitString,
     chartScaleMode,
+    weightTrendSmoothing,
+    weightTrendEmaAlpha,
   } = usePreferences();
 
-  // Trend is computed in kg (the stored unit) and converted for display.
+  // Trend is computed in kg (the stored unit) and converted for display, smoothed the
+  // way the person chose in Preferences (a 7-day average unless they picked another).
   const trendPoints = React.useMemo(
     () =>
       computeWeightTrend(
         measurementData.flatMap((d) =>
           d.weight ? [{ date: d.entry_date, weight: Number(d.weight) }] : []
-        )
+        ),
+        { method: weightTrendSmoothing, alpha: weightTrendEmaAlpha }
       ),
-    [measurementData]
+    [measurementData, weightTrendSmoothing, weightTrendEmaAlpha]
   );
   const trendByDate = React.useMemo(
     () => new Map(trendPoints.map((p) => [p.date, p.trend])),
     [trendPoints]
+  );
+  // The expenditure chart has a point for days without a weigh-in, so its weight line
+  // needs the trend on every day between the first and last weigh-in, not only the
+  // logged ones.
+  const dailyTrendByDate = React.useMemo(
+    () =>
+      new Map(
+        computeDailyWeightTrend(
+          measurementData.flatMap((d) =>
+            d.weight ? [{ date: d.entry_date, weight: Number(d.weight) }] : []
+          ),
+          { method: weightTrendSmoothing, alpha: weightTrendEmaAlpha }
+        ).map((p) => [p.date, p.trend])
+      ),
+    [measurementData, weightTrendSmoothing, weightTrendEmaAlpha]
   );
 
   // Body fat goes through the same smoothing and goal forecast as weight.
@@ -918,6 +957,19 @@ export function useMeasurementChartWidgets({
       render: () => <GlucoseCard startDate={startDate} endDate={endDate} />,
     };
 
+    const expenditureWidget: Widget = {
+      key: EXPENDITURE_WIDGET_KEY,
+      title: t('reports.expenditure.title', 'Expenditure'),
+      icon: Flame,
+      render: () => (
+        <ExpenditureCard
+          startDate={startDate}
+          endDate={endDate}
+          weightTrendKgByDate={dailyTrendByDate}
+        />
+      ),
+    };
+
     const stepsWidget: Widget = {
       key: STEPS_WIDGET_KEY,
       title: t('reports.dailySteps', 'Daily Steps'),
@@ -1040,9 +1092,16 @@ export function useMeasurementChartWidgets({
         };
       });
 
-    return [...metricWidgets, glucoseWidget, stepsWidget, ...customWidgets];
+    return [
+      ...metricWidgets,
+      expenditureWidget,
+      glucoseWidget,
+      stepsWidget,
+      ...customWidgets,
+    ];
   }, [
     isMounted,
+    dailyTrendByDate,
     metrics,
     chartData,
     weightTrendSummary,
