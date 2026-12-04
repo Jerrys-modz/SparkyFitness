@@ -9,6 +9,7 @@ import garminRoutes, {
 import garminConnectService from '../integrations/garminconnect/garminConnectService.js';
 import garminService from '../services/garminService.js';
 import externalProviderRepository from '../models/externalProviderRepository.js';
+import { pushNextRunWorkoutToGarmin } from '../services/garminWorkoutPushService.js';
 
 // Toggle used by the mocked permission middleware so a test can assert the 403
 // path (a switched-context delegate lacking diary access). The real middleware
@@ -45,6 +46,10 @@ vi.mock('../integrations/garminconnect/garminConnectService.js', () => ({
     fetchGarminNutritionDiary: vi.fn(),
     checkGarminMicroserviceHealth: vi.fn(),
   },
+}));
+
+vi.mock('../services/garminWorkoutPushService.js', () => ({
+  pushNextRunWorkoutToGarmin: vi.fn(),
 }));
 
 vi.mock('../models/externalProviderRepository.js', () => ({
@@ -309,5 +314,48 @@ describe('GET /integrations/garmin/status', () => {
     expect(
       garminConnectService.checkGarminMicroserviceHealth
     ).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /integrations/garmin/push-run-workout', () => {
+  it('sends the next run workout and answers with what Garmin stored', async () => {
+    (
+      externalProviderRepository.getExternalDataProviderByUserIdAndProviderName as any
+    ).mockResolvedValue({ id: 'provider-1' });
+    const pushed = {
+      status: 'pushed' as const,
+      workoutId: 7,
+      date: '2026-12-05',
+      name: 'Sparky run W1D1',
+      steps: 3,
+    };
+    vi.mocked(pushNextRunWorkoutToGarmin).mockResolvedValue(pushed);
+
+    const res = await request(app)
+      .post('/integrations/garmin/push-run-workout')
+      .send({ date: '2026-12-05' });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(pushed);
+    expect(pushNextRunWorkoutToGarmin).toHaveBeenCalledWith(
+      'user-123',
+      undefined,
+      '2026-12-05'
+    );
+  });
+
+  it('refuses a bad date and an unlinked account', async () => {
+    const bad = await request(app)
+      .post('/integrations/garmin/push-run-workout')
+      .send({ date: '2026-02-31' });
+    expect(bad.statusCode).toBe(400);
+
+    (
+      externalProviderRepository.getExternalDataProviderByUserIdAndProviderName as any
+    ).mockResolvedValue(null);
+    const unlinked = await request(app)
+      .post('/integrations/garmin/push-run-workout')
+      .send({});
+    expect(unlinked.statusCode).toBe(400);
   });
 });

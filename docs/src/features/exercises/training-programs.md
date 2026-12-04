@@ -64,6 +64,12 @@ On a day the program has a workout for you, the **Exercise** card in the Diary s
 
 Nothing shows before the first day, after the goal date, once today's workout is done, or when the program is off or finished. **Open program** goes to the training programs page.
 
+## Sending a workout to a Garmin watch
+
+With Garmin Connect linked (Settings → External Providers), the next workout of your program can be sent to Garmin Connect as a structured workout, scheduled on today's date. Garmin Connect then delivers it to your watch with its next sync, and it appears under Training → Workouts on the watch, with its warm-up, run, recovery and cool-down steps. Steps with your own pace or heart-rate range carry it as the step's target. A finished run syncs back through the normal Garmin sync.
+
+Send it with `POST /api/integrations/garmin/push-run-workout` (optional body `{ "date": "YYYY-MM-DD" }`). Garmin Connect has no walking workout type, so a walking program is sent as a running-type workout.
+
 ## Related
 
 - [GPS Activity Recording](/features/exercises/gps-activity-recording): record the workout on your phone.

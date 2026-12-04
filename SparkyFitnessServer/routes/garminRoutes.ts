@@ -10,6 +10,8 @@ import { parseGarminHealthMeasurements } from '../integrations/garminconnect/gar
 import { log } from '../config/logging.js';
 import moment from 'moment';
 import garminService from '../services/garminService.js';
+import { pushNextRunWorkoutToGarmin } from '../services/garminWorkoutPushService.js';
+import { isDayString } from '@workspace/shared';
 import {
   getGarminSyncPhaseErrors,
   isGarminServiceUnreachable,
@@ -690,6 +692,63 @@ router.post(
         sleepData,
         startDate,
         endDate
+      );
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+/**
+ * @swagger
+ * /integrations/garmin/push-run-workout:
+ *   post:
+ *     summary: Send the next run program workout to Garmin Connect
+ *     description: Uploads the due run program workout as a structured Garmin workout and schedules it on `date` (the person's today by default). Garmin Connect then sends it to the paired watch.
+ *     tags: [External Integrations]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               date: { type: 'string', format: 'date' }
+ *     responses:
+ *       200:
+ *         description: '`{ status: "pushed", workoutId, date, name, steps }` or `{ status: "no_workout" }`.'
+ *       400:
+ *         description: Garmin is not linked or the date is invalid.
+ */
+router.post(
+  '/push-run-workout',
+  authenticate,
+  requireSelfActor,
+  checkPermissionMiddleware('diary'),
+  async (req, res, next) => {
+    try {
+      const date: unknown = req.body?.date;
+      if (
+        date !== undefined &&
+        !(typeof date === 'string' && isDayString(date))
+      ) {
+        return res.status(400).json({ error: 'date must be YYYY-MM-DD.' });
+      }
+      const provider =
+        await externalProviderRepository.getExternalDataProviderByUserIdAndProviderName(
+          req.userId,
+          'garmin'
+        );
+      if (!provider) {
+        return res
+          .status(400)
+          .json({ error: 'Garmin Connect account not found for this user.' });
+      }
+      const result = await pushNextRunWorkoutToGarmin(
+        req.userId,
+        req.authenticatedUserId,
+        date
       );
       res.status(200).json(result);
     } catch (error) {
