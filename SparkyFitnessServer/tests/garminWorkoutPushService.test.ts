@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   garminWorkoutName,
   pushNextRunWorkoutToGarmin,
+  pushPresetToGarmin,
   toGarminRunSteps,
 } from '../services/garminWorkoutPushService.js';
 import { getRunProgram } from '../models/runProgramRepository.js';
+import { getWorkoutPresetById } from '../models/workoutPresetRepository.js';
 import garminConnectService from '../integrations/garminconnect/garminConnectService.js';
 
 vi.mock('../utils/timezoneLoader.js', () => ({
@@ -14,7 +16,10 @@ vi.mock('../models/runProgramRepository.js', () => ({
   getRunProgram: vi.fn(),
 }));
 vi.mock('../integrations/garminconnect/garminConnectService.js', () => ({
-  default: { pushRunWorkout: vi.fn() },
+  default: { pushRunWorkout: vi.fn(), pushStrengthWorkout: vi.fn() },
+}));
+vi.mock('../models/workoutPresetRepository.js', () => ({
+  getWorkoutPresetById: vi.fn(),
 }));
 
 const steps = [
@@ -112,5 +117,72 @@ describe('garmin workout push', () => {
       status: 'no_workout',
     });
     expect(garminConnectService.pushRunWorkout).not.toHaveBeenCalled();
+  });
+});
+
+describe('garmin strength push', () => {
+  const preset = {
+    name: 'Push A',
+    exercises: [
+      {
+        exercise_name: 'Bench Press',
+        // pg returns numeric columns as strings
+        sets: [
+          { reps: 8, weight: '60.00', duration: null, rest_time: 120 },
+          { reps: 8, weight: '60.00', duration: null, rest_time: null },
+        ],
+      },
+    ],
+  };
+
+  it('sends the preset with kilogram weights and Garmin-ready sets', async () => {
+    vi.mocked(getWorkoutPresetById).mockResolvedValue(preset);
+    vi.mocked(garminConnectService.pushStrengthWorkout).mockResolvedValue({
+      workoutId: 9,
+      unmatched: ['Mystery lift'],
+    });
+    const result = await pushPresetToGarmin('u', 12, '2026-12-05');
+    expect(result).toEqual({
+      status: 'pushed',
+      workoutId: 9,
+      date: '2026-12-05',
+      name: 'Push A',
+      exercises: 1,
+      unmatched: ['Mystery lift'],
+    });
+    expect(garminConnectService.pushStrengthWorkout).toHaveBeenCalledWith('u', {
+      name: 'Push A',
+      date: '2026-12-05',
+      exercises: [
+        {
+          name: 'Bench Press',
+          sets: [
+            {
+              reps: 8,
+              weight_kg: 60,
+              duration_seconds: null,
+              rest_seconds: 120,
+            },
+            {
+              reps: 8,
+              weight_kg: 60,
+              duration_seconds: null,
+              rest_seconds: null,
+            },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('reports a missing or empty workout without calling Garmin', async () => {
+    vi.mocked(getWorkoutPresetById).mockResolvedValue(undefined);
+    expect(await pushPresetToGarmin('u', 1)).toEqual({ status: 'not_found' });
+    vi.mocked(getWorkoutPresetById).mockResolvedValue({
+      name: 'Empty',
+      exercises: [],
+    });
+    expect(await pushPresetToGarmin('u', 1)).toEqual({ status: 'empty' });
+    expect(garminConnectService.pushStrengthWorkout).not.toHaveBeenCalled();
   });
 });

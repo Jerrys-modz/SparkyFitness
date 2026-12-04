@@ -22,7 +22,9 @@ from schemas import (
     ActivitiesAndWorkoutsRequest,
     NutritionDiaryRequest,
     PushRunWorkoutRequest,
+    PushStrengthWorkoutRequest,
 )
+from strength import build_strength_workout
 from workouts import build_running_workout
 from service import (
     ALL_HEALTH_METRICS,
@@ -1915,6 +1917,50 @@ async def push_run_workout(request_data: PushRunWorkoutRequest):
         return {
             "status": "success",
             "workout_id": workout_id,
+            "new_tokens": json.loads(garmin.client.dumps()),
+        }
+    except GarminConnectAuthenticationError as error:
+        raise HTTPException(status_code=401, detail=f"Garmin authentication failed: {error}")
+    except GarminConnectTooManyRequestsError as error:
+        raise HTTPException(status_code=429, detail=f"Garmin rate limit: {error}")
+    except GarminConnectConnectionError as error:
+        raise HTTPException(status_code=502, detail=f"Garmin connection error: {error}")
+
+
+@router.post("/workouts/push_strength")
+async def push_strength_workout(request_data: PushStrengthWorkoutRequest):
+    """Upload a strength workout to Garmin Connect and schedule it on a day.
+
+    Exercises are matched to Garmin's exercise catalog by name; the ones with no
+    match are named in `unmatched` and go up as generic steps carrying the
+    Sparky name as a note.
+    """
+    if not request_data.tokens or not request_data.date or not request_data.exercises:
+        raise HTTPException(
+            status_code=400, detail="Missing tokens, date or exercises."
+        )
+    try:
+        workout, unmatched = build_strength_workout(
+            request_data.name,
+            [exercise.model_dump() for exercise in request_data.exercises],
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    try:
+        garmin = Garmin(is_cn=IS_CN)
+        await asyncio.to_thread(garmin.login, request_data.tokens)
+        uploaded = await safe_garmin_call(garmin.upload_workout, workout)
+        workout_id = uploaded.get("workoutId")
+        if not workout_id:
+            raise HTTPException(
+                status_code=502, detail="Garmin did not return a workout id."
+            )
+        await safe_garmin_call(garmin.schedule_workout, workout_id, request_data.date)
+        return {
+            "status": "success",
+            "workout_id": workout_id,
+            "unmatched": unmatched,
             "new_tokens": json.loads(garmin.client.dumps()),
         }
     except GarminConnectAuthenticationError as error:

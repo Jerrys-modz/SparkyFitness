@@ -52,3 +52,23 @@ class PushRunWorkoutRequest(BaseModel):
     date: str  # YYYY-MM-DD, the day to schedule it on
     activity: str = "run"  # run | walk
     steps: list[RunWorkoutStep]
+
+
+class StrengthSet(BaseModel):
+    reps: int | None = None
+    weight_kg: float | None = None
+    duration_seconds: int | None = None
+    rest_seconds: int | None = None
+
+
+class StrengthExercise(BaseModel):
+    name: str
+    sets: list[StrengthSet] = []
+
+
+class PushStrengthWorkoutRequest(BaseModel):
+    user_id: str
+    tokens: str
+    name: str
+    date: str  # YYYY-MM-DD, the day to schedule it on
+    exercises: list[StrengthExercise]

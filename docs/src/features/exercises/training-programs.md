@@ -70,6 +70,10 @@ With Garmin Connect linked (Settings → External Providers), the next workout o
 
 In the Diary, the program's banner shows a **Send to Garmin** button on the day the next workout is due. You can also call `POST /api/integrations/garmin/push-run-workout` (optional body `{ "date": "YYYY-MM-DD" }`). Garmin Connect has no walking workout type, so a walking program is sent as a running-type workout.
 
+### Strength workouts
+
+A saved workout (Exercises → Workout presets) can be sent the same way: open its **⋯** menu and choose **Send to Garmin**. It is scheduled for today as a Garmin strength workout with each exercise's sets, reps, weights and rest. Exercise names are matched to Garmin's own exercise list (for example "Lat Pulldown" becomes Garmin's Lat Pull-down). Anything Garmin has no match for is sent as a generic step with your exercise's name as a note, and Sparky tells you which ones. The API is `POST /api/integrations/garmin/push-strength-workout` with `{ "preset_id": "…", "date": "YYYY-MM-DD" }`.
+
 ## Related
 
 - [GPS Activity Recording](/features/exercises/gps-activity-recording): record the workout on your phone.

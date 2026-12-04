@@ -10,7 +10,10 @@ import { parseGarminHealthMeasurements } from '../integrations/garminconnect/gar
 import { log } from '../config/logging.js';
 import moment from 'moment';
 import garminService from '../services/garminService.js';
-import { pushNextRunWorkoutToGarmin } from '../services/garminWorkoutPushService.js';
+import {
+  pushNextRunWorkoutToGarmin,
+  pushPresetToGarmin,
+} from '../services/garminWorkoutPushService.js';
 import { isDayString } from '@workspace/shared';
 import {
   getGarminSyncPhaseErrors,
@@ -750,6 +753,79 @@ router.post(
         req.authenticatedUserId,
         date
       );
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+/**
+ * @swagger
+ * /integrations/garmin/push-strength-workout:
+ *   post:
+ *     summary: Send a saved strength workout to Garmin Connect
+ *     description: Uploads the workout preset as a structured Garmin strength workout (exercises matched to Garmin's catalog by name, sets, reps, weights and rest) and schedules it on `date` (the person's today by default). Garmin Connect then sends it to the paired watch. `unmatched` names exercises Garmin had no match for; they go up as generic steps.
+ *     tags: [External Integrations]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               preset_id: { type: 'string' }
+ *               date: { type: 'string', format: 'date' }
+ *             required: [preset_id]
+ *     responses:
+ *       200:
+ *         description: '`{ status: "pushed", workoutId, date, name, exercises, unmatched }`.'
+ *       400:
+ *         description: Garmin is not linked, the date or preset id is invalid, or the workout has no exercises.
+ *       404:
+ *         description: Workout not found.
+ */
+router.post(
+  '/push-strength-workout',
+  authenticate,
+  requireSelfActor,
+  checkPermissionMiddleware('diary'),
+  async (req, res, next) => {
+    try {
+      const presetId: unknown = req.body?.preset_id;
+      const date: unknown = req.body?.date;
+      if (
+        (typeof presetId !== 'string' && typeof presetId !== 'number') ||
+        !/^\d+$/.test(String(presetId))
+      ) {
+        return res.status(400).json({ error: 'preset_id is required.' });
+      }
+      if (
+        date !== undefined &&
+        !(typeof date === 'string' && isDayString(date))
+      ) {
+        return res.status(400).json({ error: 'date must be YYYY-MM-DD.' });
+      }
+      const provider =
+        await externalProviderRepository.getExternalDataProviderByUserIdAndProviderName(
+          req.userId,
+          'garmin'
+        );
+      if (!provider) {
+        return res
+          .status(400)
+          .json({ error: 'Garmin Connect account not found for this user.' });
+      }
+      const result = await pushPresetToGarmin(req.userId, presetId, date);
+      if (result.status === 'not_found') {
+        return res.status(404).json({ error: 'Workout not found.' });
+      }
+      if (result.status === 'empty') {
+        return res
+          .status(400)
+          .json({ error: 'The workout has no exercises to send.' });
+      }
       res.status(200).json(result);
     } catch (error) {
       next(error);

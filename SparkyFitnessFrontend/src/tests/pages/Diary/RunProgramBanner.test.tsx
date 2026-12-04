@@ -15,7 +15,7 @@ import {
 import {
   useGarminLinked,
   usePushRunWorkoutToGarminMutation,
-} from '@/hooks/Integrations/useGarminRunWorkout';
+} from '@/hooks/Integrations/useGarminWorkoutPush';
 import { makeRunProgram } from '@/tests/mocks/runProgramFixture';
 
 jest.mock('react-i18next', () =>
@@ -27,7 +27,7 @@ jest.mock('@/hooks/Exercises/useRunProgram', () => ({
   useCompleteRunProgramWorkoutMutation: jest.fn(),
 }));
 
-jest.mock('@/hooks/Integrations/useGarminRunWorkout', () => ({
+jest.mock('@/hooks/Integrations/useGarminWorkoutPush', () => ({
   useGarminLinked: jest.fn(),
   usePushRunWorkoutToGarminMutation: jest.fn(),
 }));

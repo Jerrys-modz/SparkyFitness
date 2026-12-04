@@ -221,3 +221,26 @@ export const pushRunWorkoutToGarmin = (
     method: 'POST',
     body: JSON.stringify(date ? { date } : {}),
   });
+
+export interface PushStrengthWorkoutResult {
+  status: 'pushed';
+  workoutId: number | string;
+  date: string;
+  name: string;
+  exercises: number;
+  /** Exercises Garmin's catalog had no name for; they go up as generic steps. */
+  unmatched: string[];
+}
+
+/** Sends a saved strength workout to Garmin Connect, scheduled on `date`. */
+export const pushStrengthWorkoutToGarmin = (
+  presetId: string | number,
+  date?: string
+): Promise<PushStrengthWorkoutResult> =>
+  apiCall('/integrations/garmin/push-strength-workout', {
+    method: 'POST',
+    body: JSON.stringify({
+      preset_id: String(presetId),
+      ...(date ? { date } : {}),
+    }),
+  });

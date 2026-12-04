@@ -736,6 +736,61 @@ async function pushRunWorkout(
   }
 }
 
+/**
+ * Uploads one strength workout to Garmin Connect and schedules it on `date`.
+ * `unmatched` lists exercises Garmin's catalog had no name for.
+ */
+async function pushStrengthWorkout(
+  userId: string,
+  workout: {
+    name: string;
+    date: string;
+    exercises: {
+      name: string;
+      sets: {
+        reps: number | null;
+        weight_kg: number | null;
+        duration_seconds: number | null;
+        rest_seconds: number | null;
+      }[];
+    }[];
+  }
+): Promise<{ workoutId: number | string; unmatched: string[] }> {
+  try {
+    const tokens = await getDecryptedGarminTokens(userId);
+    const response = await postWithRetry<{
+      workout_id?: number | string;
+      unmatched?: string[];
+      new_tokens?: GarminTokenPayload;
+    }>(`${GARMIN_MICROSERVICE_URL}/workouts/push_strength`, {
+      user_id: userId,
+      tokens,
+      ...workout,
+    });
+    if (response.data.new_tokens) {
+      await saveRefreshedGarminTokens(userId, tokens, response.data.new_tokens);
+    }
+    if (response.data.workout_id === undefined) {
+      throw new Error('Garmin did not return a workout id.');
+    }
+    return {
+      workoutId: response.data.workout_id,
+      unmatched: response.data.unmatched ?? [],
+    };
+  } catch (error: unknown) {
+    const { detail, errorData } = formatGarminMicroserviceError(error);
+    log(
+      'error',
+      `Error pushing strength workout for user ${userId}:`,
+      errorData
+    );
+    throw garminServiceError(
+      `Failed to send the workout to Garmin: ${detail}`,
+      error
+    );
+  }
+}
+
 async function requestGarminMicroserviceHealth(): Promise<boolean> {
   try {
     await axios.get(`${GARMIN_MICROSERVICE_URL}/`, {
@@ -763,6 +818,7 @@ export {
   fetchGarminActivitiesAndWorkouts,
   fetchGarminNutritionDiary,
   pushRunWorkout,
+  pushStrengthWorkout,
   formatGarminMicroserviceError,
   checkGarminMicroserviceHealth,
 };
@@ -779,6 +835,7 @@ export default {
   fetchGarminActivitiesAndWorkouts,
   fetchGarminNutritionDiary,
   pushRunWorkout,
+  pushStrengthWorkout,
   formatGarminMicroserviceError,
   checkGarminMicroserviceHealth,
 };

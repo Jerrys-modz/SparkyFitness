@@ -9,7 +9,7 @@ import { useHiddenWebTabs } from '@/hooks/Settings/useHiddenWebTabs';
 import {
   useGarminLinked,
   usePushRunWorkoutToGarminMutation,
-} from '@/hooks/Integrations/useGarminRunWorkout';
+} from '@/hooks/Integrations/useGarminWorkoutPush';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import {
   useCompleteRunProgramWorkoutMutation,
