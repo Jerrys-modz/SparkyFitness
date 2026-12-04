@@ -9,6 +9,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  TextInput,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
@@ -34,7 +35,8 @@ import type { RootStackScreenProps } from '../types/navigation';
 
 type LogScreenProps = RootStackScreenProps<'Logs'>;
 
-const MAX_LOGS_TO_LOAD = 1000;
+// The stored window (1000) plus the entries kept past it (LogService).
+const MAX_LOGS_TO_LOAD = 1100;
 const LEVEL_CHIPS: {
   status: LogStatus;
   color: string;
@@ -179,6 +181,10 @@ const LogScreen: React.FC<LogScreenProps> = ({ navigation }) => {
   const activeWorkoutBarPadding = useActiveWorkoutBarPadding('stack');
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [selectedStatuses, setSelectedStatuses] = useState<LogStatus[]>([]);
+  const [search, setSearch] = useState('');
+  const searchPlaceholderColor = useCSSVariable(
+    '--color-text-secondary'
+  ) as string;
 
   const loadLogs = async (): Promise<void> => {
     const stored = await getLogs(0, MAX_LOGS_TO_LOAD, 'all');
@@ -289,9 +295,18 @@ const LogScreen: React.FC<LogScreenProps> = ({ navigation }) => {
   };
 
   const filteredLogs = useMemo(() => {
-    if (selectedStatuses.length === 0) return logs;
-    return logs.filter((log) => selectedStatuses.includes(log.status));
-  }, [logs, selectedStatuses]);
+    const byStatus =
+      selectedStatuses.length === 0
+        ? logs
+        : logs.filter((log) => selectedStatuses.includes(log.status));
+    const needle = search.trim().toLowerCase();
+    if (!needle) return byStatus;
+    return byStatus.filter(
+      (log) =>
+        log.message.toLowerCase().includes(needle) ||
+        log.details.some((detail) => detail.toLowerCase().includes(needle))
+    );
+  }, [logs, selectedStatuses, search]);
 
   const allActive = selectedStatuses.length === 0;
 
@@ -320,6 +335,20 @@ const LogScreen: React.FC<LogScreenProps> = ({ navigation }) => {
 
   const ListHeader = (
     <View>
+      <TextInput
+        className="bg-surface rounded-xl px-4 py-3 mb-3 text-text-primary"
+        value={search}
+        onChangeText={setSearch}
+        placeholder={t('logScreen.searchPlaceholder', {
+          defaultValue: 'Search logs',
+        })}
+        placeholderTextColor={searchPlaceholderColor}
+        autoCapitalize="none"
+        autoCorrect={false}
+        clearButtonMode="while-editing"
+        returnKeyType="search"
+        testID="log-search-input"
+      />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

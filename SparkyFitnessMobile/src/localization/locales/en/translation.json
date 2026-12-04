@@ -5408,6 +5408,7 @@
   },
   "logScreen": {
     "title": "Logs",
+    "searchPlaceholder": "Search logs",
     "all": "All",
     "clearLogs": "Clear logs",
     "filterSaveFailed": "Failed to save log filter.",

@@ -938,6 +938,41 @@ describe('LogService', () => {
       expect(logs[0].message).toBe('New 9');
     });
 
+    test('a watch run line outlives a burst of newer entries', async () => {
+      const existing = [
+        {
+          timestamp: new Date().toISOString(),
+          message: '[WatchRun] run indoor: Apple Health: mode=own',
+          status: 'INFO',
+          details: [],
+        },
+        ...Array.from({ length: 999 }, (_, i) => ({
+          timestamp: new Date().toISOString(),
+          message: `Old ${i}`,
+          status: 'INFO',
+          details: [],
+        })),
+      ];
+      await AsyncStorage.setItem('app_logs', JSON.stringify(existing));
+
+      for (let i = 0; i < 30; i++) {
+        await addLog(`Burst ${i}`, 'ERROR');
+      }
+      await _flushBuffer();
+
+      const logs = JSON.parse((await AsyncStorage.getItem('app_logs'))!);
+      expect(
+        logs.some((log: { message: string }) =>
+          log.message.startsWith('[WatchRun]')
+        )
+      ).toBe(true);
+      expect(
+        logs.filter(
+          (log: { message: string }) => !log.message.startsWith('[WatchRun]')
+        ).length
+      ).toBe(1000);
+    });
+
     test('_resetForTesting clears all buffer state', async () => {
       await addLog('Should be cleared');
 

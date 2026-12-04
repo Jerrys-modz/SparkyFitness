@@ -74,6 +74,24 @@ const THRESHOLD_TO_STATUSES: Record<LogThreshold, LogStatus[]> = {
 const FLUSH_INTERVAL_MS = 5000;
 const FLUSH_THRESHOLD = 20;
 const MAX_LOG_ENTRIES = 1000;
+// Lines that explain a one-off event the person may only look at days later
+// (what Apple Health did with a watch run's distance). A burst of errors fills
+// the 1000-entry window in hours and would push them out, so they are kept
+// beside it, a few of them and for longer.
+const PINNED_PREFIX = '[WatchRun]';
+const MAX_PINNED_ENTRIES = 40;
+const PINNED_DAYS_TO_KEEP = 30;
+const isPinned = (entry: LogEntry): boolean =>
+  entry.message.startsWith(PINNED_PREFIX);
+
+/** Newest-first entries cut to the window, with the pinned ones kept past it. */
+const trimToWindow = (entries: LogEntry[]): LogEntry[] => {
+  const pinned = new Set(entries.filter(isPinned).slice(0, MAX_PINNED_ENTRIES));
+  const rest = new Set(
+    entries.filter((entry) => !pinned.has(entry)).slice(0, MAX_LOG_ENTRIES)
+  );
+  return entries.filter((entry) => pinned.has(entry) || rest.has(entry));
+};
 const MAX_FLUSH_FAILURES = 3;
 
 let cachedCaptureLevel: LogThreshold | null = null;
@@ -185,10 +203,7 @@ const flushBuffer = async (): Promise<void> => {
   const doFlush = async (): Promise<void> => {
     try {
       const existingLogs = await loadPersistedLogs();
-      const merged = [...entriesToFlush, ...existingLogs].slice(
-        0,
-        MAX_LOG_ENTRIES
-      );
+      const merged = trimToWindow([...entriesToFlush, ...existingLogs]);
       // Kept in memory so the next flush does not re-read and re-parse the
       // whole store. A burst of sync errors used to flush every 20 entries,
       // each flush parsing and re-serializing the full ~240 KB of logs on the
@@ -291,9 +306,13 @@ export const pruneLogs = async (daysToKeep: number = 3): Promise<void> => {
     cutoffDate.setDate(cutoffDate.getDate() - daysToKeep);
     cutoffDate.setHours(0, 0, 0, 0); // Set to beginning of the day
 
+    const pinnedCutoff = new Date();
+    pinnedCutoff.setDate(pinnedCutoff.getDate() - PINNED_DAYS_TO_KEEP);
+    pinnedCutoff.setHours(0, 0, 0, 0);
+
     const filteredLogs = logs.filter((log) => {
       const logDate = new Date(log.timestamp);
-      return logDate >= cutoffDate;
+      return logDate >= (isPinned(log) ? pinnedCutoff : cutoffDate);
     });
 
     const removedCount = logs.length - filteredLogs.length;
