@@ -17,6 +17,10 @@ import {
   completeProgramWorkout,
   useRunProgram,
 } from '../../services/runProgramService';
+import {
+  useGarminLinked,
+  useSendRunWorkoutToGarmin,
+} from '../../hooks/useGarminWorkoutPush';
 import { useTrainingLoad } from '../../hooks/useTrainingLoad';
 import { useRefetchOnFocus } from '../../hooks/useRefetchOnFocus';
 import { addLog } from '../../services/LogService';
@@ -59,6 +63,8 @@ const RunProgramBanner: React.FC<{
     refetch,
   } = useRunProgram();
   const { load } = useTrainingLoad();
+  const garminLinked = useGarminLinked();
+  const sendToGarmin = useSendRunWorkoutToGarmin();
   // The program may have changed on another device or through Sparky.
   useRefetchOnFocus(refetch, true);
 
@@ -218,6 +224,20 @@ const RunProgramBanner: React.FC<{
       </View>
       {isToday ? (
         <ZoneCheckNote program={status.program} workout={workout} />
+      ) : null}
+      {/* The server sends the program's next workout, so only offer it for that one. */}
+      {isToday && garminLinked && run.index === status.done ? (
+        <Button
+          variant="outline"
+          className="mt-3"
+          onPress={() => sendToGarmin.mutate(today)}
+          disabled={sendToGarmin.isPending}
+          testID="run-program-send-to-garmin"
+        >
+          {sendToGarmin.isPending
+            ? t('garminPush.sending', { defaultValue: 'Sending…' })
+            : t('garminPush.send', { defaultValue: 'Send to Garmin' })}
+        </Button>
       ) : null}
       {ease ? (
         <View className="mt-3 pt-3 border-t border-border-subtle">

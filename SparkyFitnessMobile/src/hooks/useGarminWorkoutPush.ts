@@ -1,0 +1,98 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import Toast from 'react-native-toast-message';
+import {
+  fetchGarminLinked,
+  pushRunWorkoutToGarmin,
+  pushStrengthWorkoutToGarmin,
+} from '../services/api/garminApi';
+import { addLog } from '../services/LogService';
+import { garminLinkedQueryKey } from './queryKeys';
+
+/**
+ * Whether Garmin Connect is linked on the server. A server that cannot say
+ * (offline, or older than the route) reads as not linked, so the buttons that
+ * need it simply stay out of the way.
+ */
+export function useGarminLinked(): boolean {
+  const query = useQuery({
+    queryKey: garminLinkedQueryKey,
+    queryFn: fetchGarminLinked,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  });
+  return query.data === true;
+}
+
+function useSendFailedToast() {
+  const { t } = useTranslation();
+  return (error: unknown) => {
+    addLog(`[Garmin] Could not send the workout: ${error}`, 'WARNING');
+    Toast.show({
+      type: 'error',
+      text1: t('garminPush.error', {
+        defaultValue: 'Could not send the workout to Garmin Connect',
+      }),
+      text2: t('common.tryAgain', { defaultValue: 'Please try again.' }),
+    });
+  };
+}
+
+/** Sends the run program's next workout to Garmin Connect and says how it went. */
+export function useSendRunWorkoutToGarmin() {
+  const { t } = useTranslation();
+  const failed = useSendFailedToast();
+  return useMutation({
+    mutationFn: (date: string) => pushRunWorkoutToGarmin(date),
+    onSuccess: (result) => {
+      Toast.show({
+        type: 'success',
+        text1:
+          result.status === 'pushed'
+            ? t('garminPush.sent', { defaultValue: 'Sent to Garmin Connect' })
+            : t('garminPush.nothing', {
+                defaultValue: 'No workout to send',
+              }),
+        text2:
+          result.status === 'pushed'
+            ? t('garminPush.sentHint', {
+                name: result.name,
+                defaultValue:
+                  '{{name}} will reach your watch with its next sync, under Training → Workouts.',
+              })
+            : undefined,
+      });
+    },
+    onError: failed,
+  });
+}
+
+/** Sends a saved strength workout to Garmin Connect and says how it went. */
+export function useSendPresetToGarmin() {
+  const { t } = useTranslation();
+  const failed = useSendFailedToast();
+  return useMutation({
+    mutationFn: ({ presetId, date }: { presetId: string; date: string }) =>
+      pushStrengthWorkoutToGarmin(presetId, date),
+    onSuccess: (result) => {
+      Toast.show({
+        type: 'success',
+        text1: t('garminPush.sent', { defaultValue: 'Sent to Garmin Connect' }),
+        text2:
+          result.unmatched.length > 0
+            ? t('garminPush.sentUnmatched', {
+                name: result.name,
+                exercises: result.unmatched.join(', '),
+                defaultValue:
+                  '{{name}} will reach your watch with its next sync. Garmin has no exact match for: {{exercises}}. They are sent as generic steps with their names as notes.',
+              })
+            : t('garminPush.sentHint', {
+                name: result.name,
+                defaultValue:
+                  '{{name}} will reach your watch with its next sync, under Training → Workouts.',
+              }),
+      });
+    },
+    onError: failed,
+  });
+}
