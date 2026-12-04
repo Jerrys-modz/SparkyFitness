@@ -7540,6 +7540,8 @@
     "simulatorFailed": "Could not switch the Garmin link. Try again.",
     "simulatorRestart": "If the Garmin link was already running, force stop the app from its App info screen in Android settings, then open it again to switch.",
     "watchesTitle": "Watches",
+    "chooseWatches": "Choose watches in Garmin Connect",
+    "noWatchesIos": "No watch chosen yet. Use Choose watches in Garmin Connect above.",
     "noWatches": "No Garmin watch found. Pair your watch in the Garmin Connect app.",
     "unnamedWatch": "Garmin watch",
     "connected": "Connected",

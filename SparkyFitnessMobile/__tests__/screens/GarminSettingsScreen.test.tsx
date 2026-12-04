@@ -354,6 +354,8 @@ describe('GarminSettingsScreen', () => {
   });
 
   test('says no watch was found only once the link is ready', async () => {
+    const originalOs = Platform.OS;
+    Platform.OS = 'android';
     garminStatus.mockResolvedValue({ state: 'starting', devices: [] });
     renderScreen();
     await screen.findByText('Connecting to Garmin Connect…');
@@ -366,6 +368,27 @@ describe('GarminSettingsScreen', () => {
     expect(screen.getByTestId('garmin-no-watches')).toHaveTextContent(
       'No Garmin watch found. Pair your watch in the Garmin Connect app.'
     );
+    Platform.OS = originalOs;
+  });
+
+  test('on iOS offers the Garmin Connect watch picker', async () => {
+    const originalOs = Platform.OS;
+    const pickGarminDevices = jest.fn(() => Promise.resolve());
+    Platform.OS = 'ios';
+    (watch as { pickGarminDevices?: unknown }).pickGarminDevices =
+      pickGarminDevices;
+    try {
+      garminStatus.mockResolvedValue({ state: 'ready', devices: [] });
+      renderScreen();
+      fireEvent.press(await screen.findByTestId('garmin-choose-watches'));
+      expect(pickGarminDevices).toHaveBeenCalled();
+      expect(screen.getByTestId('garmin-no-watches')).toHaveTextContent(
+        'No watch chosen yet. Use Choose watches in Garmin Connect above.'
+      );
+    } finally {
+      Platform.OS = originalOs;
+      delete (watch as { pickGarminDevices?: unknown }).pickGarminDevices;
+    }
   });
 
   test('a late first answer does not replace a newer event', async () => {

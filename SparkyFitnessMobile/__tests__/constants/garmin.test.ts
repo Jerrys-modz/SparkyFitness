@@ -58,8 +58,17 @@ describe('isGarminWatchEnabled', () => {
     expect(isGarminWatchEnabled()).toBe(true);
   });
 
-  test('is off on iOS and on a module without Garmin', () => {
+  test('is on in an iOS development build whose native link is available', () => {
     Platform.OS = 'ios';
+    expect(isGarminWatchEnabled()).toBe(true);
+
+    // A build without the Connect IQ framework reports the link unavailable.
+    isGarminAvailable.mockReturnValueOnce(false);
+    expect(isGarminWatchEnabled()).toBe(false);
+  });
+
+  test('is off on other platforms and on a module without Garmin', () => {
+    Platform.OS = 'web';
     expect(isGarminWatchEnabled()).toBe(false);
 
     Platform.OS = 'android';

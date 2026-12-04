@@ -2,7 +2,7 @@
 
 Longer notes for the "Garmin" section of [`SparkyFitnessMobile/AGENTS.md`](../AGENTS.md).
 
-The Garmin port of the Apple Watch app is built one feature at a time (the Apple Watch inventory lists every feature). Shipped so far: the bridge and the **Goals** page with its glance. Android only; there is no iOS bridge.
+The Garmin port of the Apple Watch app is built one feature at a time (the Apple Watch inventory lists every feature). Shipped so far: the bridge and the **Goals** page with its glance. Android has a tested transport; iOS has an untested one (see [iOS](#ios)).
 
 Until the watch app is on the Connect IQ Store, the whole feature is on only in development builds: `isGarminWatchEnabled()` (`src/constants/garmin.ts`) is `Platform.OS === 'android' && (__DEV__ || GARMIN_WATCH_APP_RELEASED) && isGarminAvailable()`, and it gates the Settings row, the sync and every start from JS. A release build therefore starts the Connect IQ SDK only if a flag left by a development build of the same package makes the process start it (see Phone side), and its UI clears that flag the first time it runs; that keeps the SDK's exported broadcast receiver off ordinary installs. Flip `GARMIN_WATCH_APP_RELEASED` when the store listing exists.
 
@@ -115,3 +115,9 @@ So `GarminLink` probes instead of trusting the call (`GarminBinder.kt`): once th
 ## Not yet
 
 Everything else in the Apple Watch inventory. Notably: no outbox or acknowledgements yet (they come with the Water page), no complications, no page order from the phone, no iOS bridge, no receiving while the phone app's process is dead unless Garmin approves binder delivery, and no translations or i18n audit for the watch strings yet (`scripts/i18n-audit` covers the Apple Watch only).
+
+## iOS
+
+`modules/watch-connectivity/ios/GarminLink.swift` is the iOS transport (a second thin layer; `GarminProtocol.swift` holds the pure rules, mirroring `GarminProtocol.kt` and `GarminWire.kt`). It exposes the same JS API as Android, and `isGarminWatchEnabled()` allows iOS. It is **unverified**: written without the Connect IQ iOS SDK, which is not vendored, and never compiled or run. Without `ConnectIQ.xcframework` it compiles to a stub that reports the link unavailable. Setup and what to check: `modules/watch-connectivity/ios/README-garmin.md`.
+
+Differences from Android: the SDK cannot list watches, so Settings → Garmin has **Choose watches in Garmin Connect** (`pickGarminDevices`), which opens Garmin Connect's picker and returns through the `sparkyfitness-ciq://` scheme (`GarminAppDelegateSubscriber`, `plugins/withGarminIos.ts`); the picked watches are kept in UserDefaults. There is no binder delivery or simulator mode (`delivery` is `broadcast` or `none`). iOS suspends the app, so watch messages arrive only while it is alive.

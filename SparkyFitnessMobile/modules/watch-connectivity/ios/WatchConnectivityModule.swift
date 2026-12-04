@@ -370,8 +370,20 @@ public class WatchConnectivityModule: Module {
             "onRunCue",
             "onRunFinished",
             "onRunEffort",
-            "onRouteLibrary"
+            "onRouteLibrary",
+            "onGarminStatusChange",
+            "onGarminResync"
         )
+
+        // JS listens for onGarminResync only while the Garmin feature is on; with
+        // no listener the link answers a watch from its own cache.
+        OnStartObserving("onGarminResync") {
+            GarminLink.shared.setResyncListening(true)
+        }
+
+        OnStopObserving("onGarminResync") {
+            GarminLink.shared.setResyncListening(false)
+        }
 
         OnCreate {
             self.heartRateAccess.sync {
@@ -649,6 +661,61 @@ public class WatchConnectivityModule: Module {
                 self?.sendEvent("onRouteLibrary", report)
             }
             self.delegateHandler.activate()
+
+            GarminLink.shared.onStatusChange = { [weak self] status in
+                self?.sendEvent("onGarminStatusChange", status)
+            }
+            GarminLink.shared.onResync = { [weak self] deviceId, reason in
+                self?.sendEvent("onGarminResync", ["deviceId": deviceId, "reason": reason.rawValue])
+            }
+            // A Garmin watch's request only asks JS for a fresh context push.
+            GarminLink.shared.onInboundRequest = { [weak self] in
+                self?.sendEvent("onContextRequest", ["source": "garmin"])
+            }
+        }
+
+        // Garmin (Connect IQ). Nothing here starts the SDK until JS calls
+        // startGarmin, so installs that do not use Garmin never touch it.
+        Function("isGarminAvailable") { () -> Bool in
+            GarminLink.shared.isAvailable
+        }
+
+        AsyncFunction("startGarmin") { (promise: Promise) in
+            GarminLink.shared.start { promise.resolve($0) }
+        }
+
+        AsyncFunction("stopGarmin") { (promise: Promise) in
+            GarminLink.shared.stop { promise.resolve() }
+        }
+
+        AsyncFunction("garminStatus") { (promise: Promise) in
+            GarminLink.shared.status { promise.resolve($0) }
+        }
+
+        AsyncFunction("clearGarminAccount") { (promise: Promise) in
+            GarminLink.shared.clearAccount { promise.resolve() }
+        }
+
+        AsyncFunction("getGarminSnapshotCache") { () -> [String: Any]? in
+            GarminLink.shared.snapshotCache()
+        }
+
+        AsyncFunction("setGarminSnapshotCache") { (message: [String: Any]?) in
+            GarminLink.shared.setSnapshotCache(message)
+        }
+
+        AsyncFunction("sendGarminMessage") { (deviceId: String, message: [String: Any], promise: Promise) in
+            GarminLink.shared.send(deviceId: deviceId, message: message) { promise.resolve($0.rawValue) }
+        }
+
+        AsyncFunction("openGarminApp") { (deviceId: String, promise: Promise) in
+            GarminLink.shared.openApp(deviceId: deviceId) { promise.resolve($0) }
+        }
+
+        // iOS only: Garmin Connect's device picker (Android reads the watch list
+        // from Garmin Connect itself). Comes back through GarminAppDelegateSubscriber.
+        AsyncFunction("pickGarminDevices") { () in
+            GarminLink.shared.showDeviceSelection()
         }
 
         Function("isSupported") { () -> Bool in

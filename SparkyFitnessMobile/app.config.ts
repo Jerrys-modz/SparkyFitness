@@ -356,6 +356,8 @@ export default ({ config }: ConfigContext): Partial<ExpoConfig> => {
       './plugins/withTabletRotation',
       './plugins/withWorkoutNotification',
       './plugins/withWearOs',
+      // Return URL scheme and query scheme for the Garmin Connect IQ link on iOS.
+      './plugins/withGarminIos',
       './plugins/withEnrichedMarkdownNoMath',
       [
         'react-native-maps',

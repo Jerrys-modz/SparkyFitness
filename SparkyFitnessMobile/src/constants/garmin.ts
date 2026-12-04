@@ -30,9 +30,10 @@ export function canUseGarminSimulator(): boolean {
 }
 
 /**
- * Whether this install talks to Garmin watches: Android, a development build
- * (or a released watch app), and Garmin Connect installed (or the development
- * simulator switch on, which the native `isGarminAvailable` also reports). The install is
+ * Whether this install talks to Garmin watches: Android or iOS, a development
+ * build (or a released watch app), and the native link available (Android:
+ * Garmin Connect installed, or the development simulator switch on; iOS: built
+ * with the Connect IQ framework, see `plugins/withGarminIos.ts`). The install is
  * checked again on every call, so Garmin Connect installed while the app runs
  * is picked up the next time this is asked. Every Garmin path goes through
  * it: the Settings row, the sync, its subscriptions and the native link
@@ -40,7 +41,7 @@ export function canUseGarminSimulator(): boolean {
  */
 export function isGarminWatchEnabled(): boolean {
   return (
-    Platform.OS === 'android' &&
+    (Platform.OS === 'android' || Platform.OS === 'ios') &&
     (__DEV__ || GARMIN_WATCH_APP_RELEASED) &&
     WatchConnectivity?.isGarminAvailable?.() === true
   );

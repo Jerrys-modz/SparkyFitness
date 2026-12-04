@@ -1,7 +1,8 @@
 {
   "platforms": ["ios", "android"],
   "ios": {
-    "modules": ["WatchConnectivityModule"]
+    "modules": ["WatchConnectivityModule"],
+    "appDelegateSubscribers": ["GarminAppDelegateSubscriber"]
   },
   "android": {
     "modules": ["expo.modules.watchconnectivity.WatchConnectivityModule"]

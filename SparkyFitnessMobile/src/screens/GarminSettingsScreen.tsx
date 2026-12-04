@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, ScrollView, Text, View } from 'react-native';
+import { AppState, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TFunction } from 'i18next';
 
@@ -405,6 +405,20 @@ const GarminSettingsScreen: React.FC<GarminSettingsScreenProps> = () => {
           ) : null}
         </View>
 
+        {Platform.OS === 'ios' && WatchConnectivity?.pickGarminDevices ? (
+          // iOS cannot list watches by itself: Garmin Connect's picker does.
+          <Button
+            testID="garmin-choose-watches"
+            variant="outline"
+            className="mt-4"
+            onPress={() => void WatchConnectivity?.pickGarminDevices?.()}
+          >
+            {t('garminSettings.chooseWatches', {
+              defaultValue: 'Choose watches in Garmin Connect',
+            })}
+          </Button>
+        ) : null}
+
         {showWatches ? (
           <>
             <Text className="text-text-primary text-base font-semibold mt-6 mb-1">
@@ -415,10 +429,15 @@ const GarminSettingsScreen: React.FC<GarminSettingsScreenProps> = () => {
                 testID="garmin-no-watches"
                 className="text-text-secondary text-sm"
               >
-                {t('garminSettings.noWatches', {
-                  defaultValue:
-                    'No Garmin watch found. Pair your watch in the Garmin Connect app.',
-                })}
+                {Platform.OS === 'ios'
+                  ? t('garminSettings.noWatchesIos', {
+                      defaultValue:
+                        'No watch chosen yet. Use Choose watches in Garmin Connect above.',
+                    })
+                  : t('garminSettings.noWatches', {
+                      defaultValue:
+                        'No Garmin watch found. Pair your watch in the Garmin Connect app.',
+                    })}
               </Text>
             ) : (
               <View className="gap-3">
