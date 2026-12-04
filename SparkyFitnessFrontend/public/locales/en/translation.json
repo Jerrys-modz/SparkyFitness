@@ -10506,11 +10506,16 @@
   },
   "trainingPrograms": {
     "banner": {
+      "garminError": "Could not send the workout to Garmin Connect.",
+      "garminNothing": "No workout to send",
+      "garminSent": "Sent to Garmin Connect",
+      "garminSentHint": "{{name}} will reach your watch with its next sync, under Training → Workouts.",
       "markDone": "Mark as done",
       "open": "Open program",
       "program": "Training program: {{name}}",
       "scheduled": "Scheduled",
       "scheduledToday": "Scheduled Today",
+      "sendToGarmin": "Send to Garmin",
       "title": "{{title}} · {{minutes}} min",
       "upNext": "Up next"
     },

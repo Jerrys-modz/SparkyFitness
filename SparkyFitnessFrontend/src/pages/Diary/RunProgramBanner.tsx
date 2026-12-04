@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Watch } from 'lucide-react';
 import { planMinutes, programRunForDate, todayInZone } from '@workspace/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { useHiddenWebTabs } from '@/hooks/Settings/useHiddenWebTabs';
+import {
+  useGarminLinked,
+  usePushRunWorkoutToGarminMutation,
+} from '@/hooks/Integrations/useGarminRunWorkout';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import {
   useCompleteRunProgramWorkoutMutation,
@@ -36,6 +40,8 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
   const { program, status, enabled, schedule, doneDay } =
     useRunProgram(!isActingOnBehalf);
   const complete = useCompleteRunProgramWorkoutMutation();
+  const garminLinked = useGarminLinked(!isActingOnBehalf);
+  const pushToGarmin = usePushRunWorkoutToGarminMutation();
   const today = todayInZone(timezone);
 
   if (isActingOnBehalf || !program || !status || !enabled) return null;
@@ -101,23 +107,36 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
           )}
         </p>
       </div>
-      {isToday ? (
-        <Button
-          size="sm"
-          variant="outline"
-          className="shrink-0"
-          disabled={complete.isPending}
-          onClick={() =>
-            complete.mutate({
-              index: run.index,
-              program_id: program.program_id,
-              day: today,
-            })
-          }
-        >
-          {t('trainingPrograms.banner.markDone', 'Mark as done')}
-        </Button>
-      ) : null}
+      <div className="flex shrink-0 flex-wrap gap-2">
+        {/* The server sends the program's next workout, so only offer it for that one. */}
+        {isToday && garminLinked && run.index === status.done ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pushToGarmin.isPending}
+            onClick={() => pushToGarmin.mutate(today)}
+          >
+            <Watch className="mr-1.5 h-3.5 w-3.5" />
+            {t('trainingPrograms.banner.sendToGarmin', 'Send to Garmin')}
+          </Button>
+        ) : null}
+        {isToday ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={complete.isPending}
+            onClick={() =>
+              complete.mutate({
+                index: run.index,
+                program_id: program.program_id,
+                day: today,
+              })
+            }
+          >
+            {t('trainingPrograms.banner.markDone', 'Mark as done')}
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 };
