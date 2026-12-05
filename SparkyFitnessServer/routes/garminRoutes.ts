@@ -12,6 +12,7 @@ import moment from 'moment';
 import garminService from '../services/garminService.js';
 import {
   pushNextRunWorkoutToGarmin,
+  pushRunProgramWeekToGarmin,
   pushPresetToGarmin,
 } from '../services/garminWorkoutPushService.js';
 import { isDayString } from '@workspace/shared';
@@ -757,6 +758,60 @@ router.post(
         req.userId,
         req.authenticatedUserId,
         date,
+        indoor === true
+      );
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+/**
+ * @swagger
+ * /integrations/garmin/push-run-week:
+ *   post:
+ *     summary: Send the coming week of run program workouts to Garmin Connect
+ *     description: Uploads each workout the program schedules in the next 7 days as a structured Garmin workout on its day (with no weekdays chosen, only the next workout, for today). A workout already on Garmin under the same name is replaced instead of duplicated.
+ *     tags: [External Integrations]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               indoor: { type: 'boolean', description: 'Treadmill runs: pace bands are left off and heart-rate bands kept.' }
+ *     responses:
+ *       200:
+ *         description: '`{ status: "pushed", workouts: [{ date, name, workoutId, replaced }] }` or `{ status: "no_workout" }`.'
+ *       400:
+ *         description: Garmin is not linked or indoor is not a boolean.
+ */
+router.post(
+  '/push-run-week',
+  authenticate,
+  requireSelfActor,
+  checkPermissionMiddleware('diary'),
+  async (req, res, next) => {
+    try {
+      const indoor: unknown = req.body?.indoor;
+      if (indoor !== undefined && typeof indoor !== 'boolean') {
+        return res.status(400).json({ error: 'indoor must be a boolean.' });
+      }
+      const provider =
+        await externalProviderRepository.getExternalDataProviderByUserIdAndProviderName(
+          req.userId,
+          'garmin'
+        );
+      if (!provider) {
+        return res
+          .status(400)
+          .json({ error: 'Garmin Connect account not found for this user.' });
+      }
+      const result = await pushRunProgramWeekToGarmin(
+        req.userId,
+        req.authenticatedUserId,
         indoor === true
       );
       res.status(200).json(result);

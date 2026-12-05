@@ -108,6 +108,69 @@ class BuildRunningWorkoutTests(unittest.TestCase):
         step = steps_of(build_running_workout("Tempo", [pace_only], indoor=True))[0]
         self.assertEqual(step["targetType"]["workoutTargetTypeKey"], "no.target")
 
+    def test_meters_makes_a_distance_step(self):
+        steps = steps_of(
+            build_running_workout(
+                "400s",
+                [
+                    {"kind": "warmup", "seconds": 300},
+                    {"kind": "work", "seconds": 90, "meters": 400},
+                    {"kind": "recovery", "seconds": 120, "meters": 200},
+                ],
+            )
+        )
+        work, recovery = steps[1], steps[2]
+        self.assertEqual(work["endCondition"]["conditionTypeKey"], "distance")
+        self.assertEqual(work["endConditionValue"], 400.0)
+        self.assertEqual(work["stepType"]["stepTypeKey"], "interval")
+        self.assertEqual(recovery["endCondition"]["conditionTypeKey"], "distance")
+        self.assertEqual(recovery["endConditionValue"], 200.0)
+        self.assertEqual(recovery["stepType"]["stepTypeKey"], "recovery")
+
+    def test_identical_work_recovery_pairs_become_a_repeat_block(self):
+        work = {"kind": "work", "seconds": 60}
+        rest = {"kind": "recovery", "seconds": 90}
+        steps = steps_of(
+            build_running_workout(
+                "Intervals",
+                [{"kind": "warmup", "seconds": 300}]
+                + [work, rest] * 6
+                + [{"kind": "cooldown", "seconds": 300}],
+            )
+        )
+        self.assertEqual(
+            [s["stepType"]["stepTypeKey"] for s in steps],
+            ["warmup", "repeat", "cooldown"],
+        )
+        block = steps[1]
+        self.assertEqual(block["numberOfIterations"], 6)
+        self.assertEqual([s["stepOrder"] for s in block["workoutSteps"]], [3, 4])
+        self.assertEqual(steps[2]["stepOrder"], 5)
+
+    def test_a_single_or_uneven_pair_stays_flat(self):
+        steps = steps_of(
+            build_running_workout(
+                "Mixed",
+                [
+                    {"kind": "work", "seconds": 60},
+                    {"kind": "recovery", "seconds": 90},
+                    {"kind": "work", "seconds": 120},
+                    {"kind": "recovery", "seconds": 90},
+                ],
+            )
+        )
+        self.assertEqual(len(steps), 4)
+        self.assertNotIn("repeat", [s["stepType"]["stepTypeKey"] for s in steps])
+
+    def test_a_trailing_work_step_after_repeats_is_kept(self):
+        work = {"kind": "work", "seconds": 60}
+        rest = {"kind": "recovery", "seconds": 60}
+        steps = steps_of(build_running_workout("Run walk", [work, rest] * 3 + [work]))
+        self.assertEqual(
+            [s["stepType"]["stepTypeKey"] for s in steps], ["repeat", "interval"]
+        )
+        self.assertEqual(steps[0]["numberOfIterations"], 3)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,6 +11,7 @@ import garminService from '../services/garminService.js';
 import externalProviderRepository from '../models/externalProviderRepository.js';
 import {
   pushNextRunWorkoutToGarmin,
+  pushRunProgramWeekToGarmin,
   pushPresetToGarmin,
 } from '../services/garminWorkoutPushService.js';
 
@@ -53,6 +54,7 @@ vi.mock('../integrations/garminconnect/garminConnectService.js', () => ({
 
 vi.mock('../services/garminWorkoutPushService.js', () => ({
   pushNextRunWorkoutToGarmin: vi.fn(),
+  pushRunProgramWeekToGarmin: vi.fn(),
   pushPresetToGarmin: vi.fn(),
 }));
 
@@ -385,6 +387,40 @@ describe('POST /integrations/garmin/push-run-workout', () => {
       .post('/integrations/garmin/push-run-workout')
       .send({});
     expect(unlinked.statusCode).toBe(400);
+  });
+});
+
+describe('POST /integrations/garmin/push-run-week', () => {
+  it('sends the week and passes the treadmill option through', async () => {
+    (
+      externalProviderRepository.getExternalDataProviderByUserIdAndProviderName as any
+    ).mockResolvedValue({ id: 'provider-1' });
+    vi.mocked(pushRunProgramWeekToGarmin).mockResolvedValue({
+      status: 'no_workout',
+    });
+    await request(app)
+      .post('/integrations/garmin/push-run-week')
+      .send({ indoor: true })
+      .expect(200);
+    expect(pushRunProgramWeekToGarmin).toHaveBeenLastCalledWith(
+      'user-123',
+      undefined,
+      true
+    );
+    await request(app)
+      .post('/integrations/garmin/push-run-week')
+      .send({ indoor: 1 })
+      .expect(400);
+  });
+
+  it('refuses an unlinked account', async () => {
+    (
+      externalProviderRepository.getExternalDataProviderByUserIdAndProviderName as any
+    ).mockResolvedValue(null);
+    await request(app)
+      .post('/integrations/garmin/push-run-week')
+      .send({})
+      .expect(400);
   });
 });
 
