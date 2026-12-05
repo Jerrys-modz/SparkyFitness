@@ -333,6 +333,7 @@ Being straight about the gaps:
 - **Recipes are not a first-class entity.** Recipe support comes via the meals system and Mealie/Tandoor import, not a dedicated recipe manager.
 - **Only a small social layer.** There is no feed and no following. [Challenges](/features/challenges) give friends on the same server a leaderboard or group goal, and sharing is otherwise delegated caregiver access, not a community.
 - **The recipe book is new.** Saved meals carry steps, times, tags and a source link, scale to another number of servings and can be imported from a web page, text or a photo, but there is no cook mode or shopping list yet.
+- **The recipe book is new.** Saved meals carry steps, times, tags and a source link, scale to another number of servings and can be imported from a web page, text or a photo, cooked step by step in cook mode and added to a shopping list.
 - **No social layer.** No feed, no challenges, no leaderboards. Sharing is delegated caregiver access, not a community.
 - **No grocery or shopping lists**, and no macro/carb cycling scheduling.
 - **No server-side reminders.** Medication and check-in reminders are local notifications from the mobile app; there is no background notification service, so cycle and ovulation reminders remain on the roadmap.

@@ -601,3 +601,5 @@ export const bloodPressureRangeQueryKey = (
   startDate: string,
   endDate: string
 ) => [...bloodPressureRootQueryKey, 'range', startDate, endDate] as const;
+/** The person's shopping list. */
+export const shoppingListQueryKey = ['shoppingList'] as const;
