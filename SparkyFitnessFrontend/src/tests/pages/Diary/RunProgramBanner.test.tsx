@@ -30,6 +30,7 @@ jest.mock('@/hooks/Exercises/useRunProgram', () => ({
 jest.mock('@/hooks/Integrations/useGarminWorkoutPush', () => ({
   useGarminLinked: jest.fn(),
   usePushRunWorkoutToGarminMutation: jest.fn(),
+  usePushRunWeekToGarminMutation: () => ({ mutate: pushWeekToGarmin }),
 }));
 
 let mockActingOnBehalf = false;
@@ -47,6 +48,7 @@ jest.mock('@/hooks/Settings/useHiddenWebTabs', () => ({
 const today = todayInZone('UTC');
 const complete = jest.fn();
 const pushToGarmin = jest.fn();
+const pushWeekToGarmin = jest.fn();
 
 const state = (program: RunProgramResponse | null) => ({
   program,
@@ -119,6 +121,15 @@ describe('Diary RunProgramBanner', () => {
     setup(makeRunProgram({ next_index: 1 }));
     fireEvent.click(screen.getByRole('button', { name: 'Send for treadmill' }));
     expect(pushToGarmin).toHaveBeenCalledWith({ date: today, indoor: true });
+  });
+
+  it('sends the coming week to Garmin from the banner', () => {
+    (useGarminLinked as jest.Mock).mockReturnValue(true);
+    setup(makeRunProgram({ next_index: 1 }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Send week to Garmin' })
+    );
+    expect(pushWeekToGarmin).toHaveBeenCalledWith(false);
   });
 
   it('drops the program link when the Exercises tab is hidden', () => {

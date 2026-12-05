@@ -8,9 +8,12 @@ from garminconnect.workout import (
     RunningWorkout,
     TargetType,
     WorkoutSegment,
+    ConditionType,
     create_cooldown_step,
+    create_distance_interval_step,
     create_interval_step,
     create_recovery_step,
+    create_repeat_group,
     create_warmup_step,
 )
 
@@ -55,19 +58,92 @@ def _target(step: dict[str, Any], indoor: bool = False) -> dict[str, Any]:
     return {}
 
 
+_DISTANCE_END = {
+    "conditionTypeId": ConditionType.DISTANCE,
+    "conditionTypeKey": "distance",
+    "displayOrder": 3,
+    "displayable": True,
+}
+
+
 def _build_step(step: dict[str, Any], order: int, indoor: bool = False):
+    """One Garmin step. A step with `meters` ends on distance, otherwise on time."""
     seconds = float(step["seconds"])
+    meters = step.get("meters")
     kind = step["kind"]
     target = _target(step, indoor)
-    if kind == "warmup" and not target:
-        return create_warmup_step(seconds, order)
-    if kind == "cooldown" and not target:
-        return create_cooldown_step(seconds, order)
-    if kind == "recovery" and not target:
-        return create_recovery_step(seconds, order)
-    if kind == "work" or target:
+    if kind == "work":
+        if meters:
+            return create_distance_interval_step(float(meters), order, **target)
         return create_interval_step(seconds, order, **target)
-    raise ValueError(f"Unknown step kind: {kind}")
+    if kind == "warmup":
+        built = (
+            create_interval_step(seconds, order, **target)
+            if target
+            else create_warmup_step(seconds, order)
+        )
+    elif kind == "cooldown":
+        built = (
+            create_interval_step(seconds, order, **target)
+            if target
+            else create_cooldown_step(seconds, order)
+        )
+    elif kind == "recovery":
+        built = (
+            create_interval_step(seconds, order, **target)
+            if target
+            else create_recovery_step(seconds, order)
+        )
+    else:
+        raise ValueError(f"Unknown step kind: {kind}")
+    if meters:
+        built.endCondition = dict(_DISTANCE_END)
+        built.endConditionValue = float(meters)
+    return built
+
+
+def _pair_repeats(steps: list[dict[str, Any]]) -> list[tuple[int, list[dict[str, Any]]]]:
+    """Fold runs of identical work + recovery pairs into (iterations, steps) blocks.
+
+    Everything else stays a single pass, so only a pattern that repeats at least
+    twice (6 x 400 m, 8 x run/walk) becomes a Garmin repeat block.
+    """
+    blocks: list[tuple[int, list[dict[str, Any]]]] = []
+    i = 0
+    while i < len(steps):
+        if (
+            i + 1 < len(steps)
+            and steps[i]["kind"] == "work"
+            and steps[i + 1]["kind"] == "recovery"
+        ):
+            pair = [steps[i], steps[i + 1]]
+            count = 1
+            while steps[i + 2 * count : i + 2 * count + 2] == pair:
+                count += 1
+            if count >= 2:
+                blocks.append((count, pair))
+                i += 2 * count
+                continue
+        blocks.append((1, [steps[i]]))
+        i += 1
+    return blocks
+
+
+def _build_steps(steps: list[dict[str, Any]], indoor: bool) -> list:
+    built: list = []
+    order = 1
+    for iterations, group in _pair_repeats(steps):
+        if iterations == 1:
+            built.append(_build_step(group[0], order, indoor))
+            order += 1
+            continue
+        children = [
+            _build_step(step, order + 1 + offset, indoor)
+            for offset, step in enumerate(group)
+        ]
+        built.append(create_repeat_group(iterations, children, order))
+        order += 1 + len(group)
+    return built
 
 
 def _description(activity: str, indoor: bool) -> str | None:
@@ -91,7 +167,7 @@ def build_running_workout(
     # Garmin Connect has no walking workout type, so a walking program goes up
     # as a running-type workout and says so in its description.
     sport_type = RUNNING_SPORT_TYPE
-    garmin_steps = [_build_step(step, index + 1, indoor) for index, step in enumerate(steps)]
+    garmin_steps = _build_steps(steps, indoor)
     workout = RunningWorkout(
         workoutName=name[:80],
         sportType=sport_type,

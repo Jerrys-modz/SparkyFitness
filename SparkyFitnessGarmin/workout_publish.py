@@ -1,0 +1,59 @@
+"""Upload a workout to Garmin Connect without piling up copies of it.
+
+Sending the same workout again (a re-tap, or the next day's push of a plan that
+was edited) replaces the template of that name in place and leaves the calendar
+alone when the workout is already on that day.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+PAGE = 100
+MAX_PAGES = 5
+
+
+def _same_workout(entry: dict[str, Any], workout_id: int | str) -> bool:
+    return str(entry.get("workoutId")) == str(workout_id)
+
+
+def find_workout_id(garmin: Any, name: str) -> int | str | None:
+    """The id of the person's own workout with exactly this name, if any."""
+    for page in range(MAX_PAGES):
+        workouts = garmin.get_workouts(
+            page * PAGE, PAGE, my_workouts_only=True
+        )
+        for workout in workouts or []:
+            if workout.get("workoutName") == name and workout.get("workoutId"):
+                return workout["workoutId"]
+        if not workouts or len(workouts) < PAGE:
+            return None
+    return None
+
+
+def is_scheduled(garmin: Any, workout_id: int | str, day: str) -> bool:
+    """Whether the workout is already on the calendar on `day`."""
+    entries = garmin.get_scheduled_workouts_by_period(day, day) or []
+    return any(_same_workout(entry, workout_id) for entry in entries)
+
+
+def publish_workout(garmin: Any, workout: dict[str, Any], day: str) -> dict[str, Any]:
+    """Create or replace the workout and make sure it is scheduled on `day`."""
+    existing = find_workout_id(garmin, workout["workoutName"])
+    if existing is not None:
+        garmin.update_workout(existing, {**workout, "workoutId": existing})
+        workout_id: int | str = existing
+    else:
+        uploaded = garmin.upload_workout(workout)
+        found = uploaded.get("workoutId") if isinstance(uploaded, dict) else None
+        if not found:
+            raise ValueError("Garmin did not return a workout id.")
+        workout_id = found
+    already = existing is not None and is_scheduled(garmin, workout_id, day)
+    if not already:
+        garmin.schedule_workout(workout_id, day)
+    return {
+        "workout_id": workout_id,
+        "replaced": existing is not None,
+        "already_scheduled": already,
+    }

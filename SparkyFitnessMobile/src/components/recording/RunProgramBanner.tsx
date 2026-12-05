@@ -19,6 +19,7 @@ import {
 } from '../../services/runProgramService';
 import {
   useGarminLinked,
+  useSendRunWeekToGarmin,
   useSendRunWorkoutToGarmin,
 } from '../../hooks/useGarminWorkoutPush';
 import { useTrainingLoad } from '../../hooks/useTrainingLoad';
@@ -65,6 +66,7 @@ const RunProgramBanner: React.FC<{
   const { load } = useTrainingLoad();
   const garminLinked = useGarminLinked();
   const sendToGarmin = useSendRunWorkoutToGarmin();
+  const sendWeekToGarmin = useSendRunWeekToGarmin();
   // The program may have changed on another device or through Sparky.
   useRefetchOnFocus(refetch, true);
 
@@ -250,6 +252,17 @@ const RunProgramBanner: React.FC<{
           {t('garminPush.sendTreadmill', {
             defaultValue: 'Send for treadmill',
           })}
+        </Button>
+      ) : null}
+      {isToday && garminLinked && run.index === status.done ? (
+        <Button
+          variant="outline"
+          className="mt-2"
+          onPress={() => sendWeekToGarmin.mutate(false)}
+          disabled={sendWeekToGarmin.isPending}
+          testID="run-program-send-week-to-garmin"
+        >
+          {t('garminPush.sendWeek', { defaultValue: 'Send week to Garmin' })}
         </Button>
       ) : null}
       {ease ? (

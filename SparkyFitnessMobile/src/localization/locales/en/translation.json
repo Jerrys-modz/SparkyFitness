@@ -12285,9 +12285,12 @@
     "nothing": "No workout to send",
     "send": "Send to Garmin",
     "sendTreadmill": "Send for treadmill",
+    "sendWeek": "Send week to Garmin",
     "sending": "Sending…",
     "sent": "Sent to Garmin Connect",
     "sentHint": "{{name}} will reach your watch with its next sync, under Training → Workouts.",
-    "sentUnmatched": "{{name}} will reach your watch with its next sync. Garmin has no exact match for: {{exercises}}. They are sent as generic steps with their names as notes."
+    "sentUnmatched": "{{name}} will reach your watch with its next sync. Garmin has no exact match for: {{exercises}}. They are sent as generic steps with their names as notes.",
+    "weekSentHint_one": "{{count}} workout is on your Garmin calendar and will reach your watch with its next sync.",
+    "weekSentHint_other": "{{count}} workouts are on your Garmin calendar and will reach your watch with its next sync."
   }
 }

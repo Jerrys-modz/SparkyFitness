@@ -8,6 +8,7 @@ import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { useHiddenWebTabs } from '@/hooks/Settings/useHiddenWebTabs';
 import {
   useGarminLinked,
+  usePushRunWeekToGarminMutation,
   usePushRunWorkoutToGarminMutation,
 } from '@/hooks/Integrations/useGarminWorkoutPush';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -42,6 +43,7 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
   const complete = useCompleteRunProgramWorkoutMutation();
   const garminLinked = useGarminLinked(!isActingOnBehalf);
   const pushToGarmin = usePushRunWorkoutToGarminMutation();
+  const pushWeekToGarmin = usePushRunWeekToGarminMutation();
   const today = todayInZone(timezone);
 
   if (isActingOnBehalf || !program || !status || !enabled) return null;
@@ -132,6 +134,20 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
             onClick={() => pushToGarmin.mutate({ date: today, indoor: true })}
           >
             {t('trainingPrograms.banner.sendTreadmill', 'Send for treadmill')}
+          </Button>
+        ) : null}
+        {isToday && garminLinked && run.index === status.done ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pushWeekToGarmin.isPending}
+            title={t(
+              'trainingPrograms.banner.sendWeekHint',
+              'Puts the workouts your program schedules in the next 7 days on your Garmin calendar. Sending again replaces them instead of adding copies.'
+            )}
+            onClick={() => pushWeekToGarmin.mutate(false)}
+          >
+            {t('trainingPrograms.banner.sendWeek', 'Send week to Garmin')}
           </Button>
         ) : null}
         {isToday ? (

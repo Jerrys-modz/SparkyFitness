@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { todayInZone, type RunProgramNextResponse } from '@workspace/shared';
+import {
+  addDays,
+  projectRuns,
+  todayInZone,
+  type RunProgramNextResponse,
+} from '@workspace/shared';
 import { loadUserTimezone } from '../utils/timezoneLoader.js';
 import { getRunProgram } from '../models/runProgramRepository.js';
 import { getWorkoutPresetById } from '../models/workoutPresetRepository.js';
@@ -12,6 +17,7 @@ type ProgramStep = NextWorkout['steps'][number];
 export interface GarminRunStep {
   kind: ProgramStep['kind'];
   seconds: number;
+  meters?: number;
   pace_min_seconds_per_km?: number;
   pace_max_seconds_per_km?: number;
   heart_rate_min_bpm?: number;
@@ -36,6 +42,7 @@ export function toGarminRunSteps(steps: ProgramStep[]): GarminRunStep[] {
   return steps.map((step) => ({
     kind: step.kind,
     seconds: step.seconds,
+    ...(step.meters ? { meters: step.meters } : {}),
     ...(step.pace
       ? {
           pace_min_seconds_per_km: step.pace.minSecondsPerKm,
@@ -92,6 +99,76 @@ export async function pushNextRunWorkoutToGarmin(
     steps,
   });
   return { status: 'pushed', workoutId, date: day, name, steps: steps.length };
+}
+
+export type PushRunWeekResult =
+  | { status: 'no_workout' }
+  | {
+      status: 'pushed';
+      workouts: {
+        date: string;
+        name: string;
+        workoutId: number | string;
+        replaced: boolean;
+      }[];
+    };
+
+/** Days ahead (today included) a week push schedules. */
+const WEEK_DAYS = 7;
+
+/**
+ * Sends the run program's workouts for the coming week to Garmin Connect, each
+ * on the day the program's calendar puts it. With no weekdays chosen the
+ * program only knows its next workout, so that one goes up for today.
+ */
+export async function pushRunProgramWeekToGarmin(
+  userId: string,
+  authenticatedUserId: string,
+  indoor = false
+): Promise<PushRunWeekResult> {
+  const program = await getRunProgram(userId, authenticatedUserId);
+  if (!program?.enabled || program.next_index >= program.workouts.length) {
+    return { status: 'no_workout' };
+  }
+  const today = todayInZone(await loadUserTimezone(userId));
+  const lastDay = addDays(today, WEEK_DAYS - 1);
+  const runs =
+    program.run_days.length === 0
+      ? [{ index: program.next_index, day: today }]
+      : projectRuns({
+          total: program.workouts.length,
+          next: program.next_index,
+          schedule: {
+            runDays: program.run_days,
+            startDay: program.start_date,
+            endDay: program.end_date,
+          },
+          today,
+          doneToday: program.last_done_date === today,
+          limit: WEEK_DAYS,
+        }).filter((run) => run.day <= lastDay);
+  if (runs.length === 0) return { status: 'no_workout' };
+
+  const workouts = runs.flatMap((run) => {
+    const due = program.workouts[run.index];
+    if (!due) return [];
+    return [
+      {
+        name: garminWorkoutName(
+          program.name,
+          due.week,
+          due.day,
+          due.title ?? null
+        ),
+        date: run.day,
+        activity: program.activity ?? 'run',
+        indoor,
+        steps: toGarminRunSteps(due.plan.steps),
+      },
+    ];
+  });
+  const pushed = await garminConnectService.pushRunWeek(userId, workouts);
+  return { status: 'pushed', workouts: pushed };
 }
 
 const num = z.coerce.number().nullable();

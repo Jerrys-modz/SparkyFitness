@@ -39,6 +39,7 @@ class NutritionDiaryRequest(BaseModel):
 class RunWorkoutStep(BaseModel):
     kind: str  # warmup | work | recovery | cooldown
     seconds: int
+    meters: int | None = None  # ends on distance instead of time
     pace_min_seconds_per_km: int | None = None
     pace_max_seconds_per_km: int | None = None
     heart_rate_min_bpm: int | None = None
@@ -53,6 +54,20 @@ class PushRunWorkoutRequest(BaseModel):
     activity: str = "run"  # run | walk
     indoor: bool = False  # treadmill: heart-rate targets only, no pace bands
     steps: list[RunWorkoutStep]
+
+
+class RunWorkoutItem(BaseModel):
+    name: str
+    date: str  # YYYY-MM-DD
+    activity: str = "run"
+    indoor: bool = False
+    steps: list[RunWorkoutStep]
+
+
+class PushRunWeekRequest(BaseModel):
+    user_id: str
+    tokens: str
+    workouts: list[RunWorkoutItem]
 
 
 class StrengthSet(BaseModel):
