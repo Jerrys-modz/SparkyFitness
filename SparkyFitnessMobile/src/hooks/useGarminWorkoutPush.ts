@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Toast from 'react-native-toast-message';
 import {
   fetchGarminLinked,
+  pushRunWeekToGarmin,
   pushRunWorkoutToGarmin,
   pushStrengthWorkoutToGarmin,
 } from '../services/api/garminApi';
@@ -60,6 +61,33 @@ export function useSendRunWorkoutToGarmin() {
                 name: result.name,
                 defaultValue:
                   '{{name}} will reach your watch with its next sync, under Training → Workouts.',
+              })
+            : undefined,
+      });
+    },
+    onError: failed,
+  });
+}
+
+/** Sends the coming week of run program workouts to Garmin Connect. */
+export function useSendRunWeekToGarmin() {
+  const { t } = useTranslation();
+  const failed = useSendFailedToast();
+  return useMutation({
+    mutationFn: (indoor: boolean) => pushRunWeekToGarmin(indoor),
+    onSuccess: (result) => {
+      Toast.show({
+        type: 'success',
+        text1:
+          result.status === 'pushed'
+            ? t('garminPush.sent', { defaultValue: 'Sent to Garmin Connect' })
+            : t('garminPush.nothing', { defaultValue: 'No workout to send' }),
+        text2:
+          result.status === 'pushed'
+            ? t('garminPush.weekSentHint', {
+                count: result.workouts.length,
+                defaultValue:
+                  '{{count}} workouts are on your Garmin calendar and will reach your watch with its next sync.',
               })
             : undefined,
       });

@@ -16,6 +16,30 @@ export type PushRunWorkoutResult =
       steps: number;
     };
 
+export type PushRunWeekResult =
+  | { status: 'no_workout' }
+  | {
+      status: 'pushed';
+      workouts: {
+        date: string;
+        name: string;
+        workoutId: number | string;
+        replaced: boolean;
+      }[];
+    };
+
+/** Sends the program's workouts for the coming week to Garmin Connect. */
+export const pushRunWeekToGarmin = (
+  indoor = false
+): Promise<PushRunWeekResult> =>
+  apiFetch<PushRunWeekResult>({
+    endpoint: '/api/integrations/garmin/push-run-week',
+    serviceName: SERVICE,
+    operation: 'send run week to Garmin',
+    method: 'POST',
+    body: indoor ? { indoor } : {},
+  });
+
 export interface PushStrengthWorkoutResult {
   status: 'pushed';
   workoutId: number | string;

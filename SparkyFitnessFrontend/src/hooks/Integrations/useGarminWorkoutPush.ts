@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { garminKeys } from '@/api/keys/integrations';
 import {
+  pushRunWeekToGarmin,
   pushRunWorkoutToGarmin,
   pushStrengthWorkoutToGarmin,
 } from '@/api/Integrations/integrations';
@@ -36,6 +37,43 @@ export const usePushRunWorkoutToGarminMutation = () => {
             'trainingPrograms.banner.garminSentHint',
             '{{name}} will reach your watch with its next sync, under Training → Workouts.',
             { name: result.name }
+          ),
+        });
+      } else {
+        toast({
+          title: t(
+            'trainingPrograms.banner.garminNothing',
+            'No workout to send'
+          ),
+        });
+      }
+    },
+    meta: {
+      errorMessage: t(
+        'trainingPrograms.banner.garminError',
+        'Could not send the workout to Garmin Connect.'
+      ),
+    },
+  });
+};
+
+/** Sends the coming week of run program workouts to Garmin Connect. */
+export const usePushRunWeekToGarminMutation = () => {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: (indoor: boolean) => pushRunWeekToGarmin(indoor),
+    onSuccess: (result) => {
+      if (result.status === 'pushed') {
+        toast({
+          title: t(
+            'trainingPrograms.banner.garminWeekSent',
+            'Sent to Garmin Connect'
+          ),
+          description: t(
+            'trainingPrograms.banner.garminWeekSentHint',
+            '{{count}} workouts are on your Garmin calendar and will reach your watch with its next sync.',
+            { count: result.workouts.length }
           ),
         });
       } else {

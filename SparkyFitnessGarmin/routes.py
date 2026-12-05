@@ -21,10 +21,12 @@ from schemas import (
     HealthAndWellnessRequest,
     ActivitiesAndWorkoutsRequest,
     NutritionDiaryRequest,
+    PushRunWeekRequest,
     PushRunWorkoutRequest,
     PushStrengthWorkoutRequest,
 )
 from strength import build_strength_workout
+from workout_publish import publish_workout
 from workouts import build_running_workout
 from service import (
     ALL_HEALTH_METRICS,
@@ -1908,16 +1910,12 @@ async def push_run_workout(request_data: PushRunWorkoutRequest):
     try:
         garmin = Garmin(is_cn=IS_CN)
         await asyncio.to_thread(garmin.login, request_data.tokens)
-        uploaded = await safe_garmin_call(garmin.upload_workout, workout)
-        workout_id = uploaded.get("workoutId")
-        if not workout_id:
-            raise HTTPException(
-                status_code=502, detail="Garmin did not return a workout id."
-            )
-        await safe_garmin_call(garmin.schedule_workout, workout_id, request_data.date)
+        published = await safe_garmin_call(
+            publish_workout, garmin, workout, request_data.date
+        )
         return {
             "status": "success",
-            "workout_id": workout_id,
+            **published,
             "new_tokens": json.loads(garmin.client.dumps()),
         }
     except GarminConnectAuthenticationError as error:
@@ -1926,6 +1924,65 @@ async def push_run_workout(request_data: PushRunWorkoutRequest):
         raise HTTPException(status_code=429, detail=f"Garmin rate limit: {error}")
     except GarminConnectConnectionError as error:
         raise HTTPException(status_code=502, detail=f"Garmin connection error: {error}")
+    except ValueError as error:
+        raise HTTPException(status_code=502, detail=str(error))
+
+
+MAX_WEEK_WORKOUTS = 14
+
+
+@router.post("/workouts/push_run_week")
+async def push_run_week(request_data: PushRunWeekRequest):
+    """Upload several running workouts and schedule each on its own day.
+
+    One login covers them all. A workout already on Garmin under the same name
+    is replaced in place, and one already on that day is not scheduled twice.
+    """
+    if not request_data.tokens or not request_data.workouts:
+        raise HTTPException(status_code=400, detail="Missing tokens or workouts.")
+    if len(request_data.workouts) > MAX_WEEK_WORKOUTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"At most {MAX_WEEK_WORKOUTS} workouts at a time.",
+        )
+    try:
+        built = [
+            (
+                item,
+                build_running_workout(
+                    item.name,
+                    [step.model_dump() for step in item.steps],
+                    item.activity,
+                    item.indoor,
+                ),
+            )
+            for item in request_data.workouts
+        ]
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    try:
+        garmin = Garmin(is_cn=IS_CN)
+        await asyncio.to_thread(garmin.login, request_data.tokens)
+        results = []
+        for item, workout in built:
+            published = await safe_garmin_call(
+                publish_workout, garmin, workout, item.date
+            )
+            results.append({"date": item.date, "name": item.name, **published})
+        return {
+            "status": "success",
+            "results": results,
+            "new_tokens": json.loads(garmin.client.dumps()),
+        }
+    except GarminConnectAuthenticationError as error:
+        raise HTTPException(status_code=401, detail=f"Garmin authentication failed: {error}")
+    except GarminConnectTooManyRequestsError as error:
+        raise HTTPException(status_code=429, detail=f"Garmin rate limit: {error}")
+    except GarminConnectConnectionError as error:
+        raise HTTPException(status_code=502, detail=f"Garmin connection error: {error}")
+    except ValueError as error:
+        raise HTTPException(status_code=502, detail=str(error))
 
 
 @router.post("/workouts/push_strength")
@@ -1951,16 +2008,12 @@ async def push_strength_workout(request_data: PushStrengthWorkoutRequest):
     try:
         garmin = Garmin(is_cn=IS_CN)
         await asyncio.to_thread(garmin.login, request_data.tokens)
-        uploaded = await safe_garmin_call(garmin.upload_workout, workout)
-        workout_id = uploaded.get("workoutId")
-        if not workout_id:
-            raise HTTPException(
-                status_code=502, detail="Garmin did not return a workout id."
-            )
-        await safe_garmin_call(garmin.schedule_workout, workout_id, request_data.date)
+        published = await safe_garmin_call(
+            publish_workout, garmin, workout, request_data.date
+        )
         return {
             "status": "success",
-            "workout_id": workout_id,
+            **published,
             "unmatched": unmatched,
             "new_tokens": json.loads(garmin.client.dumps()),
         }
@@ -1970,3 +2023,5 @@ async def push_strength_workout(request_data: PushStrengthWorkoutRequest):
         raise HTTPException(status_code=429, detail=f"Garmin rate limit: {error}")
     except GarminConnectConnectionError as error:
         raise HTTPException(status_code=502, detail=f"Garmin connection error: {error}")
+    except ValueError as error:
+        raise HTTPException(status_code=502, detail=str(error))

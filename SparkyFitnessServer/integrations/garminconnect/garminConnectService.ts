@@ -739,6 +739,62 @@ async function pushRunWorkout(
 }
 
 /**
+ * Uploads several running workouts in one Garmin login, each scheduled on its
+ * own day. A workout already on Garmin under the same name is replaced in
+ * place, and one already on that day is not scheduled twice.
+ */
+async function pushRunWeek(
+  userId: string,
+  workouts: {
+    name: string;
+    date: string;
+    activity: 'run' | 'walk';
+    indoor?: boolean;
+    steps: object[];
+  }[]
+): Promise<
+  {
+    date: string;
+    name: string;
+    workoutId: number | string;
+    replaced: boolean;
+  }[]
+> {
+  try {
+    const tokens = await getDecryptedGarminTokens(userId);
+    const response = await postWithRetry<{
+      results?: {
+        date: string;
+        name: string;
+        workout_id: number | string;
+        replaced: boolean;
+      }[];
+      new_tokens?: GarminTokenPayload;
+    }>(`${GARMIN_MICROSERVICE_URL}/workouts/push_run_week`, {
+      user_id: userId,
+      tokens,
+      workouts,
+    });
+    if (response.data.new_tokens) {
+      await saveRefreshedGarminTokens(userId, tokens, response.data.new_tokens);
+    }
+    return (response.data.results ?? []).map((result) => ({
+      date: result.date,
+      name: result.name,
+      workoutId: result.workout_id,
+      replaced: result.replaced,
+    }));
+  } catch (error: unknown) {
+    const { detail, errorData } = formatGarminMicroserviceError(error);
+    log('error', `Error pushing run week for user ${userId}:`, errorData);
+    throw garminServiceError(
+      `Failed to send the workouts to Garmin: ${detail}`,
+      error
+    );
+  }
+}
+
+/**
  * Uploads one strength workout to Garmin Connect and schedules it on `date`.
  * `unmatched` lists exercises Garmin's catalog had no name for.
  */
@@ -820,6 +876,7 @@ export {
   fetchGarminActivitiesAndWorkouts,
   fetchGarminNutritionDiary,
   pushRunWorkout,
+  pushRunWeek,
   pushStrengthWorkout,
   formatGarminMicroserviceError,
   checkGarminMicroserviceHealth,
@@ -837,6 +894,7 @@ export default {
   fetchGarminActivitiesAndWorkouts,
   fetchGarminNutritionDiary,
   pushRunWorkout,
+  pushRunWeek,
   pushStrengthWorkout,
   formatGarminMicroserviceError,
   checkGarminMicroserviceHealth,
