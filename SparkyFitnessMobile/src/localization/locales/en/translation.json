@@ -12469,7 +12469,10 @@
         "AI_UNAVAILABLE": "Set up an AI service in Settings to read recipes from text or photos.",
         "AI_FAILED": "The AI service could not read the recipe. Try again.",
         "generic": "The recipe could not be read. Try again."
-      }
+      },
+      "autoMatching": "Matching ingredients to your foods…",
+      "autoMatched": "Matched {{number}} of the ingredients to your foods. Check the foods and amounts above.",
+      "autoMatchedNone": "None of the ingredients matched your foods closely enough. Find each one below."
     },
     "addIngredient": {
       "title": "Add ingredient",
@@ -12528,6 +12531,34 @@
     "errors": {
       "full": "Your shopping list is full.",
       "generic": "The shopping list could not be changed."
+    }
+  },
+  "mealPlanner": {
+    "tabPlanner": "Planner",
+    "tabRepeating": "Repeating",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "weekOf": "{{start}} to {{end}}",
+    "plannedOfGoal": "{{planned}} of {{goal}} {{unit}}",
+    "planned": "{{planned}} {{unit}} planned",
+    "addToMeal": "Add to {{meal}}",
+    "unavailable": "No longer available",
+    "isLogged": "Logged",
+    "log": "Log",
+    "logDay": "Log day",
+    "remove": "Remove {{name}}",
+    "copyLastWeek": "Copy last week",
+    "fillFrom": "Fill from a repeating plan",
+    "shopWeek": "Add week to shopping list",
+    "logged": "Logged to your diary",
+    "loggedDay": "Logged {{number}} to your diary",
+    "loadError": "The meal planner could not be loaded.",
+    "errors": {
+      "alreadyLogged": "Already logged.",
+      "targetNotFound": "That meal or food is no longer available.",
+      "templateNotFound": "That repeating plan was not found.",
+      "generic": "The meal planner could not be changed."
     }
   }
 }
