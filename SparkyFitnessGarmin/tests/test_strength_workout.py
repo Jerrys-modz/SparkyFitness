@@ -23,6 +23,25 @@ class MatchGarminExerciseTests(unittest.TestCase):
         self.assertEqual(match_garmin_exercise("Overhead Press")["name"], "Barbell Overhead Press")
         self.assertEqual(match_garmin_exercise("Dumbbell Curl")["name"], "Dumbbell Biceps Curl")
 
+    def test_pushdown_and_machine_fly_names_find_a_catalog_entry(self):
+        self.assertEqual(match_garmin_exercise("Triceps Pushdown")["exercise"], "TRICEPS_PRESSDOWN")
+        for name in ("Reverse Pec Deck Fly", "Pec Deck Fly"):
+            self.assertEqual(match_garmin_exercise(name)["category"], "FLYE")
+
+    def test_a_plain_chest_press_is_not_the_alternating_dumbbell_one(self):
+        for name in ("Chest Press", "Machine Chest Press"):
+            hit = match_garmin_exercise(name)
+            self.assertEqual((hit["category"], hit["exercise"]), ("BENCH_PRESS", "BENCH_PRESS"))
+        # A named variant still finds its own entry.
+        self.assertEqual(
+            match_garmin_exercise("Alternating Dumbbell Chest Press")["exercise"],
+            "ALTERNATING_DUMBBELL_CHEST_PRESS",
+        )
+
+    def test_an_entry_garmin_stores_blank_goes_up_as_its_category(self):
+        hit = match_garmin_exercise("Barbell Shoulder Press")
+        self.assertEqual((hit["category"], hit["exercise"]), ("SHOULDER_PRESS", ""))
+
     def test_no_match(self):
         self.assertIsNone(match_garmin_exercise("Zzz Madeup"))
 
@@ -44,7 +63,7 @@ class BuildStrengthWorkoutTests(unittest.TestCase):
         exercise, rest = block["workoutSteps"]
         self.assertEqual(exercise["category"], "BENCH_PRESS")
         self.assertEqual(exercise["endConditionValue"], 8.0)
-        self.assertEqual(exercise["weightValue"], 60000.0)
+        self.assertEqual(exercise["weightValue"], 60.0)
         self.assertEqual(rest["endConditionValue"], 120.0)
         self.assertEqual(workout["sportType"]["sportTypeKey"], "strength_training")
 

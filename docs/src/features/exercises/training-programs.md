@@ -78,6 +78,12 @@ For a treadmill run, use **Send for treadmill** instead. A treadmill makes the w
 
 A saved workout (Exercises → Workout presets) can be sent the same way: open its **⋯** menu and choose **Send to Garmin**. It is scheduled for today as a Garmin strength workout with each exercise's sets, reps, weights and rest. Exercise names are matched to Garmin's own exercise list (for example "Lat Pulldown" becomes Garmin's Lat Pull-down). Anything Garmin has no match for is sent as a generic step with your exercise's name as a note, and Sparky tells you which ones. The API is `POST /api/integrations/garmin/push-strength-workout` with `{ "preset_id": "…", "date": "YYYY-MM-DD" }`.
 
+### Weekly workout plans
+
+A weekly workout plan (Exercises → Workout plans) can be sent in one go: choose **Send next 4 weeks to Garmin** in the plan's **⋯** menu on the web, or on the plan's screen in the app. Each saved workout in the plan is scheduled on its weekdays for the next four weeks, never past the plan's end day, so a plan that puts Lower A on Monday and Thursday puts it on both days every week. A workout is uploaded once however many days it is on, and sending again replaces it by name and does not schedule a day twice. Single exercises added straight to a plan (not saved workouts) and sequential plans, which have no weekdays, are not sent. The API is `POST /api/integrations/garmin/push-strength-plan` with an optional `{ "plan_id": "…", "weeks": 1-12 }`; with no `plan_id` it sends every weekly plan active today.
+
+Garmin keeps one workout per name, so two saved workouts with the same name replace each other on Garmin. Give them different names.
+
 ## Related
 
 - [GPS Activity Recording](/features/exercises/gps-activity-recording): record the workout on your phone.

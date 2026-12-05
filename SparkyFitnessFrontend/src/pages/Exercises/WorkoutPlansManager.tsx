@@ -12,6 +12,7 @@ import {
   X,
   MoreHorizontal,
   Repeat,
+  Watch,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -23,6 +24,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import { useActiveUser } from '@/contexts/ActiveUserContext';
+import {
+  useGarminLinked,
+  usePushStrengthPlanToGarminMutation,
+} from '@/hooks/Integrations/useGarminWorkoutPush';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { error } from '@/utils/logging';
 import type { WorkoutPlanTemplate } from '@/types/workout';
@@ -49,6 +55,10 @@ import { Badge } from '@/components/ui/badge';
 const WorkoutPlansManager = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { isActingOnBehalf } = useActiveUser();
+  const garminLinked = useGarminLinked(!isActingOnBehalf);
+  const { mutate: pushPlanToGarmin, isPending: isPushingToGarmin } =
+    usePushStrengthPlanToGarminMutation();
   const { loggingLevel } = usePreferences();
   const isMobile = useIsMobile();
 
@@ -370,6 +380,20 @@ const WorkoutPlansManager = () => {
                     </>
                   )}
                 </DropdownMenuItem>
+                {garminLinked &&
+                  !isActingOnBehalf &&
+                  plan.schedule_type === 'weekly' && (
+                    <DropdownMenuItem
+                      disabled={isPushingToGarmin}
+                      onClick={() => pushPlanToGarmin({ planId: plan.id })}
+                    >
+                      <Watch className="mr-2 h-4 w-4" />
+                      {t(
+                        'workoutPlansManager.sendToGarmin',
+                        'Send next 4 weeks to Garmin'
+                      )}
+                    </DropdownMenuItem>
+                  )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="text-destructive focus:text-destructive"
@@ -384,7 +408,15 @@ const WorkoutPlansManager = () => {
         },
       },
     ],
-    [t, handleTogglePlanActive, handleDeletePlan]
+    [
+      t,
+      handleTogglePlanActive,
+      handleDeletePlan,
+      garminLinked,
+      isActingOnBehalf,
+      isPushingToGarmin,
+      pushPlanToGarmin,
+    ]
   );
 
   if (!plans) return null;

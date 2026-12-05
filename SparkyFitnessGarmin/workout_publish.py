@@ -57,3 +57,28 @@ def publish_workout(garmin: Any, workout: dict[str, Any], day: str) -> dict[str,
         "replaced": existing is not None,
         "already_scheduled": already,
     }
+
+
+def publish_workout_on_days(
+    garmin: Any, workout: dict[str, Any], days: list[str]
+) -> dict[str, Any]:
+    """Create or replace the workout once and schedule it on each of `days`.
+
+    A day it is already on is left alone, so sending a plan again adds nothing.
+    """
+    if not days:
+        raise ValueError("No days to schedule the workout on.")
+    first = publish_workout(garmin, workout, days[0])
+    workout_id = first["workout_id"]
+    scheduled = [days[0]] if not first["already_scheduled"] else []
+    for day in days[1:]:
+        if is_scheduled(garmin, workout_id, day):
+            continue
+        garmin.schedule_workout(workout_id, day)
+        scheduled.append(day)
+    return {
+        "workout_id": workout_id,
+        "replaced": first["replaced"],
+        "days": days,
+        "scheduled": scheduled,
+    }

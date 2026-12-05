@@ -88,3 +88,15 @@ class PushStrengthWorkoutRequest(BaseModel):
     name: str
     date: str  # YYYY-MM-DD, the day to schedule it on
     exercises: list[StrengthExercise]
+
+
+class StrengthPlanItem(BaseModel):
+    name: str
+    dates: list[str]  # YYYY-MM-DD, every day to schedule it on
+    exercises: list[StrengthExercise]
+
+
+class PushStrengthPlanRequest(BaseModel):
+    user_id: str
+    tokens: str
+    workouts: list[StrengthPlanItem]

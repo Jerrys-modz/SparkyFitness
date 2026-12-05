@@ -1824,6 +1824,12 @@
     "stats": "Stats"
   },
   "workoutPlansManager": {
+    "garminError": "Could not send the plan to Garmin Connect.",
+    "garminNothing": "No workout to send",
+    "garminSent": "Sent to Garmin Connect",
+    "garminSentHint": "{{days}} workouts from {{from}} to {{to}} are on your Garmin calendar and will reach your watch with its next sync.",
+    "garminSentUnmatched": "{{days}} workouts from {{from}} to {{to}} are on your Garmin calendar. Garmin has no exact match for: {{exercises}}. They are sent as generic steps with their names as notes.",
+    "sendToGarmin": "Send next 4 weeks to Garmin",
     "addPlanButton": "Add Plan",
     "noPlansFound": "No workout plans found. Create one to get started!",
     "editPlanTooltip": "Edit Workout Plan",
