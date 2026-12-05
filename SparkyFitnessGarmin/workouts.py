@@ -28,11 +28,16 @@ _HEART_RATE_TARGET = {
 }
 
 
-def _target(step: dict[str, Any]) -> dict[str, Any]:
-    """Target kwargs for create_interval_step: a pace band beats a heart-rate band."""
+def _target(step: dict[str, Any], indoor: bool = False) -> dict[str, Any]:
+    """Target kwargs for create_interval_step.
+
+    A pace band beats a heart-rate band outdoors. Indoors the watch's pace comes
+    from the wrist or a foot pod and drifts, so pace bands are left off and only
+    a heart-rate band (which a treadmill does not affect) steers the step.
+    """
     pace_fast = step.get("pace_min_seconds_per_km")
     pace_slow = step.get("pace_max_seconds_per_km")
-    if pace_fast and pace_slow:
+    if pace_fast and pace_slow and not indoor:
         # Garmin wants m/s; the slower pace is the lower limit.
         return {
             "target_type": _PACE_TARGET,
@@ -50,10 +55,10 @@ def _target(step: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
-def _build_step(step: dict[str, Any], order: int):
+def _build_step(step: dict[str, Any], order: int, indoor: bool = False):
     seconds = float(step["seconds"])
     kind = step["kind"]
-    target = _target(step)
+    target = _target(step, indoor)
     if kind == "warmup" and not target:
         return create_warmup_step(seconds, order)
     if kind == "cooldown" and not target:
@@ -65,8 +70,20 @@ def _build_step(step: dict[str, Any], order: int):
     raise ValueError(f"Unknown step kind: {kind}")
 
 
+def _description(activity: str, indoor: bool) -> str | None:
+    notes = []
+    if activity == "walk":
+        notes.append("Walking workout (Garmin has no walking workout type)")
+    if indoor:
+        notes.append("Treadmill: pace targets left off, heart-rate targets kept")
+    return ". ".join(notes) or None
+
+
 def build_running_workout(
-    name: str, steps: list[dict[str, Any]], activity: str = "run"
+    name: str,
+    steps: list[dict[str, Any]],
+    activity: str = "run",
+    indoor: bool = False,
 ) -> dict[str, Any]:
     """The JSON Garmin Connect accepts for a workout made of these steps."""
     if not steps:
@@ -74,14 +91,12 @@ def build_running_workout(
     # Garmin Connect has no walking workout type, so a walking program goes up
     # as a running-type workout and says so in its description.
     sport_type = RUNNING_SPORT_TYPE
-    garmin_steps = [_build_step(step, index + 1) for index, step in enumerate(steps)]
+    garmin_steps = [_build_step(step, index + 1, indoor) for index, step in enumerate(steps)]
     workout = RunningWorkout(
         workoutName=name[:80],
         sportType=sport_type,
         estimatedDurationInSecs=int(sum(float(s["seconds"]) for s in steps)),
-        description="Walking workout (Garmin has no walking workout type)"
-        if activity == "walk"
-        else None,
+        description=_description(activity, indoor),
         workoutSegments=[
             WorkoutSegment(
                 segmentOrder=1, sportType=sport_type, workoutSteps=garmin_steps

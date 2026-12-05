@@ -78,6 +78,36 @@ class BuildRunningWorkoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_running_workout("x", [{"kind": "sprint", "seconds": 10}])
 
+    def test_indoor_drops_pace_band_and_keeps_heart_rate_band(self):
+        both = {
+            "kind": "work",
+            "seconds": 600,
+            "pace_min_seconds_per_km": 300,
+            "pace_max_seconds_per_km": 330,
+            "heart_rate_min_bpm": 150,
+            "heart_rate_max_bpm": 165,
+        }
+        outdoor = steps_of(build_running_workout("Tempo", [both]))[0]
+        indoor_workout = build_running_workout("Tempo", [both], indoor=True)
+        indoor = steps_of(indoor_workout)[0]
+        self.assertEqual(outdoor["targetType"]["workoutTargetTypeKey"], "pace.zone")
+        self.assertEqual(
+            indoor["targetType"]["workoutTargetTypeKey"], "heart.rate.zone"
+        )
+        self.assertEqual(indoor["targetValueOne"], 150.0)
+        self.assertEqual(indoor["targetValueTwo"], 165.0)
+        self.assertIn("Treadmill", indoor_workout["description"])
+
+    def test_indoor_pace_only_step_goes_up_as_time_only(self):
+        pace_only = {
+            "kind": "work",
+            "seconds": 600,
+            "pace_min_seconds_per_km": 300,
+            "pace_max_seconds_per_km": 330,
+        }
+        step = steps_of(build_running_workout("Tempo", [pace_only], indoor=True))[0]
+        self.assertEqual(step["targetType"]["workoutTargetTypeKey"], "no.target")
+
 
 if __name__ == "__main__":
     unittest.main()

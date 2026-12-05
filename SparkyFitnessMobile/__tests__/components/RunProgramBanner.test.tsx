@@ -273,5 +273,7 @@ test('offers Send to Garmin only when Garmin is linked', () => {
     <RunProgramBanner date={today} exerciseEntries={[]} onStart={jest.fn()} />
   );
   fireEvent.press(screen.getByTestId('run-program-send-to-garmin'));
-  expect(mockSendToGarmin).toHaveBeenCalledWith(today);
+  expect(mockSendToGarmin).toHaveBeenCalledWith({ date: today });
+  fireEvent.press(screen.getByTestId('run-program-send-to-garmin-treadmill'));
+  expect(mockSendToGarmin).toHaveBeenCalledWith({ date: today, indoor: true });
 });

@@ -1900,6 +1900,7 @@ async def push_run_workout(request_data: PushRunWorkoutRequest):
             request_data.name,
             [step.model_dump() for step in request_data.steps],
             request_data.activity,
+            request_data.indoor,
         )
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))

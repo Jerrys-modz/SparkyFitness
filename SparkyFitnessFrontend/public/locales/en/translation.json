@@ -10521,6 +10521,8 @@
       "scheduled": "Scheduled",
       "scheduledToday": "Scheduled Today",
       "sendToGarmin": "Send to Garmin",
+      "sendTreadmill": "Send for treadmill",
+      "sendTreadmillHint": "Leaves pace targets off and keeps heart-rate targets, since a treadmill throws off the watch pace.",
       "title": "{{title}} · {{minutes}} min",
       "upNext": "Up next"
     },

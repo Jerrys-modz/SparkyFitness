@@ -51,6 +51,7 @@ class PushRunWorkoutRequest(BaseModel):
     name: str
     date: str  # YYYY-MM-DD, the day to schedule it on
     activity: str = "run"  # run | walk
+    indoor: bool = False  # treadmill: heart-rate targets only, no pace bands
     steps: list[RunWorkoutStep]
 
 

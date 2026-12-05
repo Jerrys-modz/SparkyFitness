@@ -38,14 +38,15 @@ export const fetchGarminLinked = async (): Promise<boolean> => {
 
 /** Sends the run program's next workout to Garmin Connect, scheduled on `date`. */
 export const pushRunWorkoutToGarmin = (
-  date: string
+  date: string,
+  indoor = false
 ): Promise<PushRunWorkoutResult> =>
   apiFetch<PushRunWorkoutResult>({
     endpoint: '/api/integrations/garmin/push-run-workout',
     serviceName: SERVICE,
     operation: 'send run workout to Garmin',
     method: 'POST',
-    body: { date },
+    body: indoor ? { date, indoor } : { date },
   });
 
 /** Sends a saved strength workout to Garmin Connect, scheduled on `date`. */

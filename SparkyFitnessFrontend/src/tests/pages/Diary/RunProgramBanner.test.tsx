@@ -111,7 +111,14 @@ describe('Diary RunProgramBanner', () => {
     (useGarminLinked as jest.Mock).mockReturnValue(true);
     setup(makeRunProgram({ next_index: 1 }));
     fireEvent.click(screen.getByRole('button', { name: 'Send to Garmin' }));
-    expect(pushToGarmin).toHaveBeenCalledWith(today);
+    expect(pushToGarmin).toHaveBeenCalledWith({ date: today });
+  });
+
+  it('sends a treadmill version with heart-rate targets only', () => {
+    (useGarminLinked as jest.Mock).mockReturnValue(true);
+    setup(makeRunProgram({ next_index: 1 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send for treadmill' }));
+    expect(pushToGarmin).toHaveBeenCalledWith({ date: today, indoor: true });
   });
 
   it('drops the program link when the Exercises tab is hidden', () => {

@@ -43,7 +43,8 @@ export function useSendRunWorkoutToGarmin() {
   const { t } = useTranslation();
   const failed = useSendFailedToast();
   return useMutation({
-    mutationFn: (date: string) => pushRunWorkoutToGarmin(date),
+    mutationFn: ({ date, indoor }: { date: string; indoor?: boolean }) =>
+      pushRunWorkoutToGarmin(date, indoor),
     onSuccess: (result) => {
       Toast.show({
         type: 'success',

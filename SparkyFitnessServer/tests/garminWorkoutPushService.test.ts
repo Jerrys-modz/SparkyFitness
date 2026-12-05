@@ -103,7 +103,21 @@ describe('garmin workout push', () => {
     });
     expect(garminConnectService.pushRunWorkout).toHaveBeenCalledWith(
       'u',
-      expect.objectContaining({ date: '2026-12-05', activity: 'run' })
+      expect.objectContaining({
+        date: '2026-12-05',
+        activity: 'run',
+        indoor: false,
+      })
+    );
+  });
+
+  it('marks the workout as a treadmill run when asked', async () => {
+    vi.mocked(getRunProgram).mockResolvedValue(program);
+    vi.mocked(garminConnectService.pushRunWorkout).mockResolvedValue(556);
+    await pushNextRunWorkoutToGarmin('u', 'u', '2026-12-05', true);
+    expect(garminConnectService.pushRunWorkout).toHaveBeenCalledWith(
+      'u',
+      expect.objectContaining({ indoor: true })
     );
   });
 

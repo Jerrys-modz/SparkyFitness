@@ -706,6 +706,8 @@ async function pushRunWorkout(
     name: string;
     date: string;
     activity: 'run' | 'walk';
+    /** Treadmill run: heart-rate targets only, no pace bands. */
+    indoor?: boolean;
     steps: object[];
   }
 ): Promise<number | string> {

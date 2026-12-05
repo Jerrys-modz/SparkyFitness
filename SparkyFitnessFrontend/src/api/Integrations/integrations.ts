@@ -215,11 +215,15 @@ export type PushRunWorkoutResult =
 
 /** Sends the run program's next workout to Garmin Connect, scheduled on `date`. */
 export const pushRunWorkoutToGarmin = (
-  date?: string
+  date?: string,
+  indoor = false
 ): Promise<PushRunWorkoutResult> =>
   apiCall('/integrations/garmin/push-run-workout', {
     method: 'POST',
-    body: JSON.stringify(date ? { date } : {}),
+    body: JSON.stringify({
+      ...(date ? { date } : {}),
+      ...(indoor ? { indoor } : {}),
+    }),
   });
 
 export interface PushStrengthWorkoutResult {

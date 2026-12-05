@@ -69,7 +69,8 @@ export function garminWorkoutName(
 export async function pushNextRunWorkoutToGarmin(
   userId: string,
   authenticatedUserId: string,
-  date?: string
+  date?: string,
+  indoor = false
 ): Promise<PushNextRunWorkoutResult> {
   const program = await getRunProgram(userId, authenticatedUserId);
   const due = program?.enabled ? program.workouts[program.next_index] : null;
@@ -87,6 +88,7 @@ export async function pushNextRunWorkoutToGarmin(
     name,
     date: day,
     activity: program.activity ?? 'run',
+    indoor,
     steps,
   });
   return { status: 'pushed', workoutId, date: day, name, steps: steps.length };

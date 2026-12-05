@@ -344,8 +344,32 @@ describe('POST /integrations/garmin/push-run-workout', () => {
     expect(pushNextRunWorkoutToGarmin).toHaveBeenCalledWith(
       'user-123',
       undefined,
-      '2026-12-05'
+      '2026-12-05',
+      false
     );
+  });
+
+  it('passes the treadmill option through and refuses a non-boolean', async () => {
+    (
+      externalProviderRepository.getExternalDataProviderByUserIdAndProviderName as any
+    ).mockResolvedValue({ id: 'provider-1' });
+    vi.mocked(pushNextRunWorkoutToGarmin).mockResolvedValue({
+      status: 'no_workout',
+    });
+    await request(app)
+      .post('/integrations/garmin/push-run-workout')
+      .send({ indoor: true })
+      .expect(200);
+    expect(pushNextRunWorkoutToGarmin).toHaveBeenLastCalledWith(
+      'user-123',
+      undefined,
+      undefined,
+      true
+    );
+    await request(app)
+      .post('/integrations/garmin/push-run-workout')
+      .send({ indoor: 'yes' })
+      .expect(400);
   });
 
   it('refuses a bad date and an unlinked account', async () => {

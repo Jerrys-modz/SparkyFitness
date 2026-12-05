@@ -68,7 +68,9 @@ Nothing shows before the first day, after the goal date, once today's workout is
 
 With Garmin Connect linked (Settings → External Providers), the next workout of your program can be sent to Garmin Connect as a structured workout, scheduled on today's date. Garmin Connect then delivers it to your watch with its next sync, and it appears under Training → Workouts on the watch, with its warm-up, run, recovery and cool-down steps. Steps with your own pace or heart-rate range carry it as the step's target. A finished run syncs back through the normal Garmin sync.
 
-In the Diary, the program's banner shows a **Send to Garmin** button on the day the next workout is due. You can also call `POST /api/integrations/garmin/push-run-workout` (optional body `{ "date": "YYYY-MM-DD" }`). Garmin Connect has no walking workout type, so a walking program is sent as a running-type workout.
+In the Diary, the program's banner shows a **Send to Garmin** button on the day the next workout is due. You can also call `POST /api/integrations/garmin/push-run-workout` (optional body `{ "date": "YYYY-MM-DD", "indoor": true }`). Garmin Connect has no walking workout type, so a walking program is sent as a running-type workout.
+
+For a treadmill run, use **Send for treadmill** instead. A treadmill makes the watch's pace unreliable (it comes from the wrist or a foot pod, not GPS), and Garmin workouts cannot take a treadmill speed per step, so the treadmill version leaves pace targets off and keeps heart-rate targets. A step with only a pace target is sent as time only.
 
 ### Strength workouts
 

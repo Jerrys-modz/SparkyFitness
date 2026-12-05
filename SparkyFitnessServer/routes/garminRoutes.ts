@@ -718,6 +718,7 @@ router.post(
  *             type: object
  *             properties:
  *               date: { type: 'string', format: 'date' }
+ *               indoor: { type: 'boolean', description: 'Treadmill run: pace bands are left off and heart-rate bands kept.' }
  *     responses:
  *       200:
  *         description: '`{ status: "pushed", workoutId, date, name, steps }` or `{ status: "no_workout" }`.'
@@ -738,6 +739,10 @@ router.post(
       ) {
         return res.status(400).json({ error: 'date must be YYYY-MM-DD.' });
       }
+      const indoor: unknown = req.body?.indoor;
+      if (indoor !== undefined && typeof indoor !== 'boolean') {
+        return res.status(400).json({ error: 'indoor must be a boolean.' });
+      }
       const provider =
         await externalProviderRepository.getExternalDataProviderByUserIdAndProviderName(
           req.userId,
@@ -751,7 +756,8 @@ router.post(
       const result = await pushNextRunWorkoutToGarmin(
         req.userId,
         req.authenticatedUserId,
-        date
+        date,
+        indoor === true
       );
       res.status(200).json(result);
     } catch (error) {

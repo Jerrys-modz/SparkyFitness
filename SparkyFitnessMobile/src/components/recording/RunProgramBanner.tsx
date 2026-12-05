@@ -230,13 +230,26 @@ const RunProgramBanner: React.FC<{
         <Button
           variant="outline"
           className="mt-3"
-          onPress={() => sendToGarmin.mutate(today)}
+          onPress={() => sendToGarmin.mutate({ date: today })}
           disabled={sendToGarmin.isPending}
           testID="run-program-send-to-garmin"
         >
           {sendToGarmin.isPending
             ? t('garminPush.sending', { defaultValue: 'Sending…' })
             : t('garminPush.send', { defaultValue: 'Send to Garmin' })}
+        </Button>
+      ) : null}
+      {isToday && garminLinked && run.index === status.done ? (
+        <Button
+          variant="outline"
+          className="mt-2"
+          onPress={() => sendToGarmin.mutate({ date: today, indoor: true })}
+          disabled={sendToGarmin.isPending}
+          testID="run-program-send-to-garmin-treadmill"
+        >
+          {t('garminPush.sendTreadmill', {
+            defaultValue: 'Send for treadmill',
+          })}
         </Button>
       ) : null}
       {ease ? (

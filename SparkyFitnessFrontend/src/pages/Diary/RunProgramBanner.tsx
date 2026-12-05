@@ -114,10 +114,24 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
             size="sm"
             variant="outline"
             disabled={pushToGarmin.isPending}
-            onClick={() => pushToGarmin.mutate(today)}
+            onClick={() => pushToGarmin.mutate({ date: today })}
           >
             <Watch className="mr-1.5 h-3.5 w-3.5" />
             {t('trainingPrograms.banner.sendToGarmin', 'Send to Garmin')}
+          </Button>
+        ) : null}
+        {isToday && garminLinked && run.index === status.done ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pushToGarmin.isPending}
+            title={t(
+              'trainingPrograms.banner.sendTreadmillHint',
+              'Leaves pace targets off and keeps heart-rate targets, since a treadmill throws off the watch pace.'
+            )}
+            onClick={() => pushToGarmin.mutate({ date: today, indoor: true })}
+          >
+            {t('trainingPrograms.banner.sendTreadmill', 'Send for treadmill')}
           </Button>
         ) : null}
         {isToday ? (

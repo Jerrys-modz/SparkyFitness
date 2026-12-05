@@ -23,7 +23,8 @@ export const usePushRunWorkoutToGarminMutation = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
   return useMutation({
-    mutationFn: (date: string) => pushRunWorkoutToGarmin(date),
+    mutationFn: ({ date, indoor }: { date: string; indoor?: boolean }) =>
+      pushRunWorkoutToGarmin(date, indoor),
     onSuccess: (result) => {
       if (result.status === 'pushed') {
         toast({
