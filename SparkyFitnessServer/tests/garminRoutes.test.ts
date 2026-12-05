@@ -405,8 +405,23 @@ describe('POST /integrations/garmin/push-run-week', () => {
     expect(pushRunProgramWeekToGarmin).toHaveBeenLastCalledWith(
       'user-123',
       undefined,
-      true
+      true,
+      'week'
     );
+    await request(app)
+      .post('/integrations/garmin/push-run-week')
+      .send({ scope: 'program' })
+      .expect(200);
+    expect(pushRunProgramWeekToGarmin).toHaveBeenLastCalledWith(
+      'user-123',
+      undefined,
+      false,
+      'program'
+    );
+    await request(app)
+      .post('/integrations/garmin/push-run-week')
+      .send({ scope: 'year' })
+      .expect(400);
     await request(app)
       .post('/integrations/garmin/push-run-week')
       .send({ indoor: 1 })

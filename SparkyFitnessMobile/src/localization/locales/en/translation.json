@@ -12284,6 +12284,8 @@
     "error": "Could not send the workout to Garmin Connect",
     "nothing": "No workout to send",
     "send": "Send to Garmin",
+    "sendAll": "Send all to Garmin",
+    "sendAllTreadmill": "Send all for treadmill",
     "sendTreadmill": "Send for treadmill",
     "sendWeek": "Send week to Garmin",
     "sending": "Sending…",

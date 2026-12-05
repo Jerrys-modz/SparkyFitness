@@ -116,21 +116,30 @@ export type PushRunWeekResult =
 /** Days ahead (today included) a week push schedules. */
 const WEEK_DAYS = 7;
 
+/** The Garmin service takes this many workouts per request. */
+const PUSH_BATCH_SIZE = 14;
+
+/** `week`: the next 7 days. `program`: every workout the program has left. */
+export type PushRunScope = 'week' | 'program';
+
 /**
- * Sends the run program's workouts for the coming week to Garmin Connect, each
+ * Sends the run program's workouts for the coming week (or all it has left,
+ * with `scope: 'program'`) to Garmin Connect, each
  * on the day the program's calendar puts it. With no weekdays chosen the
  * program only knows its next workout, so that one goes up for today.
  */
 export async function pushRunProgramWeekToGarmin(
   userId: string,
   authenticatedUserId: string,
-  indoor = false
+  indoor = false,
+  scope: PushRunScope = 'week'
 ): Promise<PushRunWeekResult> {
   const program = await getRunProgram(userId, authenticatedUserId);
   if (!program?.enabled || program.next_index >= program.workouts.length) {
     return { status: 'no_workout' };
   }
   const today = todayInZone(await loadUserTimezone(userId));
+  const wholeProgram = scope === 'program';
   const lastDay = addDays(today, WEEK_DAYS - 1);
   const runs =
     program.run_days.length === 0
@@ -145,8 +154,8 @@ export async function pushRunProgramWeekToGarmin(
           },
           today,
           doneToday: program.last_done_date === today,
-          limit: WEEK_DAYS,
-        }).filter((run) => run.day <= lastDay);
+          limit: wholeProgram ? program.workouts.length : WEEK_DAYS,
+        }).filter((run) => wholeProgram || run.day <= lastDay);
   if (runs.length === 0) return { status: 'no_workout' };
 
   const workouts = runs.flatMap((run) => {
@@ -167,7 +176,16 @@ export async function pushRunProgramWeekToGarmin(
       },
     ];
   });
-  const pushed = await garminConnectService.pushRunWeek(userId, workouts);
+  const pushed: Awaited<ReturnType<typeof garminConnectService.pushRunWeek>> =
+    [];
+  for (let from = 0; from < workouts.length; from += PUSH_BATCH_SIZE) {
+    pushed.push(
+      ...(await garminConnectService.pushRunWeek(
+        userId,
+        workouts.slice(from, from + PUSH_BATCH_SIZE)
+      ))
+    );
+  }
   return { status: 'pushed', workouts: pushed };
 }
 
