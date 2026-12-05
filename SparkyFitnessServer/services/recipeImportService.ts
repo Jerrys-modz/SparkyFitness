@@ -55,6 +55,7 @@ import {
   nutrientNumber,
 } from './recipeImportMath.js';
 import { mealFingerprint } from './recipeImportMealSnapshot.js';
+import { mealieRecipeDetails } from '../integrations/mealie/mealieRecipeDetails.js';
 import type { FoodVariantInput, MealFoodInput } from '../types/nutrition.js';
 
 function requireOwner(userId: string, actorId: string): void {
@@ -557,7 +558,13 @@ async function save(
   if (!current.recipeServings) current.syncWarnings.push('missing_servings');
   const source = await repository.save(
     userId,
-    { name: input.name || current.name, is_public: false, ...serving, foods },
+    {
+      name: input.name || current.name,
+      is_public: false,
+      ...serving,
+      ...mealieRecipeDetails(recipe),
+      foods,
+    },
     {
       ...current,
       mappings: input.mappings,

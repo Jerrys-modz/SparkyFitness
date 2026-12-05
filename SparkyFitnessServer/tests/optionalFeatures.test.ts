@@ -41,6 +41,7 @@ describe('optional features registry', () => {
       'fasting',
       'mindfulness',
       'aiCoaches',
+      'recipesTab',
     ]);
     expect(featureStorage('cycle')).toBe('cycleSettings');
     expect(featureStorage('medications')).toBe('choices');
@@ -49,6 +50,7 @@ describe('optional features registry', () => {
     expect(featureStorage('oralCare')).toBe('choices');
     expect(featureStorage('fasting')).toBe('choices');
     expect(featureStorage('mindfulness')).toBe('choices');
+    expect(featureStorage('recipesTab')).toBe('choices');
   });
 
   it('keeps choices for the website and the mobile app', () => {

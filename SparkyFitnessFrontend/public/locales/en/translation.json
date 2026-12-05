@@ -3749,6 +3749,9 @@
       },
       "bloodPressure": {
         "description": "Log blood pressure readings and follow the trend in Check-In."
+      },
+      "recipesTab": {
+        "label": "Recipes tab"
       }
     }
   },
@@ -5413,7 +5416,8 @@
     "totalAmount2": "Total Amount ({{servingUnit}})",
     "defaultServingSize2": "Default Serving Size ({{servingUnit}})",
     "totalDishAmount2": "Total Dish Amount ({{servingUnit}})",
-    "quantityConsumed": "Quantity Consumed ({{servingUnit}})"
+    "quantityConsumed": "Quantity Consumed ({{servingUnit}})",
+    "macroGrams": "{{value}} g"
   },
   "mealPlanCalendar": {
     "title": "Meal Plan",
@@ -12451,6 +12455,90 @@
     "errors": {
       "save": "Could not save the reading.",
       "delete": "Could not delete the reading."
+    }
+  },
+  "recipes": {
+    "badge": "Recipe",
+    "prepTime": "Prep time (min)",
+    "cookTime": "Cook time (min)",
+    "tags": "Tags",
+    "sourceUrl": "Source link",
+    "steps": "Steps",
+    "stepNumber": "Step {{number}}",
+    "editor": {
+      "title": "Recipe (optional)",
+      "description": "Add steps, times and tags to keep this meal as a recipe. Nutrition still comes from the ingredients above.",
+      "tagsPlaceholder": "e.g., dinner, vegetarian, quick",
+      "noSteps": "No steps yet.",
+      "moveUp": "Move step up",
+      "moveDown": "Move step down",
+      "removeStep": "Remove step",
+      "stepPlaceholder": "What to do in this step",
+      "section": "Section",
+      "sectionPlaceholder": "Section (optional), e.g., Sauce",
+      "timer": "Timer (min)",
+      "timerPlaceholder": "Timer in minutes (optional)",
+      "addStep": "Add step"
+    },
+    "view": {
+      "prep": "Prep {{minutes}} min",
+      "cook": "Cook {{minutes}} min",
+      "total": "Total {{minutes}} min",
+      "timer": "{{minutes}} min {{seconds}} s",
+      "timerMinutes": "{{minutes}} min",
+      "openSource": "Open the original recipe"
+    },
+    "errors": {
+      "prepMinutes": "Prep time must be a whole number of minutes, up to a week.",
+      "cookMinutes": "Cook time must be a whole number of minutes, up to a week.",
+      "sourceUrl": "The source link must start with http:// or https://.",
+      "timer": "A step timer must be a number of minutes, up to a day.",
+      "steps": "One of the recipe steps is too long, or there are too many steps."
+    },
+    "filterAll": "All",
+    "filterQuick": "Quick (20 min or less)",
+    "filterHighProtein": "High protein",
+    "filterLabel": "Filter recipes",
+    "scaler": {
+      "title": "Cook for",
+      "fewer": "Fewer servings",
+      "more": "More servings",
+      "servings_one": "{{servings}} serving",
+      "servings_other": "{{servings}} servings",
+      "note": "Amounts for cooking only. The saved recipe and its nutrition per serving do not change.",
+      "reset": "Reset"
+    },
+    "import": {
+      "button": "Import a recipe",
+      "title": "Import a recipe",
+      "description": "Read a recipe from a web page, text or a photo. You then match each ingredient to a food before saving.",
+      "tabUrl": "Web link",
+      "tabText": "Paste text",
+      "tabPhoto": "Photo",
+      "urlLabel": "Recipe web address",
+      "urlHint": "Your server opens the page, so the recipe site sees your server rather than your browser. Pages without recipe data are read by your AI service, if one is set up.",
+      "textLabel": "Recipe text",
+      "textPlaceholder": "Paste the ingredients and steps",
+      "aiHint": "Read by your AI service.",
+      "photoLabel": "Photo of a recipe",
+      "photoType": "Choose a JPEG, PNG, WebP or HEIC photo.",
+      "photoTooLarge": "That photo is larger than 10 MB.",
+      "submit": "Read recipe",
+      "matchTitle": "Ingredients to match ({{count}})",
+      "matchDescription": "Find the food for each line from the recipe. Nutrition comes from the foods you choose; lines you skip are not counted.",
+      "findFood": "Find food",
+      "skipLine": "Skip {{line}}",
+      "errors": {
+        "INVALID_URL": "Enter a web address starting with http:// or https://.",
+        "URL_BLOCKED": "That address is on a private network and cannot be read.",
+        "FETCH_FAILED": "The page could not be reached. Check the address and try again.",
+        "NOT_HTML": "That address is not a web page.",
+        "TOO_LARGE": "That page is too large to read.",
+        "NO_RECIPE_FOUND": "No recipe could be found there.",
+        "AI_UNAVAILABLE": "Set up an AI service in Settings to read recipes from text or photos.",
+        "AI_FAILED": "The AI service could not read the recipe. Try again.",
+        "generic": "The recipe could not be read. Try again."
+      }
     }
   }
 }

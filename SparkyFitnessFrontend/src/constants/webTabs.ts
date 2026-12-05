@@ -124,6 +124,8 @@ export function choiceFeatureLabel(
       return t('checkIn.tabs.mindfulness', 'Mindfulness');
     case 'aiCoaches':
       return t('coaches.settings.title', 'Coaches');
+    case 'recipesTab':
+      return t('settings.features.recipesTab.label', 'Recipes tab');
   }
 }
 

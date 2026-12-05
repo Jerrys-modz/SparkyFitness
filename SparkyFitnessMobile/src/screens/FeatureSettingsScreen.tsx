@@ -351,6 +351,25 @@ function AiCoachesFeatureRows() {
   );
 }
 
+/** The Library tab becomes the recipe library; the rest of Library is one tap
+ * away from it. Off by default. */
+function RecipesTabFeatureRows() {
+  const { t } = useTranslation();
+  return (
+    <ChoiceFeatureRows
+      feature="recipesTab"
+      icon="food"
+      title={t('featureSettings.recipesTab.title', {
+        defaultValue: 'Recipes tab',
+      })}
+      description={t('featureSettings.recipesTab.description', {
+        defaultValue:
+          'Show your recipes in place of the Library tab. Foods, exercises and the rest of Library stay one tap away.',
+      })}
+    />
+  );
+}
+
 /** One row per feature. A new registry key needs its own rows here: the
  * return type makes a missing case fail to compile. */
 function FeatureRows({ feature }: { feature: FeatureKey }): ReactElement {
@@ -373,6 +392,8 @@ function FeatureRows({ feature }: { feature: FeatureKey }): ReactElement {
       return <MindfulnessFeatureRows />;
     case 'aiCoaches':
       return <AiCoachesFeatureRows />;
+    case 'recipesTab':
+      return <RecipesTabFeatureRows />;
   }
 }
 
