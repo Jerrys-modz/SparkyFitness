@@ -41,3 +41,11 @@ A route is sent with at most 2,000 points (a longer one is thinned, keeping its 
 - Buzzes and spoken lines pause while the run is paused. Following a route uses the run's own GPS, so it does not add battery drain of its own.
 
 If the watch app closes mid-run and you open it again, the run carries on with the same route.
+
+## Send a route to a Garmin watch
+
+If your Garmin account is linked, open a saved route and press **Send to Garmin**. Sparky creates a private course on your Garmin account, and your watch gets it the next time it syncs with Garmin Connect.
+
+- Sending again creates another course. Sparky does not track or delete courses on Garmin, so remove old ones in Garmin Connect.
+- Distance and climb are measured again from the route's points, so they can differ slightly from the numbers Sparky shows.
+- Garmin does not document its course format. If a send fails or the course looks wrong on the watch, tell us which watch you use.
