@@ -110,3 +110,17 @@ class PushStrengthWorkoutRequest(BaseModel):
     name: str
     date: str  # YYYY-MM-DD, the day to schedule it on
     exercises: list[StrengthExercise]
+
+
+class CoursePoint(BaseModel):
+    lat: float
+    lon: float
+    alt: float | None = None
+
+
+class PushCourseRequest(BaseModel):
+    user_id: str
+    tokens: str
+    name: str
+    activity: str = "run"
+    points: list[CoursePoint]
