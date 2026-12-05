@@ -127,7 +127,7 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
             disabled={pushToGarmin.isPending}
             title={t(
               'trainingPrograms.banner.sendTreadmillHint',
-              'Leaves pace targets off and keeps heart-rate targets, since a treadmill throws off the watch pace.'
+              'Leaves pace targets off and keeps heart-rate targets. Indoors the watch estimates pace from its accelerometer, which is rough until it has calibrated on a few outdoor runs, and less accurate if you hold the handrails.'
             )}
             onClick={() => pushToGarmin.mutate({ date: today, indoor: true })}
           >

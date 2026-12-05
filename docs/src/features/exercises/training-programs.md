@@ -70,7 +70,7 @@ With Garmin Connect linked (Settings → External Providers), the next workout o
 
 In the Diary, the program's banner shows a **Send to Garmin** button on the day the next workout is due. You can also call `POST /api/integrations/garmin/push-run-workout` (optional body `{ "date": "YYYY-MM-DD", "indoor": true }`). Garmin Connect has no walking workout type, so a walking program is sent as a running-type workout.
 
-For a treadmill run, use **Send for treadmill** instead. A treadmill makes the watch's pace unreliable (it comes from the wrist or a foot pod, not GPS), and Garmin workouts cannot take a treadmill speed per step, so the treadmill version leaves pace targets off and keeps heart-rate targets. A step with only a pace target is sent as time only.
+For a treadmill run, use **Send for treadmill** instead. A treadmill makes the watch's pace unreliable (it comes from the wrist or a foot pod, not GPS), and Garmin workouts cannot take a treadmill speed per step, so the treadmill version leaves pace targets off and keeps heart-rate targets. A step with only a pace target is sent as time only. Indoors the watch works out speed from its accelerometer, which calibrates itself and gets better after a few outdoor GPS runs, so once it is calibrated the regular **Send to Garmin** pace targets may be accurate enough. Holding the treadmill handrails reduces that accuracy, so lean on heart rate if you do.
 
 ### Strength workouts
 
