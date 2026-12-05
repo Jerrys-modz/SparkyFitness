@@ -221,6 +221,7 @@ export default defineConfig({
             { text: 'Google Health Connect', link: '/features/settings/google-health' },
             { text: 'Polar', link: '/features/settings/polar' },
             { text: 'COROS (MCP)', link: '/features/settings/coros' },
+            { text: 'Garmin weight', link: '/features/settings/garmin-weight-push' },
           ],
         },
         {

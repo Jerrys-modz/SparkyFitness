@@ -17,6 +17,18 @@ class GearRequest(BaseModel):
     tokens: str
 
 
+class WeighInItem(BaseModel):
+    date: str
+    weight_kg: float
+    body_fat_percentage: float | None = None
+
+
+class PushWeightRequest(BaseModel):
+    user_id: str
+    tokens: str
+    entries: list[WeighInItem]
+
+
 class HealthAndWellnessRequest(BaseModel):
     user_id: str
     tokens: str
