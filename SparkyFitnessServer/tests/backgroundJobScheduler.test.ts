@@ -33,6 +33,9 @@ vi.mock('../services/coachCheckinService.js', () => ({
 vi.mock('../services/demoSeedService.js', () => ({
   scheduleDemoMidnightReset: mocks.demoReset,
 }));
+vi.mock('../integrations/garminconnect/garminWeightPush.js', () => ({
+  runNightlyWeightPush: vi.fn(),
+}));
 vi.mock('../integrations/intervals/intervalsNutritionPush.js', () => ({
   runNightlyNutritionPush: mocks.intervalsPush,
 }));
@@ -69,6 +72,15 @@ describe('scheduleBackgroundJobs', () => {
         distributed: true,
       })
     );
+    expect(mocks.schedule).toHaveBeenCalledWith(
+      '50 23 * * *',
+      expect.any(Function),
+      expect.objectContaining({
+        name: 'garmin-weight-push',
+        noOverlap: true,
+        distributed: true,
+      })
+    );
     // Challenges: score queue every minute, nightly catch-up, hourly finalise.
     expect(mocks.schedule).toHaveBeenCalledWith(
       '* * * * *',
@@ -94,7 +106,7 @@ describe('scheduleBackgroundJobs', () => {
       expect.any(Function),
       expect.objectContaining({ name: 'ai-coach-checkins', distributed: true })
     );
-    expect(mocks.schedule).toHaveBeenCalledTimes(6);
+    expect(mocks.schedule).toHaveBeenCalledTimes(7);
   });
 
   it('waits for Open Food Facts setup before starting the remaining jobs', async () => {
