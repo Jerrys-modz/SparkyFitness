@@ -696,6 +696,38 @@ function checkGarminMicroserviceHealth(): Promise<boolean> {
  * One request to the microservice's root route. Never throws: any failure,
  * including a timeout, reads as unreachable.
  */
+/**
+ * The heart rate zones configured on the person's Garmin account, one entry
+ * per sport profile.
+ */
+async function fetchHeartRateZones(userId: string): Promise<unknown[]> {
+  try {
+    const tokens = await getDecryptedGarminTokens(userId);
+    const response = await postWithRetry<{
+      zones?: unknown[];
+      new_tokens?: GarminTokenPayload;
+    }>(`${GARMIN_MICROSERVICE_URL}/data/heart_rate_zones`, {
+      user_id: userId,
+      tokens,
+    });
+    if (response.data.new_tokens) {
+      await saveRefreshedGarminTokens(userId, tokens, response.data.new_tokens);
+    }
+    return response.data.zones ?? [];
+  } catch (error: unknown) {
+    const { detail, errorData } = formatGarminMicroserviceError(error);
+    log(
+      'error',
+      `Error fetching heart rate zones for user ${userId}:`,
+      errorData
+    );
+    throw garminServiceError(
+      `Failed to read heart rate zones from Garmin: ${detail}`,
+      error
+    );
+  }
+}
+
 async function requestGarminMicroserviceHealth(): Promise<boolean> {
   try {
     await axios.get(`${GARMIN_MICROSERVICE_URL}/`, {
@@ -722,6 +754,7 @@ export {
   syncGarminHealthAndWellness,
   fetchGarminActivitiesAndWorkouts,
   fetchGarminNutritionDiary,
+  fetchHeartRateZones,
   formatGarminMicroserviceError,
   checkGarminMicroserviceHealth,
 };
@@ -737,6 +770,7 @@ export default {
   syncGarminHealthAndWellness,
   fetchGarminActivitiesAndWorkouts,
   fetchGarminNutritionDiary,
+  fetchHeartRateZones,
   formatGarminMicroserviceError,
   checkGarminMicroserviceHealth,
 };
