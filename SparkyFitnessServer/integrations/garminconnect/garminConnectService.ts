@@ -849,6 +849,73 @@ async function pushStrengthWorkout(
   }
 }
 
+export interface GarminStrengthPlanWorkout {
+  name: string;
+  /** Every day (YYYY-MM-DD) the workout is scheduled on. */
+  dates: string[];
+  exercises: {
+    name: string;
+    sets: {
+      reps: number | null;
+      weight_kg: number | null;
+      duration_seconds: number | null;
+      rest_seconds: number | null;
+    }[];
+  }[];
+}
+
+export interface GarminStrengthPlanResult {
+  name: string;
+  workoutId: number | string;
+  replaced: boolean;
+  scheduled: string[];
+  unmatched: string[];
+}
+
+/**
+ * Uploads several strength workouts and schedules each on all of its days.
+ * The service takes at most 20 workouts and 120 days per request.
+ */
+async function pushStrengthPlan(
+  userId: string,
+  workouts: GarminStrengthPlanWorkout[]
+): Promise<GarminStrengthPlanResult[]> {
+  try {
+    const tokens = await getDecryptedGarminTokens(userId);
+    const response = await postWithRetry<{
+      results?: {
+        name: string;
+        workout_id: number | string;
+        replaced?: boolean;
+        scheduled?: string[];
+        unmatched?: string[];
+      }[];
+      new_tokens?: GarminTokenPayload;
+    }>(`${GARMIN_MICROSERVICE_URL}/workouts/push_strength_plan`, {
+      user_id: userId,
+      tokens,
+      workouts,
+    });
+    if (response.data.new_tokens) {
+      await saveRefreshedGarminTokens(userId, tokens, response.data.new_tokens);
+    }
+    return (response.data.results ?? []).map((result) => ({
+      name: result.name,
+      workoutId: result.workout_id,
+      replaced: result.replaced === true,
+      scheduled: result.scheduled ?? [],
+      unmatched: result.unmatched ?? [],
+    }));
+  } catch (error: unknown) {
+    const { detail, errorData } = formatGarminMicroserviceError(error);
+    log('error', `Error pushing strength plan for user ${userId}:`, errorData);
+    throw garminServiceError(
+      `Failed to send the plan to Garmin: ${detail}`,
+      error
+    );
+  }
+}
+
 async function requestGarminMicroserviceHealth(): Promise<boolean> {
   try {
     await axios.get(`${GARMIN_MICROSERVICE_URL}/`, {
@@ -878,6 +945,7 @@ export {
   pushRunWorkout,
   pushRunWeek,
   pushStrengthWorkout,
+  pushStrengthPlan,
   formatGarminMicroserviceError,
   checkGarminMicroserviceHealth,
 };
@@ -896,6 +964,7 @@ export default {
   pushRunWorkout,
   pushRunWeek,
   pushStrengthWorkout,
+  pushStrengthPlan,
   formatGarminMicroserviceError,
   checkGarminMicroserviceHealth,
 };

@@ -5,6 +5,7 @@ import {
   fetchGarminLinked,
   pushRunWeekToGarmin,
   pushRunWorkoutToGarmin,
+  pushStrengthPlanToGarmin,
   pushStrengthWorkoutToGarmin,
 } from '../services/api/garminApi';
 import { addLog } from '../services/LogService';
@@ -119,6 +120,52 @@ export function useSendPresetToGarmin() {
                 name: result.name,
                 defaultValue:
                   '{{name}} will reach your watch with its next sync, under Training → Workouts.',
+              }),
+      });
+    },
+    onError: failed,
+  });
+}
+
+/** Sends a weekly workout plan to Garmin Connect and says how it went. */
+export function useSendStrengthPlanToGarmin() {
+  const { t } = useTranslation();
+  const failed = useSendFailedToast();
+  return useMutation({
+    mutationFn: (planId: string) => pushStrengthPlanToGarmin(planId),
+    onSuccess: (result) => {
+      if (result.status !== 'pushed') {
+        Toast.show({
+          type: 'success',
+          text1: t('garminPush.nothing', {
+            defaultValue: 'No workout to send',
+          }),
+        });
+        return;
+      }
+      const unmatched = [
+        ...new Set(result.workouts.flatMap((w) => w.unmatched)),
+      ];
+      const days = result.workouts.reduce((sum, w) => sum + w.days, 0);
+      Toast.show({
+        type: 'success',
+        text1: t('garminPush.sent', { defaultValue: 'Sent to Garmin Connect' }),
+        text2:
+          unmatched.length > 0
+            ? t('garminPush.planSentUnmatched', {
+                days,
+                from: result.from,
+                to: result.to,
+                exercises: unmatched.join(', '),
+                defaultValue:
+                  '{{days}} workouts from {{from}} to {{to}} are on your Garmin calendar. Garmin has no exact match for: {{exercises}}. They are sent as generic steps with their names as notes.',
+              })
+            : t('garminPush.planSentHint', {
+                days,
+                from: result.from,
+                to: result.to,
+                defaultValue:
+                  '{{days}} workouts from {{from}} to {{to}} are on your Garmin calendar and will reach your watch with its next sync.',
               }),
       });
     },

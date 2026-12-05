@@ -12283,7 +12283,10 @@
   "garminPush": {
     "error": "Could not send the workout to Garmin Connect",
     "nothing": "No workout to send",
+    "planSentHint": "{{days}} workouts from {{from}} to {{to}} are on your Garmin calendar and will reach your watch with its next sync.",
+    "planSentUnmatched": "{{days}} workouts from {{from}} to {{to}} are on your Garmin calendar. Garmin has no exact match for: {{exercises}}. They are sent as generic steps with their names as notes.",
     "send": "Send to Garmin",
+    "sendPlan": "Send next 4 weeks to Garmin",
     "sendAll": "Send all to Garmin",
     "sendAllTreadmill": "Send all for treadmill",
     "sendTreadmill": "Send for treadmill",

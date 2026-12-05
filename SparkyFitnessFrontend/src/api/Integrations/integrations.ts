@@ -276,3 +276,35 @@ export const pushStrengthWorkoutToGarmin = (
       ...(date ? { date } : {}),
     }),
   });
+
+export type PushStrengthPlanResult =
+  | { status: 'no_workout' }
+  | {
+      status: 'pushed';
+      from: string;
+      to: string;
+      workouts: {
+        name: string;
+        workoutId: number | string;
+        days: number;
+        replaced: boolean;
+        unmatched: string[];
+      }[];
+      skipped: string[];
+    };
+
+/**
+ * Sends a weekly workout plan to Garmin Connect, scheduled on its weekdays for
+ * the next few weeks (the weekly plans active today when no plan is given).
+ */
+export const pushStrengthPlanToGarmin = (
+  planId?: string | number,
+  weeks?: number
+): Promise<PushStrengthPlanResult> =>
+  apiCall('/integrations/garmin/push-strength-plan', {
+    method: 'POST',
+    body: JSON.stringify({
+      ...(planId !== undefined ? { plan_id: String(planId) } : {}),
+      ...(weeks ? { weeks } : {}),
+    }),
+  });

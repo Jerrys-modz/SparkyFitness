@@ -14,6 +14,8 @@ import {
   pushNextRunWorkoutToGarmin,
   pushRunProgramWeekToGarmin,
   pushPresetToGarmin,
+  pushWorkoutPlanToGarmin,
+  MAX_PLAN_WEEKS,
 } from '../services/garminWorkoutPushService.js';
 import { isDayString } from '@workspace/shared';
 import {
@@ -894,6 +896,90 @@ router.post(
         return res
           .status(400)
           .json({ error: 'The workout has no exercises to send.' });
+      }
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+/**
+ * @swagger
+ * /integrations/garmin/push-strength-plan:
+ *   post:
+ *     summary: Send a weekly workout plan to Garmin Connect
+ *     description: Uploads the saved workouts of a weekly workout plan and schedules each on the plan's weekdays for the next few weeks (4 by default, at most 12), never past the plan's end day. With no `plan_id` the weekly plans active today are sent. A workout already on Garmin under the same name is replaced and a day it is already on is not scheduled twice. Sequential plans have no weekdays and are refused.
+ *     tags: [External Integrations]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               plan_id: { type: 'string' }
+ *               weeks: { type: 'integer', minimum: 1, maximum: 12 }
+ *     responses:
+ *       200:
+ *         description: '`{ status: "pushed", from, to, workouts, skipped }` or `{ status: "no_workout" }`.'
+ *       400:
+ *         description: Garmin not linked, a sequential plan, or invalid input.
+ *       404:
+ *         description: Plan not found.
+ */
+router.post(
+  '/push-strength-plan',
+  authenticate,
+  requireSelfActor,
+  checkPermissionMiddleware('diary'),
+  async (req, res, next) => {
+    try {
+      const planId: unknown = req.body?.plan_id;
+      const weeks: unknown = req.body?.weeks;
+      if (
+        planId !== undefined &&
+        ((typeof planId !== 'string' && typeof planId !== 'number') ||
+          !/^\d+$/.test(String(planId)))
+      ) {
+        return res.status(400).json({ error: 'plan_id is not valid.' });
+      }
+      if (
+        weeks !== undefined &&
+        !(
+          typeof weeks === 'number' &&
+          Number.isInteger(weeks) &&
+          weeks >= 1 &&
+          weeks <= MAX_PLAN_WEEKS
+        )
+      ) {
+        return res
+          .status(400)
+          .json({ error: `weeks must be between 1 and ${MAX_PLAN_WEEKS}.` });
+      }
+      const provider =
+        await externalProviderRepository.getExternalDataProviderByUserIdAndProviderName(
+          req.userId,
+          'garmin'
+        );
+      if (!provider) {
+        return res
+          .status(400)
+          .json({ error: 'Garmin Connect account not found for this user.' });
+      }
+      const result = await pushWorkoutPlanToGarmin(
+        req.userId,
+        planId as string | number | undefined,
+        weeks as number | undefined
+      );
+      if (result.status === 'not_found') {
+        return res.status(404).json({ error: 'Workout plan not found.' });
+      }
+      if (result.status === 'unsupported') {
+        return res.status(400).json({
+          error:
+            'Only a weekly plan can be sent: a sequential plan has no weekdays.',
+        });
       }
       res.status(200).json(result);
     } catch (error) {

@@ -89,3 +89,31 @@ export const pushStrengthWorkoutToGarmin = (
     method: 'POST',
     body: { preset_id: presetId, date },
   });
+
+export type PushStrengthPlanResult =
+  | { status: 'no_workout' }
+  | {
+      status: 'pushed';
+      from: string;
+      to: string;
+      workouts: {
+        name: string;
+        workoutId: number | string;
+        days: number;
+        replaced: boolean;
+        unmatched: string[];
+      }[];
+      skipped: string[];
+    };
+
+/** Sends a weekly workout plan to Garmin Connect, on its weekdays for the next few weeks. */
+export const pushStrengthPlanToGarmin = (
+  planId: string
+): Promise<PushStrengthPlanResult> =>
+  apiFetch<PushStrengthPlanResult>({
+    endpoint: '/api/integrations/garmin/push-strength-plan',
+    serviceName: SERVICE,
+    operation: 'send workout plan to Garmin',
+    method: 'POST',
+    body: { plan_id: planId },
+  });

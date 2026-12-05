@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import {
   addDays,
+  compareDays,
+  dayOfWeek,
   projectRuns,
   todayInZone,
   type RunProgramNextResponse,
@@ -8,7 +10,14 @@ import {
 import { loadUserTimezone } from '../utils/timezoneLoader.js';
 import { getRunProgram } from '../models/runProgramRepository.js';
 import { getWorkoutPresetById } from '../models/workoutPresetRepository.js';
-import garminConnectService from '../integrations/garminconnect/garminConnectService.js';
+import {
+  getActiveWorkoutPlanForDate,
+  getWorkoutPlanTemplateById,
+  type WorkoutPlanTemplateRow,
+} from '../models/workoutPlanTemplateRepository.js';
+import garminConnectService, {
+  type GarminStrengthPlanWorkout,
+} from '../integrations/garminconnect/garminConnectService.js';
 
 type NextWorkout = NonNullable<RunProgramNextResponse['workout']>;
 type ProgramStep = NextWorkout['steps'][number];
@@ -209,6 +218,23 @@ const presetForGarminSchema = z.object({
   ),
 });
 
+type PresetExercises = z.infer<typeof presetForGarminSchema>['exercises'];
+
+/** A saved workout's exercises as the Garmin service takes them (kg, blanks as null). */
+function toGarminStrengthExercises(
+  exercises: PresetExercises
+): GarminStrengthPlanWorkout['exercises'] {
+  return exercises.map((exercise) => ({
+    name: exercise.exercise_name,
+    sets: exercise.sets.map((set) => ({
+      reps: set.reps && set.reps > 0 ? set.reps : null,
+      weight_kg: set.weight && set.weight > 0 ? set.weight : null,
+      duration_seconds: set.duration && set.duration > 0 ? set.duration : null,
+      rest_seconds: set.rest_time && set.rest_time > 0 ? set.rest_time : null,
+    })),
+  }));
+}
+
 export type PushStrengthWorkoutResult =
   | { status: 'not_found' }
   | { status: 'empty' }
@@ -238,17 +264,7 @@ export async function pushPresetToGarmin(
     await garminConnectService.pushStrengthWorkout(userId, {
       name: preset.name,
       date: day,
-      exercises: preset.exercises.map((exercise) => ({
-        name: exercise.exercise_name,
-        sets: exercise.sets.map((set) => ({
-          reps: set.reps && set.reps > 0 ? set.reps : null,
-          weight_kg: set.weight && set.weight > 0 ? set.weight : null,
-          duration_seconds:
-            set.duration && set.duration > 0 ? set.duration : null,
-          rest_seconds:
-            set.rest_time && set.rest_time > 0 ? set.rest_time : null,
-        })),
-      })),
+      exercises: toGarminStrengthExercises(preset.exercises),
     });
   return {
     status: 'pushed',
@@ -257,5 +273,163 @@ export async function pushPresetToGarmin(
     name: preset.name,
     exercises: preset.exercises.length,
     unmatched,
+  };
+}
+
+export type PushStrengthPlanResult =
+  | { status: 'not_found' }
+  | { status: 'unsupported' }
+  | { status: 'no_workout' }
+  | {
+      status: 'pushed';
+      /** First and last day scheduled. */
+      from: string;
+      to: string;
+      workouts: {
+        name: string;
+        workoutId: number | string;
+        days: number;
+        replaced: boolean;
+        unmatched: string[];
+      }[];
+      /** Workouts of the plan with no exercises, which were left out. */
+      skipped: string[];
+    };
+
+/** Weeks a plan push schedules ahead when none is asked for. */
+export const DEFAULT_PLAN_WEEKS = 4;
+export const MAX_PLAN_WEEKS = 12;
+
+/** The Garmin service takes this many workouts and days per request. */
+const PLAN_BATCH_WORKOUTS = 20;
+const PLAN_BATCH_DAYS = 120;
+
+/** A stored date as YYYY-MM-DD, whether the driver gave text or a Date. */
+function planDay(value: string | Date | null | undefined): string | null {
+  if (!value) return null;
+  if (typeof value === 'string') return value.slice(0, 10);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+}
+
+/**
+ * Sends the saved workouts of a weekly workout plan to Garmin Connect,
+ * scheduled on the plan's weekdays for the next `weeks` weeks (today
+ * included, never past the plan's own end day). With no `planId` it uses the
+ * weekly plans that are active today. A sequential plan has no weekdays, so
+ * it is not sent. A workout on several weekdays is uploaded once.
+ */
+export async function pushWorkoutPlanToGarmin(
+  userId: string,
+  planId?: string | number,
+  weeks: number = DEFAULT_PLAN_WEEKS
+): Promise<PushStrengthPlanResult> {
+  const today = todayInZone(await loadUserTimezone(userId));
+  const horizon = addDays(
+    today,
+    Math.min(
+      Math.max(Math.trunc(weeks) || DEFAULT_PLAN_WEEKS, 1),
+      MAX_PLAN_WEEKS
+    ) *
+      7 -
+      1
+  );
+
+  let plans: WorkoutPlanTemplateRow[];
+  if (planId !== undefined) {
+    const plan = await getWorkoutPlanTemplateById(planId, userId);
+    if (!plan) return { status: 'not_found' };
+    if (plan.schedule_type !== 'weekly') return { status: 'unsupported' };
+    plans = [plan];
+  } else {
+    plans = (await getActiveWorkoutPlanForDate(userId, today)).filter(
+      (plan) => plan.schedule_type === 'weekly'
+    );
+  }
+
+  // preset id -> the days it is scheduled on
+  const daysByPreset = new Map<string, Set<string>>();
+  for (const plan of plans) {
+    const start = planDay(plan.start_date);
+    const first = start && compareDays(start, today) > 0 ? start : today;
+    const end = planDay(plan.end_date);
+    const last = end && compareDays(end, horizon) < 0 ? end : horizon;
+    for (const a of plan.assignments ?? []) {
+      if (a.workout_preset_id == null || a.day_of_week == null) continue;
+      const key = String(a.workout_preset_id);
+      const days = daysByPreset.get(key) ?? new Set<string>();
+      for (
+        let day = first;
+        compareDays(day, last) <= 0;
+        day = addDays(day, 1)
+      ) {
+        if (dayOfWeek(day) === a.day_of_week) days.add(day);
+      }
+      daysByPreset.set(key, days);
+    }
+  }
+
+  const items: GarminStrengthPlanWorkout[] = [];
+  const skipped: string[] = [];
+  for (const [presetId, days] of daysByPreset) {
+    if (days.size === 0) continue;
+    const parsed = presetForGarminSchema.safeParse(
+      await getWorkoutPresetById(presetId, userId)
+    );
+    if (!parsed.success) continue;
+    const preset = parsed.data;
+    if (preset.exercises.length === 0) {
+      skipped.push(preset.name);
+      continue;
+    }
+    items.push({
+      name: preset.name,
+      dates: [...days].sort(),
+      exercises: toGarminStrengthExercises(preset.exercises),
+    });
+  }
+  if (items.length === 0) return { status: 'no_workout' };
+
+  const batches: GarminStrengthPlanWorkout[][] = [];
+  let batch: GarminStrengthPlanWorkout[] = [];
+  let batchDays = 0;
+  for (const item of items) {
+    if (
+      batch.length >= PLAN_BATCH_WORKOUTS ||
+      batchDays + item.dates.length > PLAN_BATCH_DAYS
+    ) {
+      batches.push(batch);
+      batch = [];
+      batchDays = 0;
+    }
+    batch.push(item);
+    batchDays += item.dates.length;
+  }
+  batches.push(batch);
+
+  const workouts: Extract<
+    PushStrengthPlanResult,
+    { status: 'pushed' }
+  >['workouts'] = [];
+  for (const group of batches) {
+    const results = await garminConnectService.pushStrengthPlan(userId, group);
+    for (const result of results) {
+      const sent = group.find((item) => item.name === result.name);
+      workouts.push({
+        name: result.name,
+        workoutId: result.workoutId,
+        days: sent?.dates.length ?? result.scheduled.length,
+        replaced: result.replaced,
+        unmatched: result.unmatched,
+      });
+    }
+  }
+  const all = items.flatMap((item) => item.dates).sort();
+  return {
+    status: 'pushed',
+    from: all[0],
+    to: all[all.length - 1],
+    workouts,
+    skipped,
   };
 }

@@ -23,10 +23,11 @@ from schemas import (
     NutritionDiaryRequest,
     PushRunWeekRequest,
     PushRunWorkoutRequest,
+    PushStrengthPlanRequest,
     PushStrengthWorkoutRequest,
 )
 from strength import build_strength_workout
-from workout_publish import publish_workout
+from workout_publish import publish_workout, publish_workout_on_days
 from workouts import build_running_workout
 from service import (
     ALL_HEALTH_METRICS,
@@ -2015,6 +2016,66 @@ async def push_strength_workout(request_data: PushStrengthWorkoutRequest):
             "status": "success",
             **published,
             "unmatched": unmatched,
+            "new_tokens": json.loads(garmin.client.dumps()),
+        }
+    except GarminConnectAuthenticationError as error:
+        raise HTTPException(status_code=401, detail=f"Garmin authentication failed: {error}")
+    except GarminConnectTooManyRequestsError as error:
+        raise HTTPException(status_code=429, detail=f"Garmin rate limit: {error}")
+    except GarminConnectConnectionError as error:
+        raise HTTPException(status_code=502, detail=f"Garmin connection error: {error}")
+    except ValueError as error:
+        raise HTTPException(status_code=502, detail=str(error))
+
+
+MAX_PLAN_WORKOUTS = 20
+MAX_PLAN_DATES = 120
+
+
+@router.post("/workouts/push_strength_plan")
+async def push_strength_plan(request_data: PushStrengthPlanRequest):
+    """Upload several strength workouts and schedule each on all of its days.
+
+    One login covers them all. A workout is uploaded once however many days it
+    is on, one already on Garmin under the same name is replaced in place, and
+    a day it is already scheduled on is not scheduled twice.
+    """
+    if not request_data.tokens or not request_data.workouts:
+        raise HTTPException(status_code=400, detail="Missing tokens or workouts.")
+    if len(request_data.workouts) > MAX_PLAN_WORKOUTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"At most {MAX_PLAN_WORKOUTS} workouts at a time.",
+        )
+    if sum(len(item.dates) for item in request_data.workouts) > MAX_PLAN_DATES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"At most {MAX_PLAN_DATES} scheduled days at a time.",
+        )
+    try:
+        built = []
+        for item in request_data.workouts:
+            if not item.dates or not item.exercises:
+                raise ValueError("Each workout needs days and exercises.")
+            workout, unmatched = build_strength_workout(
+                item.name, [exercise.model_dump() for exercise in item.exercises]
+            )
+            built.append((item, workout, unmatched))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    try:
+        garmin = Garmin(is_cn=IS_CN)
+        await asyncio.to_thread(garmin.login, request_data.tokens)
+        results = []
+        for item, workout, unmatched in built:
+            published = await safe_garmin_call(
+                publish_workout_on_days, garmin, workout, item.dates
+            )
+            results.append({"name": item.name, **published, "unmatched": unmatched})
+        return {
+            "status": "success",
+            "results": results,
             "new_tokens": json.loads(garmin.client.dumps()),
         }
     except GarminConnectAuthenticationError as error:

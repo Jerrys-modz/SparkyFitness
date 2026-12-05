@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from workout_publish import publish_workout
+from workout_publish import publish_workout, publish_workout_on_days
 
 
 class FakeGarmin:
@@ -80,6 +80,38 @@ class PublishWorkoutTests(unittest.TestCase):
         garmin.upload_workout = lambda workout: {}
         with self.assertRaises(ValueError):
             publish_workout(garmin, WORKOUT, "2026-12-06")
+
+
+class PublishOnDaysTests(unittest.TestCase):
+    def test_uploads_once_and_schedules_every_day(self):
+        garmin = FakeGarmin()
+        result = publish_workout_on_days(
+            garmin, WORKOUT, ["2026-12-07", "2026-12-14", "2026-12-21"]
+        )
+        self.assertEqual(
+            [c for c in garmin.calls if c[0] in ("upload", "update")],
+            [("upload", "Plan W1D1")],
+        )
+        self.assertEqual(
+            [c[2] for c in garmin.calls if c[0] == "schedule"],
+            ["2026-12-07", "2026-12-14", "2026-12-21"],
+        )
+        self.assertEqual(result["scheduled"], ["2026-12-07", "2026-12-14", "2026-12-21"])
+        self.assertFalse(result["replaced"])
+
+    def test_a_day_already_on_the_calendar_is_not_scheduled_again(self):
+        garmin = FakeGarmin(
+            workouts=[{"workoutName": "Plan W1D1", "workoutId": 7}],
+            scheduled=[{"workoutId": 7}],
+        )
+        result = publish_workout_on_days(garmin, WORKOUT, ["2026-12-07", "2026-12-14"])
+        self.assertEqual([c for c in garmin.calls if c[0] == "schedule"], [])
+        self.assertEqual(result["scheduled"], [])
+        self.assertTrue(result["replaced"])
+
+    def test_needs_a_day(self):
+        with self.assertRaises(ValueError):
+            publish_workout_on_days(FakeGarmin(), WORKOUT, [])
 
 
 if __name__ == "__main__":
