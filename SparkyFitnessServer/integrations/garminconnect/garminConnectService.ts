@@ -693,10 +693,6 @@ function checkGarminMicroserviceHealth(): Promise<boolean> {
 }
 
 /**
- * One request to the microservice's root route. Never throws: any failure,
- * including a timeout, reads as unreachable.
- */
-/**
  * The heart rate zones configured on the person's Garmin account, one entry
  * per sport profile.
  */
@@ -728,6 +724,10 @@ async function fetchHeartRateZones(userId: string): Promise<unknown[]> {
   }
 }
 
+/**
+ * One request to the microservice's root route. Never throws: any failure,
+ * including a timeout, reads as unreachable.
+ */
 async function requestGarminMicroserviceHealth(): Promise<boolean> {
   try {
     await axios.get(`${GARMIN_MICROSERVICE_URL}/`, {
