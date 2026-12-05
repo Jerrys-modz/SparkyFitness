@@ -245,6 +245,13 @@ const NotificationSettingsScreen: React.FC<NotificationSettingsScreenProps> = ({
     [setOralCareRemindersEnabled]
   );
 
+  const milestoneNotificationsEnabled = useAppPreferencesStore(
+    (s) => s.milestoneNotificationsEnabled
+  );
+  const setMilestoneNotificationsEnabled = useAppPreferencesStore(
+    (s) => s.setMilestoneNotificationsEnabled
+  );
+
   const challengeWeekNotificationsEnabled = useAppPreferencesStore(
     (s) => s.challengeWeekNotificationsEnabled
   );
@@ -395,15 +402,17 @@ const NotificationSettingsScreen: React.FC<NotificationSettingsScreenProps> = ({
     left: { kind: 'back' },
   });
 
-  // While Fasting, Medications or Oral care is off in Settings → Features its
-  // alert or reminder settings are left out (and kept as they are). One "Some
-  // features are turned off" line says so, at the first place something was
-  // left out: after the Alerts group for its Fasting Goals row, else in place
-  // of the Medications group, else of the Oral care group.
+  // While Fasting, Medications, Oral care or Milestones is off in Settings →
+  // Features its alert, reminder or notification settings are left out (and
+  // kept as they are). One "Some features are turned off" line says so, at the
+  // first place something was left out: after the Alerts group for its
+  // Fasting Goals row, else in place of the Medications group, else of the Oral
+  // care group, else of Milestones' (the last group).
   const { isEnabled: isFeatureOn } = useMobileFeatures();
   const fastingOn = isFeatureOn('fasting');
   const medicationsOn = isFeatureOn('medications');
   const oralCareOn = isFeatureOn('oralCare');
+  const milestonesOn = isFeatureOn('milestones');
   const { isConnected } = useServerConnection();
   const featuresOffNoticeAt = !fastingOn
     ? 'fasting'
@@ -411,7 +420,9 @@ const NotificationSettingsScreen: React.FC<NotificationSettingsScreenProps> = ({
       ? 'medications'
       : !oralCareOn
         ? 'oralCare'
-        : null;
+        : !milestonesOn
+          ? 'milestones'
+          : null;
   const featuresOffNotice = (
     <FeaturesOffNotice
       className="mb-4"
@@ -830,6 +841,37 @@ const NotificationSettingsScreen: React.FC<NotificationSettingsScreenProps> = ({
                   })}
                   value={challengeWeekNotificationsEnabled}
                   onValueChange={handleChallengeWeekToggle}
+                />
+              }
+            />
+          </SettingsRowGroup>
+        )}
+
+        {notificationsEnabled &&
+          featuresOffNoticeAt === 'milestones' &&
+          featuresOffNotice}
+
+        {notificationsEnabled && milestonesOn && (
+          <SettingsRowGroup
+            title={t('notificationSettings.milestonesGroup', {
+              defaultValue: 'Milestones',
+            })}
+          >
+            <SettingsRow
+              title={t('notificationSettings.milestones', {
+                defaultValue: 'Milestones',
+              })}
+              subtitle={t('notificationSettings.milestonesSubtitle', {
+                defaultValue: 'Alert when you earn a milestone.',
+              })}
+              subtitleNumberOfLines={0}
+              rightAccessory={
+                <Switch
+                  accessibilityLabel={t('notificationSettings.milestones', {
+                    defaultValue: 'Milestones',
+                  })}
+                  value={milestoneNotificationsEnabled}
+                  onValueChange={setMilestoneNotificationsEnabled}
                 />
               }
             />

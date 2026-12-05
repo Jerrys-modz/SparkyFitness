@@ -335,6 +335,24 @@ function MindfulnessFeatureRows() {
   );
 }
 
+/** Milestones: earned achievements, on by default. */
+function MilestonesFeatureRows() {
+  const { t } = useTranslation();
+  return (
+    <ChoiceFeatureRows
+      feature="milestones"
+      icon="trophy"
+      title={t('featureSettings.milestones.title', {
+        defaultValue: 'Milestones',
+      })}
+      description={t('featureSettings.milestones.description', {
+        defaultValue:
+          'Earn milestones for streaks, totals and firsts, such as a 30-day logging streak or a first 10K.',
+      })}
+    />
+  );
+}
+
 /** AI coaches (#2013): messages from coaches in Sparky chat. Off by default. */
 function AiCoachesFeatureRows() {
   const { t } = useTranslation();
@@ -390,6 +408,8 @@ function FeatureRows({ feature }: { feature: FeatureKey }): ReactElement {
       return <FastingFeatureRows />;
     case 'mindfulness':
       return <MindfulnessFeatureRows />;
+    case 'milestones':
+      return <MilestonesFeatureRows />;
     case 'aiCoaches':
       return <AiCoachesFeatureRows />;
     case 'recipesTab':

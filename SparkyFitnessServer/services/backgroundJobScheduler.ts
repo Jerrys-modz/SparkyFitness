@@ -1,4 +1,5 @@
 import { runCoachCheckins } from './coachCheckinService.js';
+import { runMilestoneJob } from './milestoneService.js';
 import { scheduleJob } from './scheduledJobs.js';
 import { scheduleBackupsOnStartup } from './backupScheduler.js';
 import { scheduleOpenFoodFactsAutoSyncOnStartup } from './openFoodFactsAutoSyncScheduler.js';
@@ -110,6 +111,20 @@ export async function scheduleBackgroundJobs(): Promise<void> {
         await runCoachCheckins();
       } catch (error) {
         log('error', '[CRON] AI coach check-ins failed:', error);
+      }
+    },
+    { noOverlap: true }
+  );
+  // Milestones: once a day for everyone with them on, so the apps can
+  // announce what was earned even without a workout or fast being saved.
+  scheduleJob(
+    'milestones-daily',
+    '20 4 * * *',
+    async () => {
+      try {
+        await runMilestoneJob();
+      } catch (error) {
+        log('error', '[CRON] Milestones failed:', error);
       }
     },
     { noOverlap: true }

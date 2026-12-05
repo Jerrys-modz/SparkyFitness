@@ -40,6 +40,7 @@ describe('optional features registry', () => {
       'oralCare',
       'fasting',
       'mindfulness',
+      'milestones',
       'aiCoaches',
       'recipesTab',
     ]);

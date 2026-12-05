@@ -87,6 +87,7 @@ describe('ReportsSettingsScreen', () => {
       'heartRate',
       'oralCare',
       'compare',
+      'milestones',
     ]);
   });
 
@@ -113,6 +114,7 @@ describe('ReportsSettingsScreen', () => {
         'exercise',
         'heartRate',
         'oralCare',
+        'milestones',
       ],
     });
 
@@ -165,7 +167,12 @@ describe('ReportsSettingsScreen', () => {
       );
 
       const order = useAppPreferencesStore.getState().reportOrder;
-      expect(order.slice(-3)).toEqual(['compare', 'oralCare', 'heartRate']);
+      expect(order.slice(-4)).toEqual([
+        'compare',
+        'oralCare',
+        'heartRate',
+        'milestones',
+      ]);
     });
 
     test('counts only the reports listed when keeping one shown', () => {
@@ -179,6 +186,7 @@ describe('ReportsSettingsScreen', () => {
           'mood',
           'exercise',
           'heartRate',
+          'milestones',
         ],
       });
       renderScreen();
@@ -196,7 +204,11 @@ describe('ReportsSettingsScreen', () => {
 
       mockFeaturesOff = new Set();
       renderScreen();
-      expect(orderedRowKeys().slice(-2)).toEqual(['oralCare', 'compare']);
+      expect(orderedRowKeys().slice(-3)).toEqual([
+        'oralCare',
+        'compare',
+        'milestones',
+      ]);
       expect(
         screen.getByTestId('reports-report-switch-oralCare').props.value
       ).toBe(false);

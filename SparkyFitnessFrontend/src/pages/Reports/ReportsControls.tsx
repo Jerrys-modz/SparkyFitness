@@ -13,11 +13,13 @@ import {
   Heart,
   GitCompareArrows,
   SlidersHorizontal,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react';
 import { filterByFeature, type FeatureKey } from '@workspace/shared';
 import Tooth from '@/components/icons/Tooth';
 import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
+import { useActiveUser } from '@/contexts/ActiveUserContext';
 
 interface ReportsControlsProps {
   startDate: string;
@@ -40,6 +42,7 @@ const ReportsControls = ({
 }: ReportsControlsProps) => {
   const { t } = useTranslation();
   const { isShown } = useWebFeatures();
+  const { isActingOnBehalf } = useActiveUser();
 
   // A report of an optional feature names it in `feature`; its pill leaves
   // while that feature is off (Settings > Features).
@@ -48,6 +51,8 @@ const ReportsControls = ({
     label: string;
     icon: LucideIcon;
     feature?: FeatureKey;
+    /** Never shown to someone acting for the owner. */
+    ownerOnly?: boolean;
   }[] = [
     {
       id: 'charts',
@@ -75,6 +80,13 @@ const ReportsControls = ({
       label: t('reports.oralCareTab', 'Oral care'),
       icon: Tooth,
       feature: 'oralCare',
+    },
+    {
+      id: 'milestones',
+      label: t('reports.milestonesTab', 'Milestones'),
+      icon: Trophy,
+      feature: 'milestones',
+      ownerOnly: true,
     },
     {
       id: 'exercise-charts',
@@ -123,26 +135,28 @@ const ReportsControls = ({
     <div className="w-full flex flex-col lg:flex-row items-center gap-4 lg:gap-6">
       {/* Navigation Pills */}
       <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1 flex-1">
-        {filterByFeature(reportTypes, isShown).map((type) => {
-          const Icon = type.icon;
-          const isActive = activeTab === type.id;
-          return (
-            <Button
-              key={type.id}
-              variant={isActive ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => onTabChange(type.id)}
-              className={`rounded-full px-4 h-9 gap-2 transition-all ${
-                isActive
-                  ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              <span className="text-xs font-semibold">{type.label}</span>
-            </Button>
-          );
-        })}
+        {filterByFeature(reportTypes, isShown)
+          .filter((type) => !(type.ownerOnly && isActingOnBehalf))
+          .map((type) => {
+            const Icon = type.icon;
+            const isActive = activeTab === type.id;
+            return (
+              <Button
+                key={type.id}
+                variant={isActive ? 'secondary' : 'ghost'}
+                size="sm"
+                onClick={() => onTabChange(type.id)}
+                className={`rounded-full px-4 h-9 gap-2 transition-all ${
+                  isActive
+                    ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="text-xs font-semibold">{type.label}</span>
+              </Button>
+            );
+          })}
       </div>
 
       {showDateRange && (

@@ -1,5 +1,6 @@
 import * as TaskManager from 'expo-task-manager';
 import { notifyNewCoachMessages } from './coachNotificationService';
+import { notifyNewMilestones } from './milestoneNotificationService';
 import * as BackgroundTask from 'expo-background-task';
 import type {
   ChoiceFeatureKey,
@@ -440,6 +441,18 @@ const runBackgroundSync = async (
         const message = error instanceof Error ? error.message : String(error);
         await addLog(
           `[Background Sync] Coach notifications failed: ${message}`,
+          'ERROR'
+        );
+      }
+
+      // Milestones: one earned since the last run shows as a local
+      // notification, once. Its failures never reach the sync above.
+      try {
+        await notifyNewMilestones();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        await addLog(
+          `[Background Sync] Milestone notifications failed: ${message}`,
           'ERROR'
         );
       }

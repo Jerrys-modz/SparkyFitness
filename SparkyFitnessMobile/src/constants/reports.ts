@@ -18,6 +18,7 @@ export const REPORT_KEYS = [
   'heartRate',
   'oralCare',
   'compare',
+  'milestones',
 ] as const;
 
 export type ReportKey = (typeof REPORT_KEYS)[number];
@@ -29,6 +30,7 @@ export type ReportKey = (typeof REPORT_KEYS)[number];
  */
 export const REPORT_FEATURES: Partial<Record<ReportKey, FeatureKey>> = {
   oralCare: 'oralCare',
+  milestones: 'milestones',
 };
 
 export type Translator = (
@@ -55,6 +57,7 @@ export const REPORT_LABELS: Record<ReportKey, (t: Translator) => string> = {
   heartRate: (t) => t('reports.heartRate', { defaultValue: 'Heart Rate' }),
   oralCare: (t) => t('reports.oralCare', { defaultValue: 'Oral care' }),
   compare: (t) => t('reports.compare', { defaultValue: 'Compare' }),
+  milestones: (t) => t('reports.milestones', { defaultValue: 'Milestones' }),
 };
 
 /**
