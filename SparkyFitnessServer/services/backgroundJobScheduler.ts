@@ -8,6 +8,7 @@ import { deleteExpiredTickets } from './passkeyTicketService.js';
 import { scheduleDemoMidnightReset } from './demoSeedService.js';
 import { log } from '../config/logging.js';
 import { scheduledJobsDisabled } from '../utils/scheduledJobs.js';
+import { runNightlyWeightPush } from '../integrations/garminconnect/garminWeightPush.js';
 import { runNightlyNutritionPush } from '../integrations/intervals/intervalsNutritionPush.js';
 import {
   finalizePeriods,
@@ -94,6 +95,9 @@ export async function scheduleBackgroundJobs(): Promise<void> {
       noOverlap: true,
     }
   );
+  scheduleJob('garmin-weight-push', '50 23 * * *', runNightlyWeightPush, {
+    noOverlap: true,
+  });
   scheduleDemoMidnightReset();
   scheduleChallengeJobs();
   // AI coaches (#2013): each person's check-in times are checked every

@@ -1,0 +1,29 @@
+# Send weight to Garmin Connect
+
+Garmin Connect is a source of data for SparkyFitness, and it can also receive your weight from it. Turn this on if you weigh in on a scale that Garmin does not know about and want the weigh-in to show on your watch and in Garmin's own charts.
+
+---
+
+## Turn it on
+
+1. Open **Settings** > **External Providers** and find your Garmin Connect account.
+2. Switch on **Send my weight and body fat to Garmin Connect**.
+3. Optionally press **Send now** to send the last three days straight away.
+
+## What is sent
+
+- Every night, the weight (and body fat, when you have one) from your check-ins for the last three days.
+- A day goes once. If you change the weight afterwards, the new value is sent again.
+- Water, blood pressure and activity names are not sent.
+
+## No duplicates
+
+Garmin is also a source for your weight. Before sending a day, SparkyFitness reads the weigh-ins Garmin already holds for it, and skips the day when one is within 0.15 kg of yours. A weight that came from Garmin is therefore never sent back.
+
+A weigh-in sent with a body fat percentage appears in Garmin as a body composition entry. Weigh-ins are stamped 07:00 on their day.
+
+## Turning it off
+
+Switch the setting off. Nothing is removed from Garmin; delete a weigh-in there if you want it gone.
+
+Only you can change this setting; family members acting on your behalf do not see it.
