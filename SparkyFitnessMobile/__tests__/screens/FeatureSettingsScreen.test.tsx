@@ -219,8 +219,8 @@ describe('FeatureSettingsScreen', () => {
       'feature-row-bloodPressure',
       'feature-row-oralCare',
       'feature-row-fasting',
-      'feature-row-mindfulness',
       'feature-row-recipesTab',
+      'feature-row-mindfulness',
       'feature-row-milestones',
       'feature-row-aiCoaches',
     ]);
