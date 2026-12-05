@@ -2,6 +2,7 @@
 
 _Last updated: 2026-12-04_
 _Last updated: 2026-11-29_
+_Last updated: 2026-11-29_
 
 SparkyFitness Mobile is a React Native 0.88 + Expo SDK 58 app for syncing Apple Health / Health Connect data with the SparkyFitness backend, tracking nutrition, hydration, fasting, measurements, exercise, saved foods, meal templates, custom exercises, workout presets, iOS / Android widgets, the active workout HUD, and the Sparky AI chat.
 

@@ -49,6 +49,10 @@ export const readinessSchema = z.object({
       hrv: readinessVitalSchema.optional(),
     })
     .optional(),
+  /** Last night's sleep and the need it was scored against; absent from older servers. */
+  sleep: z
+    .object({ hours: z.number().min(0), needHours: z.number().positive() })
+    .optional(),
   weakest: readinessFactorSchema.nullable(),
 });
 
