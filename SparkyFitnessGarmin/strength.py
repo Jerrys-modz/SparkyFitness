@@ -51,7 +51,7 @@ _PENALISED = {
 _PREFERRED = ("barbell", "dumbbell", "cable", "machine")
 
 # One word in Sparky, two in Garmin's names (or the other way round).
-_SPLIT_WORDS = {"pulldown": "pull down", "pullup": "pull up", "pushup": "push up", "situp": "sit up", "chinup": "chin up"}
+_SPLIT_WORDS = {"pulldown": "pull down", "pullup": "pull up", "pushup": "push up", "situp": "sit up", "chinup": "chin up", "pushdown": "press down"}
 
 
 def _tokens(text: str) -> list[str]:
@@ -69,6 +69,21 @@ _CATALOG = [(entry, set(_tokens(entry["name"]))) for entry in EXERCISES]
 _BY_NORMALISED = {" ".join(_tokens(entry["name"])): entry for entry, _ in _CATALOG}
 
 
+# Machine and cable names Garmin's catalog has no entry for, by their normalised
+# words. They land on the catalog's generic exercise of the right muscle group, so
+# the step is a fly and not "Total Body"; the Sparky name stays in the step note.
+_GENERIC_ALIASES = {
+    "pec deck": ("FLYE", "FLYE"),
+    "pec deck fly": ("FLYE", "FLYE"),
+    "reverse pec deck fly": ("FLYE", "FLYE"),
+    "reverse pec deck": ("FLYE", "FLYE"),
+    "machine fly": ("FLYE", "FLYE"),
+    "rear delt fly": ("FLYE", "FLYE"),
+    "rear delt machine fly": ("FLYE", "FLYE"),
+}
+_BY_CATEGORY_AND_KEY = {(e["category"], e["exercise"]): e for e in EXERCISES}
+
+
 def match_garmin_exercise(name: str) -> dict[str, str] | None:
     """The Garmin catalog entry that best fits a Sparky exercise name, or None."""
     exact = BY_NAME.get(name.strip())
@@ -77,6 +92,9 @@ def match_garmin_exercise(name: str) -> dict[str, str] | None:
     normalised = _BY_NORMALISED.get(" ".join(_tokens(name)))
     if normalised:
         return normalised
+    alias = _GENERIC_ALIASES.get(" ".join(_tokens(name)))
+    if alias and alias in _BY_CATEGORY_AND_KEY:
+        return _BY_CATEGORY_AND_KEY[alias]
     wanted = set(_tokens(name))
     if not wanted:
         return None
@@ -138,7 +156,12 @@ def build_strength_workout(
             while index + run < len(sets) and _sets_signature(sets[index + run]) == _sets_signature(sets[index]):
                 run += 1
             current = sets[index]
-            weight = current.get("weight_kg") or None
+            # garminconnect writes weightValue as grams (kg * 1000), but Garmin
+            # Connect shows that raw number in the person's unit (a 45 kg set
+            # read "45,000 lbs"), so hand it kilograms divided by 1000 and the
+            # value sent is the kilograms themselves.
+            weight_kg = current.get("weight_kg")
+            weight = weight_kg / 1000.0 if weight_kg else None
             rest = _int(current.get("rest_seconds"), DEFAULT_REST_SECONDS)
             duration = current.get("duration_seconds")
             is_last_block = index + run >= len(sets) and exercise is exercises[-1]
