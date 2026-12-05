@@ -12,6 +12,10 @@ import {
   useCompleteRunProgramWorkoutMutation,
   useRunProgram,
 } from '@/hooks/Exercises/useRunProgram';
+import {
+  useGarminLinked,
+  usePushRunWorkoutToGarminMutation,
+} from '@/hooks/Integrations/useGarminWorkoutPush';
 import { makeRunProgram } from '@/tests/mocks/runProgramFixture';
 
 jest.mock('react-i18next', () =>
@@ -21,6 +25,11 @@ jest.mock('react-i18next', () =>
 jest.mock('@/hooks/Exercises/useRunProgram', () => ({
   useRunProgram: jest.fn(),
   useCompleteRunProgramWorkoutMutation: jest.fn(),
+}));
+
+jest.mock('@/hooks/Integrations/useGarminWorkoutPush', () => ({
+  useGarminLinked: jest.fn(),
+  usePushRunWorkoutToGarminMutation: jest.fn(),
 }));
 
 let mockActingOnBehalf = false;
@@ -37,6 +46,7 @@ jest.mock('@/hooks/Settings/useHiddenWebTabs', () => ({
 
 const today = todayInZone('UTC');
 const complete = jest.fn();
+const pushToGarmin = jest.fn();
 
 const state = (program: RunProgramResponse | null) => ({
   program,
@@ -66,6 +76,11 @@ describe('Diary RunProgramBanner', () => {
     jest.clearAllMocks();
     mockActingOnBehalf = false;
     mockHiddenTabs = new Set();
+    (useGarminLinked as jest.Mock).mockReturnValue(false);
+    (usePushRunWorkoutToGarminMutation as jest.Mock).mockReturnValue({
+      mutate: pushToGarmin,
+      isPending: false,
+    });
     (useCompleteRunProgramWorkoutMutation as jest.Mock).mockReturnValue({
       mutate: complete,
       isPending: false,
@@ -83,6 +98,27 @@ describe('Diary RunProgramBanner', () => {
       'href',
       '/exercises/training-programs'
     );
+  });
+
+  it('sends the next workout to Garmin only when Garmin is linked', () => {
+    setup(makeRunProgram({ next_index: 1 }));
+    expect(
+      screen.queryByRole('button', { name: 'Send to Garmin' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('sends today to Garmin from the banner', () => {
+    (useGarminLinked as jest.Mock).mockReturnValue(true);
+    setup(makeRunProgram({ next_index: 1 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send to Garmin' }));
+    expect(pushToGarmin).toHaveBeenCalledWith({ date: today });
+  });
+
+  it('sends a treadmill version with heart-rate targets only', () => {
+    (useGarminLinked as jest.Mock).mockReturnValue(true);
+    setup(makeRunProgram({ next_index: 1 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send for treadmill' }));
+    expect(pushToGarmin).toHaveBeenCalledWith({ date: today, indoor: true });
   });
 
   it('drops the program link when the Exercises tab is hidden', () => {

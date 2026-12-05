@@ -12560,5 +12560,15 @@
       "templateNotFound": "That repeating plan was not found.",
       "generic": "The meal planner could not be changed."
     }
+  },
+  "garminPush": {
+    "error": "Could not send the workout to Garmin Connect",
+    "nothing": "No workout to send",
+    "send": "Send to Garmin",
+    "sendTreadmill": "Send for treadmill",
+    "sending": "Sending…",
+    "sent": "Sent to Garmin Connect",
+    "sentHint": "{{name}} will reach your watch with its next sync, under Training → Workouts.",
+    "sentUnmatched": "{{name}} will reach your watch with its next sync. Garmin has no exact match for: {{exercises}}. They are sent as generic steps with their names as notes."
   }
 }

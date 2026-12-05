@@ -608,3 +608,5 @@ export const shoppingListQueryKey = ['shoppingList'] as const;
 export const mealPlannerQueryKeyRoot = ['mealPlanner'] as const;
 export const mealPlannerQueryKey = (start: string, end: string) =>
   [...mealPlannerQueryKeyRoot, start, end] as const;
+
+export const garminLinkedQueryKey = ['garminLinked'] as const;
