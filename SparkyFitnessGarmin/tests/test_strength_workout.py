@@ -28,6 +28,20 @@ class MatchGarminExerciseTests(unittest.TestCase):
         for name in ("Reverse Pec Deck Fly", "Pec Deck Fly"):
             self.assertEqual(match_garmin_exercise(name)["category"], "FLYE")
 
+    def test_a_plain_chest_press_is_not_the_alternating_dumbbell_one(self):
+        for name in ("Chest Press", "Machine Chest Press"):
+            hit = match_garmin_exercise(name)
+            self.assertEqual((hit["category"], hit["exercise"]), ("BENCH_PRESS", "BENCH_PRESS"))
+        # A named variant still finds its own entry.
+        self.assertEqual(
+            match_garmin_exercise("Alternating Dumbbell Chest Press")["exercise"],
+            "ALTERNATING_DUMBBELL_CHEST_PRESS",
+        )
+
+    def test_an_entry_garmin_stores_blank_goes_up_as_its_category(self):
+        hit = match_garmin_exercise("Barbell Shoulder Press")
+        self.assertEqual((hit["category"], hit["exercise"]), ("SHOULDER_PRESS", ""))
+
     def test_no_match(self):
         self.assertIsNone(match_garmin_exercise("Zzz Madeup"))
 

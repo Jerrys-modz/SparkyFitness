@@ -47,6 +47,16 @@ _PENALISED = {
     "trx",
     "board",
     "circuit",
+    # A qualifier the person did not type: "Chest Press" is not the alternating,
+    # single-arm or weighted variant of it.
+    "alternating",
+    "single",
+    "arm",
+    "one",
+    "static",
+    "weighted",
+    "partial",
+    "triple",
 }
 _PREFERRED = ("barbell", "dumbbell", "cable", "machine")
 
@@ -80,12 +90,35 @@ _GENERIC_ALIASES = {
     "machine fly": ("FLYE", "FLYE"),
     "rear delt fly": ("FLYE", "FLYE"),
     "rear delt machine fly": ("FLYE", "FLYE"),
+    "cable fly": ("FLYE", "CABLE_CROSSOVER"),
+    "cable chest fly": ("FLYE", "CABLE_CROSSOVER"),
+    "cable crossover": ("FLYE", "CABLE_CROSSOVER"),
+    # Garmin has no machine chest press, and the dumbbell and cable variants it
+    # does have are not the same exercise; its plain Bench Press is the nearest.
+    "chest press": ("BENCH_PRESS", "BENCH_PRESS"),
+    "machine chest press": ("BENCH_PRESS", "BENCH_PRESS"),
+    "chest press machine": ("BENCH_PRESS", "BENCH_PRESS"),
+    "seated chest press": ("BENCH_PRESS", "BENCH_PRESS"),
 }
+
+# Catalog entries Garmin accepts but stores with an empty exercise name (the
+# step then shows nothing useful). They are sent as their category alone, with
+# the Sparky name as the step note. Taken from the upstream catalog check in
+# python-garminconnect PR 491; extend it as more are confirmed.
+_STORES_BLANK = {("SHOULDER_PRESS", "BARBELL_SHOULDER_PRESS"): "Shoulder Press"}
 _BY_CATEGORY_AND_KEY = {(e["category"], e["exercise"]): e for e in EXERCISES}
 
 
 def match_garmin_exercise(name: str) -> dict[str, str] | None:
     """The Garmin catalog entry that best fits a Sparky exercise name, or None."""
+    found = _match(name)
+    if found and (found["category"], found["exercise"]) in _STORES_BLANK:
+        label = _STORES_BLANK[(found["category"], found["exercise"])]
+        return {"name": label, "category": found["category"], "exercise": ""}
+    return found
+
+
+def _match(name: str) -> dict[str, str] | None:
     exact = BY_NAME.get(name.strip())
     if exact:
         return exact
