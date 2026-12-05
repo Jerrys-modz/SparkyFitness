@@ -10541,6 +10541,8 @@
       "legendDone": "Done",
       "legendNext": "Next",
       "moves": "A workout you miss is not skipped: the dates after it move along.",
+      "sendAllToGarmin": "Send all to Garmin",
+      "sendAllToGarminTreadmill": "Send all for treadmill",
       "noWorkoutsDay": "No workouts on this day.",
       "notScheduled": "Not scheduled",
       "showLess": "Show fewer",

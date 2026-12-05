@@ -238,13 +238,20 @@ export type PushRunWeekResult =
       }[];
     };
 
-/** Sends the program's workouts for the coming week to Garmin Connect. */
+/**
+ * Sends the program's workouts to Garmin Connect: the coming week, or with
+ * `scope: 'program'` every workout the program has left.
+ */
 export const pushRunWeekToGarmin = (
-  indoor = false
+  indoor = false,
+  scope: 'week' | 'program' = 'week'
 ): Promise<PushRunWeekResult> =>
   apiCall('/integrations/garmin/push-run-week', {
     method: 'POST',
-    body: JSON.stringify(indoor ? { indoor } : {}),
+    body: JSON.stringify({
+      ...(indoor ? { indoor } : {}),
+      ...(scope === 'program' ? { scope } : {}),
+    }),
   });
 
 export interface PushStrengthWorkoutResult {

@@ -70,11 +70,11 @@ export function useSendRunWorkoutToGarmin() {
 }
 
 /** Sends the coming week of run program workouts to Garmin Connect. */
-export function useSendRunWeekToGarmin() {
+export function useSendRunWeekToGarmin(scope: 'week' | 'program' = 'week') {
   const { t } = useTranslation();
   const failed = useSendFailedToast();
   return useMutation({
-    mutationFn: (indoor: boolean) => pushRunWeekToGarmin(indoor),
+    mutationFn: (indoor: boolean) => pushRunWeekToGarmin(indoor, scope),
     onSuccess: (result) => {
       Toast.show({
         type: 'success',

@@ -30,14 +30,18 @@ export type PushRunWeekResult =
 
 /** Sends the program's workouts for the coming week to Garmin Connect. */
 export const pushRunWeekToGarmin = (
-  indoor = false
+  indoor = false,
+  scope: 'week' | 'program' = 'week'
 ): Promise<PushRunWeekResult> =>
   apiFetch<PushRunWeekResult>({
     endpoint: '/api/integrations/garmin/push-run-week',
     serviceName: SERVICE,
     operation: 'send run week to Garmin',
     method: 'POST',
-    body: indoor ? { indoor } : {},
+    body: {
+      ...(indoor ? { indoor } : {}),
+      ...(scope === 'program' ? { scope } : {}),
+    },
   });
 
 export interface PushStrengthWorkoutResult {

@@ -57,12 +57,17 @@ export const usePushRunWorkoutToGarminMutation = () => {
   });
 };
 
-/** Sends the coming week of run program workouts to Garmin Connect. */
-export const usePushRunWeekToGarminMutation = () => {
+/**
+ * Sends the coming week of run program workouts to Garmin Connect, or with
+ * `scope: 'program'` every workout the program has left.
+ */
+export const usePushRunWeekToGarminMutation = (
+  scope: 'week' | 'program' = 'week'
+) => {
   const { t } = useTranslation();
   const { toast } = useToast();
   return useMutation({
-    mutationFn: (indoor: boolean) => pushRunWeekToGarmin(indoor),
+    mutationFn: (indoor: boolean) => pushRunWeekToGarmin(indoor, scope),
     onSuccess: (result) => {
       if (result.status === 'pushed') {
         toast({

@@ -155,6 +155,45 @@ describe('garmin workout push', () => {
     }
   });
 
+  it('sends every workout the program has left, in batches, when asked for the whole program', async () => {
+    // 2026-12-05 is a Saturday; the plan runs every day, so each workout gets its own day.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-05T10:00:00Z'));
+    try {
+      const many = Array.from({ length: 20 }, (_, i) => ({
+        week: Math.floor(i / 7),
+        day: (i % 7) + 1,
+        plan: { style: 'fastEasy' as const, steps },
+      }));
+      vi.mocked(getRunProgram).mockResolvedValue({
+        ...program,
+        next_index: 0,
+        workouts: many,
+        run_days: [0, 1, 2, 3, 4, 5, 6],
+      });
+      vi.mocked(garminConnectService.pushRunWeek).mockImplementation(
+        async (_user, batch) =>
+          batch.map((w) => ({
+            date: w.date,
+            name: w.name,
+            workoutId: 1,
+            replaced: false,
+          }))
+      );
+      const result = await pushRunProgramWeekToGarmin(
+        'u',
+        'u',
+        false,
+        'program'
+      );
+      const calls = vi.mocked(garminConnectService.pushRunWeek).mock.calls;
+      expect(calls.map((c) => c[1].length)).toEqual([14, 6]);
+      expect(result.status === 'pushed' && result.workouts).toHaveLength(20);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('sends only the next workout for today when no weekdays are chosen', async () => {
     vi.mocked(getRunProgram).mockResolvedValue(program);
     vi.mocked(garminConnectService.pushRunWeek).mockResolvedValue([]);
