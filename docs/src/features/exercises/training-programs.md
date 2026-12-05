@@ -64,6 +64,18 @@ On a day the program has a workout for you, the **Exercise** card in the Diary s
 
 Nothing shows before the first day, after the goal date, once today's workout is done, or when the program is off or finished. **Open program** goes to the training programs page.
 
+## Sending a workout to a Garmin watch
+
+With Garmin Connect linked (Settings → External Providers), the next workout of your program can be sent to Garmin Connect as a structured workout, scheduled on today's date. Garmin Connect then delivers it to your watch with its next sync, and it appears under Training → Workouts on the watch, with its warm-up, run, recovery and cool-down steps. Steps with your own pace or heart-rate range carry it as the step's target. A finished run syncs back through the normal Garmin sync.
+
+In the Diary, the program's banner shows a **Send to Garmin** button on the day the next workout is due. You can also call `POST /api/integrations/garmin/push-run-workout` (optional body `{ "date": "YYYY-MM-DD", "indoor": true }`). Garmin Connect has no walking workout type, so a walking program is sent as a running-type workout.
+
+For a treadmill run, use **Send for treadmill** instead. A treadmill makes the watch's pace unreliable (it comes from the wrist or a foot pod, not GPS), and Garmin workouts cannot take a treadmill speed per step, so the treadmill version leaves pace targets off and keeps heart-rate targets. A step with only a pace target is sent as time only. Indoors the watch works out speed from its accelerometer, which calibrates itself and gets better after a few outdoor GPS runs, so once it is calibrated the regular **Send to Garmin** pace targets may be accurate enough. Holding the treadmill handrails reduces that accuracy, so lean on heart rate if you do.
+
+### Strength workouts
+
+A saved workout (Exercises → Workout presets) can be sent the same way: open its **⋯** menu and choose **Send to Garmin**. It is scheduled for today as a Garmin strength workout with each exercise's sets, reps, weights and rest. Exercise names are matched to Garmin's own exercise list (for example "Lat Pulldown" becomes Garmin's Lat Pull-down). Anything Garmin has no match for is sent as a generic step with your exercise's name as a note, and Sparky tells you which ones. The API is `POST /api/integrations/garmin/push-strength-workout` with `{ "preset_id": "…", "date": "YYYY-MM-DD" }`.
+
 ## Related
 
 - [GPS Activity Recording](/features/exercises/gps-activity-recording): record the workout on your phone.

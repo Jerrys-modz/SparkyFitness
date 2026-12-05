@@ -34,3 +34,42 @@ class NutritionDiaryRequest(BaseModel):
     end_date: str
     data_source: str | None = None
     save_mock_data: bool | None = None
+
+
+class RunWorkoutStep(BaseModel):
+    kind: str  # warmup | work | recovery | cooldown
+    seconds: int
+    pace_min_seconds_per_km: int | None = None
+    pace_max_seconds_per_km: int | None = None
+    heart_rate_min_bpm: int | None = None
+    heart_rate_max_bpm: int | None = None
+
+
+class PushRunWorkoutRequest(BaseModel):
+    user_id: str
+    tokens: str
+    name: str
+    date: str  # YYYY-MM-DD, the day to schedule it on
+    activity: str = "run"  # run | walk
+    indoor: bool = False  # treadmill: heart-rate targets only, no pace bands
+    steps: list[RunWorkoutStep]
+
+
+class StrengthSet(BaseModel):
+    reps: int | None = None
+    weight_kg: float | None = None
+    duration_seconds: int | None = None
+    rest_seconds: int | None = None
+
+
+class StrengthExercise(BaseModel):
+    name: str
+    sets: list[StrengthSet] = []
+
+
+class PushStrengthWorkoutRequest(BaseModel):
+    user_id: str
+    tokens: str
+    name: str
+    date: str  # YYYY-MM-DD, the day to schedule it on
+    exercises: list[StrengthExercise]

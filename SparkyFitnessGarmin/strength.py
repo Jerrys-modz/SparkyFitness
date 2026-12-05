@@ -1,0 +1,195 @@
+"""Build a structured Garmin Connect strength workout from a Sparky workout preset."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from garminconnect.exercises import BY_NAME, EXERCISES
+from garminconnect.workout import (
+    StrengthWorkout,
+    WorkoutSegment,
+    create_strength_exercise_step,
+    create_strength_rest_step,
+    create_strength_set,
+    create_strength_timed_step,
+)
+
+STRENGTH_SPORT_TYPE = {
+    "sportTypeId": 5,
+    "sportTypeKey": "strength_training",
+    "displayOrder": 5,
+}
+
+DEFAULT_REPS = 10
+DEFAULT_REST_SECONDS = 90
+# Used when nothing in Garmin's catalog fits; the Sparky name goes in the step note.
+FALLBACK_CATEGORY = "TOTAL_BODY"
+
+# When a Sparky name has no equipment, prefer the common gym variants over these.
+_PENALISED = {
+    "wrist",
+    "jumping",
+    "reverse",
+    "assisted",
+    "isometric",
+    "sandbag",
+    "kettlebell",
+    "banded",
+    "band",
+    "suspension",
+    "bosu",
+    "stability",
+    "smith",
+    "slam",
+    "medicine",
+    "ball",
+    "trx",
+    "board",
+    "circuit",
+}
+_PREFERRED = ("barbell", "dumbbell", "cable", "machine")
+
+# One word in Sparky, two in Garmin's names (or the other way round).
+_SPLIT_WORDS = {"pulldown": "pull down", "pullup": "pull up", "pushup": "push up", "situp": "sit up", "chinup": "chin up"}
+
+
+def _tokens(text: str) -> list[str]:
+    lowered = re.sub(r"[^a-z0-9 ]+", " ", text.lower().replace("-", " "))
+    for joined, split in _SPLIT_WORDS.items():
+        lowered = re.sub(rf"\b{joined}", split, lowered)
+    # Plural to singular, so "Squats" finds "Squat" and "Pull-ups" finds "Pull-up".
+    return [
+        w[:-1] if len(w) > 2 and w.endswith("s") and not w.endswith(("ss", "us", "is")) else w
+        for w in lowered.split()
+    ]
+
+
+_CATALOG = [(entry, set(_tokens(entry["name"]))) for entry in EXERCISES]
+_BY_NORMALISED = {" ".join(_tokens(entry["name"])): entry for entry, _ in _CATALOG}
+
+
+def match_garmin_exercise(name: str) -> dict[str, str] | None:
+    """The Garmin catalog entry that best fits a Sparky exercise name, or None."""
+    exact = BY_NAME.get(name.strip())
+    if exact:
+        return exact
+    normalised = _BY_NORMALISED.get(" ".join(_tokens(name)))
+    if normalised:
+        return normalised
+    wanted = set(_tokens(name))
+    if not wanted:
+        return None
+
+    best: tuple[tuple[int, int, int, int], dict[str, str]] | None = None
+    for entry, tokens in _CATALOG:
+        if not wanted <= tokens:
+            continue
+        extra = tokens - wanted
+        penalised = len(extra & _PENALISED)
+        # With no equipment named, the common ones win over an odd variant.
+        equipment = [i for i, e in enumerate(_PREFERRED) if e in extra]
+        preferred = 0 if wanted & set(_PREFERRED) else (
+            min(equipment) if equipment else len(_PREFERRED)
+        )
+        score = (penalised, preferred, len(extra), len(entry["name"]))
+        if best is None or score < best[0]:
+            best = (score, entry)
+    return best[1] if best else None
+
+
+def _int(value: Any, default: int) -> int:
+    try:
+        return int(value) if value is not None and int(value) > 0 else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _sets_signature(s: dict[str, Any]) -> tuple:
+    return (s.get("reps"), s.get("weight_kg"), s.get("duration_seconds"), s.get("rest_seconds"))
+
+
+def build_strength_workout(
+    name: str, exercises: list[dict[str, Any]]
+) -> tuple[dict[str, Any], list[str]]:
+    """The Garmin workout JSON and the names of exercises Garmin had no match for."""
+    if not exercises:
+        raise ValueError("A workout needs at least one exercise.")
+
+    steps: list[Any] = []
+    unmatched: list[str] = []
+    order = 1
+    total_seconds = 0
+
+    for exercise in exercises:
+        sets = exercise.get("sets") or [{}]
+        sparky_name = str(exercise.get("name") or "Exercise")
+        match = match_garmin_exercise(sparky_name)
+        if match is None:
+            unmatched.append(sparky_name)
+        category = match["category"] if match else FALLBACK_CATEGORY
+        garmin_name = match["exercise"] if match else ""
+        note = None if match and match["name"].lower() == sparky_name.lower() else sparky_name
+
+        # Identical neighbouring sets become one "N sets" block, as in the Garmin editor.
+        index = 0
+        while index < len(sets):
+            run = 1
+            while index + run < len(sets) and _sets_signature(sets[index + run]) == _sets_signature(sets[index]):
+                run += 1
+            current = sets[index]
+            weight = current.get("weight_kg") or None
+            rest = _int(current.get("rest_seconds"), DEFAULT_REST_SECONDS)
+            duration = current.get("duration_seconds")
+            is_last_block = index + run >= len(sets) and exercise is exercises[-1]
+
+            if duration and not current.get("reps"):
+                for rep in range(run):
+                    steps.append(
+                        create_strength_timed_step(
+                            category, order, float(duration), garmin_name, weight, note
+                        )
+                    )
+                    order += 1
+                    total_seconds += int(duration)
+                    if not (is_last_block and rep == run - 1):
+                        steps.append(create_strength_rest_step(float(rest), order))
+                        order += 1
+                        total_seconds += rest
+            elif run == 1:
+                steps.append(
+                    create_strength_exercise_step(
+                        category, order, _int(current.get("reps"), DEFAULT_REPS), garmin_name, weight, note
+                    )
+                )
+                order += 1
+                total_seconds += 40
+                if not is_last_block:
+                    steps.append(create_strength_rest_step(float(rest), order))
+                    order += 1
+                    total_seconds += rest
+            else:
+                steps.append(
+                    create_strength_set(
+                        category,
+                        order,
+                        run,
+                        _int(current.get("reps"), DEFAULT_REPS),
+                        float(rest),
+                        garmin_name,
+                        weight,
+                        note,
+                    )
+                )
+                order += 3
+                total_seconds += run * (40 + rest)
+            index += run
+
+    workout = StrengthWorkout(
+        workoutName=name[:80],
+        estimatedDurationInSecs=int(total_seconds),
+        workoutSegments=[
+            WorkoutSegment(segmentOrder=1, sportType=STRENGTH_SPORT_TYPE, workoutSteps=steps)
+        ],
+    )
+    return workout.to_dict(), unmatched

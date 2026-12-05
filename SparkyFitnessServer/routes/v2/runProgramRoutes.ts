@@ -15,6 +15,7 @@ import {
   realignRunProgramBodySchema,
   todayInZone,
   toRealignResult,
+  type RunProgramNextResponse,
   type RunProgramResponse,
   upsertRunProgramBodySchema,
 } from '@workspace/shared';
@@ -68,6 +69,45 @@ router.get('/', async (req, res, next) => {
   try {
     const program = await getRunProgram(req.userId, req.authenticatedUserId);
     res.json({ program });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * @swagger
+ * /v2/run-program/next:
+ *   get:
+ *     summary: The next run program workout, compact
+ *     description: Only the workout that is due next (its steps, no logs or other workouts), for clients with little memory such as a watch. `{ workout: null }` when there is no enabled program or it is finished.
+ *     tags: [Exercise]
+ *     responses:
+ *       200:
+ *         description: 'The next workout, or `{ workout: null }`.'
+ */
+router.get('/next', async (req, res, next) => {
+  try {
+    const program = await getRunProgram(req.userId, req.authenticatedUserId);
+    const due = program?.enabled ? program.workouts[program.next_index] : null;
+    if (!program || !due) {
+      const empty: RunProgramNextResponse = { workout: null };
+      return res.json(empty);
+    }
+    const body: RunProgramNextResponse = {
+      workout: {
+        program_id: program.program_id,
+        program_name: program.name,
+        activity: program.activity ?? 'run',
+        index: program.next_index,
+        total: program.workouts.length,
+        week: due.week,
+        day: due.day,
+        title: due.title ?? null,
+        style: due.plan.style,
+        steps: due.plan.steps,
+      },
+    };
+    res.json(body);
   } catch (error) {
     next(error);
   }

@@ -1791,9 +1791,14 @@
   },
   "workoutPresetsManager": {
     "addPresetButton": "Add Preset",
+    "garminError": "Could not send the workout to Garmin Connect.",
+    "garminSent": "Sent to Garmin Connect",
+    "garminSentHint": "{{name}} will reach your watch with its next sync, under Training → Workouts.",
+    "garminSentUnmatched": "{{name}} will reach your watch with its next sync. Garmin has no exact match for: {{exercises}}. They are sent as generic steps with their names as notes.",
     "noPresetsFound": "No workout presets found. Create one to get started!",
     "logPresetToDiaryTooltip": "Log preset to diary",
     "makePresetPrivateTooltip": "Make this preset private",
+    "sendToGarmin": "Send to Garmin",
     "sharePresetTooltip": "Share this preset with the community",
     "editPresetTooltip": "Edit this preset",
     "deletePresetTooltip": "Delete this preset",
@@ -10506,11 +10511,18 @@
   },
   "trainingPrograms": {
     "banner": {
+      "garminError": "Could not send the workout to Garmin Connect.",
+      "garminNothing": "No workout to send",
+      "garminSent": "Sent to Garmin Connect",
+      "garminSentHint": "{{name}} will reach your watch with its next sync, under Training → Workouts.",
       "markDone": "Mark as done",
       "open": "Open program",
       "program": "Training program: {{name}}",
       "scheduled": "Scheduled",
       "scheduledToday": "Scheduled Today",
+      "sendToGarmin": "Send to Garmin",
+      "sendTreadmill": "Send for treadmill",
+      "sendTreadmillHint": "Leaves pace targets off and keeps heart-rate targets. Indoors the watch estimates pace from its accelerometer, which is rough until it has calibrated on a few outdoor runs, and less accurate if you hold the handrails.",
       "title": "{{title}} · {{minutes}} min",
       "upNext": "Up next"
     },

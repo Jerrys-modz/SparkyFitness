@@ -23,6 +23,7 @@ import {
   X,
   MoreHorizontal,
   CopyPlus,
+  Watch,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -44,6 +45,10 @@ import {
   useWorkoutPresets,
 } from '@/hooks/Exercises/useWorkoutPresets';
 import { useLogWorkoutPresetMutation } from '@/hooks/Exercises/useExerciseEntries';
+import {
+  useGarminLinked,
+  usePushStrengthWorkoutToGarminMutation,
+} from '@/hooks/Integrations/useGarminWorkoutPush';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { createWorkoutPlaybackRouteState } from '@/utils/workoutPlayback';
 import { formatWeight } from '@/utils/numberFormatting';
@@ -67,7 +72,10 @@ const WorkoutPresetsManager = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
-  const { activeUserId } = useActiveUser();
+  const { activeUserId, isActingOnBehalf } = useActiveUser();
+  const garminLinked = useGarminLinked(!isActingOnBehalf);
+  const { mutate: pushPresetToGarmin, isPending: isPushingToGarmin } =
+    usePushStrengthWorkoutToGarminMutation();
   const isMobile = useIsMobile();
   const { weightUnit } = usePreferences();
 
@@ -402,6 +410,22 @@ const WorkoutPresetsManager = () => {
                   <CalendarPlus className="mr-2 h-4 w-4" />
                   {t('workoutPresetsManager.logToDiary', 'Log to Diary')}
                 </DropdownMenuItem>
+                {garminLinked && !isActingOnBehalf && (
+                  <DropdownMenuItem
+                    disabled={
+                      isPushingToGarmin || preset.exercises.length === 0
+                    }
+                    onClick={() =>
+                      pushPresetToGarmin({
+                        presetId: preset.id,
+                        date: formatDateToYYYYMMDD(new Date()),
+                      })
+                    }
+                  >
+                    <Watch className="mr-2 h-4 w-4" />
+                    {t('workoutPresetsManager.sendToGarmin', 'Send to Garmin')}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={() => handleDuplicatePreset(preset)}>
                   <CopyPlus className="mr-2 h-4 w-4" />
                   {t('workoutPresetsManager.duplicate', 'Duplicate')}
@@ -435,6 +459,10 @@ const WorkoutPresetsManager = () => {
       t,
       user?.id,
       weightUnit,
+      garminLinked,
+      isActingOnBehalf,
+      isPushingToGarmin,
+      pushPresetToGarmin,
       handleLogPresetToDiary,
       handleDuplicatePreset,
       handleDeletePreset,

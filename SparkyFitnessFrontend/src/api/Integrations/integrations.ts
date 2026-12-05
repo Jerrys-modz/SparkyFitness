@@ -202,3 +202,49 @@ export const loginGarmin = async (
     body: JSON.stringify(payload),
   });
 };
+
+export type PushRunWorkoutResult =
+  | { status: 'no_workout' }
+  | {
+      status: 'pushed';
+      workoutId: number | string;
+      date: string;
+      name: string;
+      steps: number;
+    };
+
+/** Sends the run program's next workout to Garmin Connect, scheduled on `date`. */
+export const pushRunWorkoutToGarmin = (
+  date?: string,
+  indoor = false
+): Promise<PushRunWorkoutResult> =>
+  apiCall('/integrations/garmin/push-run-workout', {
+    method: 'POST',
+    body: JSON.stringify({
+      ...(date ? { date } : {}),
+      ...(indoor ? { indoor } : {}),
+    }),
+  });
+
+export interface PushStrengthWorkoutResult {
+  status: 'pushed';
+  workoutId: number | string;
+  date: string;
+  name: string;
+  exercises: number;
+  /** Exercises Garmin's catalog had no name for; they go up as generic steps. */
+  unmatched: string[];
+}
+
+/** Sends a saved strength workout to Garmin Connect, scheduled on `date`. */
+export const pushStrengthWorkoutToGarmin = (
+  presetId: string | number,
+  date?: string
+): Promise<PushStrengthWorkoutResult> =>
+  apiCall('/integrations/garmin/push-strength-workout', {
+    method: 'POST',
+    body: JSON.stringify({
+      preset_id: String(presetId),
+      ...(date ? { date } : {}),
+    }),
+  });
