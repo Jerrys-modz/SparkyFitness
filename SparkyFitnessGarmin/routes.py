@@ -18,6 +18,7 @@ from garminconnect import (
 # Import from your new files
 from schemas import (
     GarminLoginRequest,
+    GearRequest,
     HealthAndWellnessRequest,
     ActivitiesAndWorkoutsRequest,
     NutritionDiaryRequest,
@@ -153,6 +154,28 @@ async def garmin_resume_login(request: Request):
         raise HTTPException(
             status_code=500, detail=f"An unexpected error occurred: {e}"
         )
+
+
+@router.post("/data/gear")
+async def get_gear(request_data: GearRequest):
+    """The gear (shoes, bikes, ...) on the person's Garmin account."""
+    if not request_data.tokens:
+        raise HTTPException(status_code=400, detail="Missing tokens.")
+    try:
+        garmin = Garmin(is_cn=IS_CN)
+        await asyncio.to_thread(garmin.login, request_data.tokens)
+        gear = await safe_garmin_call(garmin.get_gear_list, 0, 100)
+        return {
+            "status": "success",
+            "gear": gear or [],
+            "new_tokens": json.loads(garmin.client.dumps()),
+        }
+    except GarminConnectAuthenticationError as error:
+        raise HTTPException(status_code=401, detail=f"Garmin authentication failed: {error}")
+    except GarminConnectTooManyRequestsError as error:
+        raise HTTPException(status_code=429, detail=f"Garmin rate limit: {error}")
+    except GarminConnectConnectionError as error:
+        raise HTTPException(status_code=502, detail=f"Garmin connection error: {error}")
 
 
 @router.post("/data/health_and_wellness")

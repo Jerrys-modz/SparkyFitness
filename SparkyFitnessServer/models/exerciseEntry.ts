@@ -21,7 +21,10 @@ import {
   workoutEntryPredicateSql,
 } from '../utils/exerciseLoadSql.js';
 import { assertSetWeightSign } from '../utils/setWeightSign.js';
-import { getDefaultShoeForRunWithClient } from './shoeRepository.js';
+import {
+  getDefaultShoeForRunWithClient,
+  getShoeForGarminGearWithClient,
+} from './shoeRepository.js';
 import {
   mergeManualFields,
   storedManualFields,
@@ -1206,6 +1209,7 @@ interface ExerciseEntryCreateInput {
 
 /**
  * The shoe a newly created entry starts with: the one the caller set, else
+ * the pair linked to the Garmin gear a Garmin run carries, else
  * the user's default pair when the entry is a run (see
  * getDefaultShoeForRunWithClient for the date rule). Applies to every source
  * (provider syncs, imports, the diary, the AI chat, the app's recorder),
@@ -1216,10 +1220,23 @@ async function shoeForNewEntryWithClient(
   client: PoolClient,
   userId: string,
   entryData: ExerciseEntryCreateInput,
-  snapshot: { name?: string | null; category?: string | null }
+  snapshot: { name?: string | null; category?: string | null },
+  entrySource: string
 ): Promise<string | null> {
   if (entryData.shoe_id !== undefined) {
     return typeof entryData.shoe_id === 'string' ? entryData.shoe_id : null;
+  }
+  if (
+    entrySource.toLowerCase() === 'garmin' &&
+    typeof entryData.gear_external_id === 'string' &&
+    entryData.gear_external_id
+  ) {
+    const linked = await getShoeForGarminGearWithClient(
+      client,
+      userId,
+      entryData.gear_external_id
+    );
+    if (linked) return linked;
   }
   const { sport } = classifyActivitySport({
     exerciseName: entryData.exercise_name || snapshot.name,
@@ -1419,7 +1436,13 @@ async function _createExerciseEntryWithClient(
         ...telemetryValuesFrom(entryData),
         entryData.record_timezone ?? null,
         snapshot.health_activity_type ?? null,
-        await shoeForNewEntryWithClient(client, userId, entryData, snapshot),
+        await shoeForNewEntryWithClient(
+          client,
+          userId,
+          entryData,
+          snapshot,
+          entrySource
+        ),
       ];
       const hasClientId = entryData.id !== undefined && entryData.id !== null;
       const idColumn = hasClientId ? ', id' : '';
